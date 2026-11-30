@@ -63,6 +63,7 @@ def patch_manifest():
         'android.permission.MODIFY_AUDIO_SETTINGS',
         'android.permission.POST_NOTIFICATIONS',
         'android.permission.SCHEDULE_EXACT_ALARM',
+        'android.permission.USE_EXACT_ALARM',
         'android.permission.WAKE_LOCK',
         'android.permission.SYSTEM_ALERT_WINDOW',
     ]

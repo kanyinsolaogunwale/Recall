@@ -560,4 +560,38 @@ if (appJs.includes('speech.dueLine(fmtTime(r.when), r.task.toLowerCase())')) {
 }
 console.log('  ✓ Clean reminder task text & structured reminder spoken messages verified across all 5 languages');
 
+// 37. Test Native SpeechRecognition permission methods (requestPermissions / checkPermissions)
+if (!appJs.includes('SRPlugin.checkPermissions') || !appJs.includes('SRPlugin.requestPermissions')) {
+  throw new Error('Capacitor SpeechRecognition plugin must call requestPermissions and checkPermissions');
+}
+console.log('  ✓ SpeechRecognition plugin permission methods correctly use requestPermissions and checkPermissions');
+
+// 38. Test Native Exact Alarm Scheduling & Notification Actions
+if (!appJs.includes('function scheduleNativeReminder') || !appJs.includes('function cancelNativeReminder') || !appJs.includes('function syncAllNativeReminders')) {
+  throw new Error('scheduleNativeReminder, cancelNativeReminder, and syncAllNativeReminders must be defined in app.js');
+}
+if (!appJs.includes('allowWhileIdle: true')) {
+  throw new Error('scheduleNativeReminder must use allowWhileIdle: true for exact alarms');
+}
+if (!appJs.includes('localNotificationActionPerformed')) {
+  throw new Error('localNotificationActionPerformed listener must be registered in app.js');
+}
+console.log('  ✓ Exact alarm native scheduling with allowWhileIdle and notification tap handling verified');
+
+// 39. Test Native Text-to-Speech Engine Warming & Male/Female Voice Resolution
+if (!appJs.includes('initNative()') || !appJs.includes('nativeVoices') || !appJs.includes('getSupportedVoices')) {
+  throw new Error('Native TextToSpeech engine pre-warming and getSupportedVoices missing in speech object');
+}
+if (!appJs.includes('speakOptions.voice = v.nativeIndex')) {
+  throw new Error('Native TextToSpeech must pass assigned voice nativeIndex to select exact male/female voice');
+}
+console.log('  ✓ Native Android TTS pre-warming, voice enumeration, and exact male/female voice mapping verified');
+
+// 40. Test AndroidManifest exact alarm permissions in prepare-android.py
+const preparePy = fs.readFileSync(path.join(__dirname, 'scripts/prepare-android.py'), 'utf8');
+if (!preparePy.includes('android.permission.USE_EXACT_ALARM') || !preparePy.includes('android.permission.SCHEDULE_EXACT_ALARM')) {
+  throw new Error('prepare-android.py must declare USE_EXACT_ALARM and SCHEDULE_EXACT_ALARM for Android 13+ exact alarms');
+}
+console.log('  ✓ Android exact alarm permissions (USE_EXACT_ALARM & SCHEDULE_EXACT_ALARM) verified in prepare-android.py');
+
 console.log('\n--- ALL ASSERTIONS PASSED SUCCESSFULLY! ---');

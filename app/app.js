@@ -1852,10 +1852,42 @@ const SPEECH_PHRASES = {
 
 const speech = {
   voices: [],
+  nativeVoices: [],
+  nativeReady: false,
+  initNative() {
+    const capTTS = window.Capacitor?.Plugins?.TextToSpeech;
+    if (!capTTS) return;
+    const fetchVoices = (attempts = 0) => {
+      if (typeof capTTS.getSupportedVoices === 'function') {
+        capTTS.getSupportedVoices().then(res => {
+          if (res && res.voices && res.voices.length) {
+            this.nativeVoices = res.voices.map((v, i) => ({ ...v, nativeIndex: i }));
+            this.nativeReady = true;
+            this.afterVoices();
+          } else if (attempts < 5) {
+            setTimeout(() => fetchVoices(attempts + 1), (attempts + 1) * 350);
+          }
+        }).catch(() => {
+          if (attempts < 5) {
+            setTimeout(() => fetchVoices(attempts + 1), (attempts + 1) * 350);
+          }
+        });
+      }
+    };
+    fetchVoices(0);
+  },
   refresh() {
+    let list = [];
+    if (this.nativeVoices && this.nativeVoices.length) {
+      list = this.nativeVoices.slice();
+    }
     try {
-      this.voices = (speechSynthesis.getVoices() || []).slice();
-    } catch (e) { this.voices = []; }
+      const webVoices = (speechSynthesis.getVoices() || []).slice();
+      if (webVoices.length && !list.length) {
+        list = webVoices;
+      }
+    } catch (e) {}
+    this.voices = list;
     return this.voices;
   },
   personality() { return PERSONALITIES[state.settings.personality] || PERSONALITIES.warm; },
@@ -1904,7 +1936,7 @@ const speech = {
   /* male / female / unknown, for named desktop voices and for the gendered ids
      phones expose ("en-us-x-sfg#female_1-local") */
   genderOf(v) {
-    const n = (v.name || '').toLowerCase();
+    const n = ((v.name || '') + ' ' + (v.voiceURI || '')).toLowerCase();
     if (/\bfemale\b|_female|#female|woman/.test(n)) return 'female';
     if (/\bmale\b|_male|#male/.test(n)) return 'male';
     if (FEMALE_HINTS.test(n)) return 'female';
@@ -1922,10 +1954,10 @@ const speech = {
     if (!inLang.length) return [];
 
     return inLang.map(v => {
-      const n = (v.name || '').toLowerCase();
+      const n = ((v.name || '') + ' ' + (v.voiceURI || '')).toLowerCase();
       const g = this.genderOf(v);
       let score = 0;
-      if (g === p.gender) score += 100; else if (g) score -= 80;
+      if (g === p.gender) score += 150; else if (g) score -= 120;
       if (p.locale && (v.lang || '').toLowerCase().replace('_', '-') === p.locale.toLowerCase()) score += 40;
       /* Prioritize modern neural, natural, wavenet, studio, enhanced and siri voices */
       if (/natural|neural|online|enhanced|premium|studio|wavenet|siri/i.test(n)) score += 300;
@@ -1972,6 +2004,7 @@ const speech = {
   prime() {
     if (this.primed) return;
     this.primed = true;
+    this.initNative();
     try {
       if (!this.refresh().length) {
         const u = new SpeechSynthesisUtterance(' ');
@@ -2032,15 +2065,25 @@ const speech = {
       // Check if native Capacitor TextToSpeech is available (Android app)
       const capTTS = window.Capacitor?.Plugins?.TextToSpeech;
       if (capTTS && typeof capTTS.speak === 'function') {
-        capTTS.speak({
+        const speakOptions = {
           text: cleanText,
           lang: langTag,
           rate: baseRate,
           pitch: basePitch,
           volume: 1.0,
           category: 'ambient',
-        }).then(() => finishOnce()).catch(() => {
-          this.speakWeb(cleanText, v, langTag, baseRate, basePitch, run, finishOnce);
+        };
+        if (v && typeof v.nativeIndex === 'number' && v.nativeIndex >= 0) {
+          speakOptions.voice = v.nativeIndex;
+        }
+
+        capTTS.speak(speakOptions).then(() => finishOnce()).catch(err => {
+          setTimeout(() => {
+            if (run !== this.run) return;
+            capTTS.speak(speakOptions).then(() => finishOnce()).catch(() => {
+              this.speakWeb(cleanText, v, langTag, baseRate, basePitch, run, finishOnce);
+            });
+          }, 350);
         });
         return true;
       }
@@ -2918,19 +2961,28 @@ function startActiveVoiceListener(r) {
       } catch (e) {}
     };
 
-    if (typeof SRPlugin.hasPermission === 'function') {
-      SRPlugin.hasPermission().then(res => {
-        if (!res.permission && typeof SRPlugin.requestPermission === 'function') {
-          SRPlugin.requestPermission().then(req => {
-            if (req.permission) startNativePlugin();
-          }).catch(() => {});
-        } else {
-          startNativePlugin();
-        }
-      }).catch(() => startNativePlugin());
-    } else {
-      startNativePlugin();
-    }
+    const checkAndStartNative = () => {
+      if (typeof SRPlugin.checkPermissions === 'function') {
+        SRPlugin.checkPermissions().then(status => {
+          if (status?.speechRecognition === 'granted') {
+            startNativePlugin();
+          } else if (typeof SRPlugin.requestPermissions === 'function') {
+            SRPlugin.requestPermissions().then(req => {
+              if (req?.speechRecognition === 'granted') startNativePlugin();
+            }).catch(() => {});
+          } else {
+            startNativePlugin();
+          }
+        }).catch(() => startNativePlugin());
+      } else if (typeof SRPlugin.requestPermissions === 'function') {
+        SRPlugin.requestPermissions().then(req => {
+          if (req?.speechRecognition === 'granted') startNativePlugin();
+        }).catch(() => {});
+      } else {
+        startNativePlugin();
+      }
+    };
+    checkAndStartNative();
     return;
   }
 
@@ -2984,6 +3036,7 @@ function snoozeReminder(id, ms = 10 * 6e4, label = null) {
   const now = Date.now();
   r.snoozeUntil = now + ms;
   r.status = 'snoozed';
+  scheduleNativeReminder(r);
   log(r, 'snoozed');
   if (active) { active = null; state.activeId = null; }
   save();
@@ -2997,7 +3050,11 @@ function notToday(id) {
   const r = find(id);
   stopActiveVoiceListener();
   stopVoiceClip();
-  if (r) { r.status = 'missed'; log(r, 'missed'); }
+  if (r) {
+    r.status = 'missed';
+    log(r, 'missed');
+    cancelNativeReminder(r.id);
+  }
   if (active) { active = null; state.activeId = null; }
   save();
   resetTo('home');
@@ -3276,8 +3333,83 @@ function toggleWeekReflection() {
 let active = null;                    // reminder currently on screen
 const GRACE_MS = 20 * 6e4;            // 20 min after alert time → missed
 
+function getNumericNotifId(idStr) {
+  let hash = 0;
+  const str = String(idStr || '');
+  for (let i = 0; i < str.length; i++) {
+    hash = ((hash << 5) - hash) + str.charCodeAt(i);
+    hash |= 0;
+  }
+  return Math.abs(hash) % 2147483647;
+}
+
+function scheduleNativeReminder(r) {
+  if (!r) return;
+  const LN = window.Capacitor?.Plugins?.LocalNotifications;
+  if (!LN || typeof LN.schedule !== 'function') return;
+
+  const notifId = getNumericNotifId(r.id);
+  if (r.status !== 'upcoming' && r.status !== 'snoozed') {
+    try {
+      LN.cancel({ notifications: [{ id: notifId }] }).catch(() => {});
+    } catch (e) {}
+    return;
+  }
+
+  const due = r.status === 'snoozed' ? (r.snoozeUntil || r.when) : r.when;
+  if (due <= Date.now()) return;
+
+  try {
+    LN.schedule({
+      notifications: [{
+        id: notifId,
+        title: 'Recall',
+        body: buildNotificationBody(r),
+        schedule: {
+          at: new Date(due),
+          allowWhileIdle: true
+        },
+        sound: 'beep.wav',
+        smallIcon: 'ic_launcher',
+        iconColor: '#2D4A3E',
+        extra: {
+          reminderId: r.id
+        }
+      }]
+    }).catch(e => console.warn('LocalNotifications schedule error:', e));
+  } catch (e) {}
+}
+
+function cancelNativeReminder(id) {
+  const LN = window.Capacitor?.Plugins?.LocalNotifications;
+  if (!LN || typeof LN.cancel !== 'function') return;
+  try {
+    const notifId = getNumericNotifId(id);
+    LN.cancel({ notifications: [{ id: notifId }] }).catch(() => {});
+  } catch (e) {}
+}
+
+function syncAllNativeReminders() {
+  const LN = window.Capacitor?.Plugins?.LocalNotifications;
+  if (!LN || typeof LN.schedule !== 'function') return;
+  if (!Array.isArray(state.reminders)) return;
+  state.reminders.forEach(r => {
+    if (r.status === 'upcoming' || r.status === 'snoozed') {
+      scheduleNativeReminder(r);
+    }
+  });
+}
+
 function tick() {
-  if (active) return;
+  if (active) {
+    const curActive = find(active.id);
+    if (!curActive || (curActive.status !== 'upcoming' && curActive.status !== 'snoozed')) {
+      active = null;
+      state.activeId = null;
+    } else {
+      return;
+    }
+  }
   const now = Date.now();
   let dirty = false;
   for (const r of state.reminders) {
@@ -3672,9 +3804,12 @@ function saveReminder() {
   if (creating.editId) {
     const r = find(creating.editId);
     Object.assign(r, { task, when, remindLabel, repeat, voiceClip, status: 'upcoming' });
+    scheduleNativeReminder(r);
     toast('Reminder updated.');
   } else {
-    state.reminders.push({ id: uid(), task, when, remindLabel, repeat, voiceClip, status: 'upcoming', created: Date.now() });
+    const newR = { id: uid(), task, when, remindLabel, repeat, voiceClip, status: 'upcoming', created: Date.now() };
+    state.reminders.push(newR);
+    scheduleNativeReminder(newR);
     log({ task }, 'created');
     toast('Got it. Reminder set.');
   }
@@ -4059,21 +4194,39 @@ function togglePermission(type) {
   } else if (type === 'microphone') {
     if (next) {
       const SRPlugin = window.Capacitor?.Plugins?.SpeechRecognition;
-      if (SRPlugin && typeof SRPlugin.requestPermission === 'function') {
-        SRPlugin.requestPermission().then(res => {
-          state.settings.perms.microphone = !!res?.permission;
+      if (SRPlugin && (typeof SRPlugin.requestPermissions === 'function' || typeof SRPlugin.requestPermission === 'function')) {
+        const reqFn = typeof SRPlugin.requestPermissions === 'function' ? SRPlugin.requestPermissions.bind(SRPlugin) : SRPlugin.requestPermission.bind(SRPlugin);
+        reqFn().then(res => {
+          const granted = !!(res?.speechRecognition === 'granted' || res?.permission);
+          state.settings.perms.microphone = granted;
           save();
           render();
-        }).catch(() => {});
+          toast(granted ? 'Microphone & voice commands enabled.' : 'Microphone permission not granted.');
+        }).catch(() => {
+          if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            navigator.mediaDevices.getUserMedia({ audio: true }).then(() => {
+              state.settings.perms.microphone = true;
+              save();
+              render();
+              toast('Microphone & voice commands enabled.');
+            }).catch(() => {
+              toast('Microphone permission blocked.');
+            });
+          }
+        });
       } else if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
         navigator.mediaDevices.getUserMedia({ audio: true }).then(() => {
           state.settings.perms.microphone = true;
           save();
           render();
-        }).catch(() => {});
+          toast('Microphone & voice commands enabled.');
+        }).catch(() => {
+          toast('Microphone permission blocked.');
+        });
       }
+    } else {
+      toast('Microphone disabled.');
     }
-    toast(next ? 'Microphone & voice commands enabled.' : 'Microphone disabled.');
   } else if (type === 'overlay') {
     toast(next ? 'Display over other apps enabled.' : 'Display over other apps disabled.');
   } else if (type === 'battery') {
@@ -4658,7 +4811,9 @@ function snoozeSheet(id) {
       if (d.getTime() <= now) d.setDate(d.getDate() + 1);
       r.snoozeUntil = d.getTime(); label = 'a chosen time';
     }
-    r.status = 'snoozed'; log(r, 'snoozed');
+    r.status = 'snoozed';
+    scheduleNativeReminder(r);
+    log(r, 'snoozed');
     el.remove();
     active = null; state.activeId = null;
     save(); render('back');
@@ -4683,6 +4838,7 @@ function remindAgainSheet(id) {
     else if (t.dataset.again === 'In 1 hour') r.when = now + 60 * 6e4;
     else { const d = new Date(); d.setHours(20, 0, 0, 0); if (d.getTime() <= now) d.setDate(d.getDate() + 1); r.when = d.getTime(); }
     r.status = 'upcoming'; delete r.snoozeUntil;
+    scheduleNativeReminder(r);
     el.remove(); save(); render();
     toast(`Okay. Recall will remind you again ${t.dataset.again.toLowerCase().replace('in ', 'in ')}.`);
   });
@@ -4738,19 +4894,42 @@ function startDictation() {
       }
     };
 
-    if (typeof SRPlugin.hasPermission === 'function') {
-      SRPlugin.hasPermission().then(res => {
-        if (!res.permission && typeof SRPlugin.requestPermission === 'function') {
-          SRPlugin.requestPermission().then(req => {
-            if (req.permission) startNativeDictation();
-          }).catch(() => {});
-        } else {
-          startNativeDictation();
-        }
-      }).catch(() => startNativeDictation());
-    } else {
-      startNativeDictation();
-    }
+    const checkAndStartDictation = () => {
+      if (typeof SRPlugin.checkPermissions === 'function') {
+        SRPlugin.checkPermissions().then(status => {
+          if (status?.speechRecognition === 'granted') {
+            startNativeDictation();
+          } else if (typeof SRPlugin.requestPermissions === 'function') {
+            SRPlugin.requestPermissions().then(req => {
+              if (req?.speechRecognition === 'granted') {
+                if (!state.settings.perms) state.settings.perms = {};
+                state.settings.perms.microphone = true;
+                save();
+                startNativeDictation();
+              } else {
+                toast('Microphone permission required for voice typing.');
+              }
+            }).catch(() => toast('Could not request mic permission.'));
+          } else {
+            startNativeDictation();
+          }
+        }).catch(() => startNativeDictation());
+      } else if (typeof SRPlugin.requestPermissions === 'function') {
+        SRPlugin.requestPermissions().then(req => {
+          if (req?.speechRecognition === 'granted') {
+            if (!state.settings.perms) state.settings.perms = {};
+            state.settings.perms.microphone = true;
+            save();
+            startNativeDictation();
+          } else {
+            toast('Microphone permission required for voice typing.');
+          }
+        }).catch(() => toast('Could not request mic permission.'));
+      } else {
+        startNativeDictation();
+      }
+    };
+    checkAndStartDictation();
     return;
   }
 
@@ -5145,6 +5324,7 @@ function pickTimeSheet() {
 function completeReminder(id, silent = false) {
   stopActiveVoiceListener();
   stopVoiceClip();
+  cancelNativeReminder(id);
   const r = find(id);
   if (r) {
     r.status = 'completed';
@@ -5152,7 +5332,9 @@ function completeReminder(id, silent = false) {
     if (r.repeat && r.repeat !== 'Never') {
       const nxt = nextWhen(r.when, r.repeat);
       if (nxt && nxt > Date.now()) {
-        state.reminders.push({ id: uid(), task: r.task, when: nxt, remindLabel: r.remindLabel, repeat: r.repeat, voiceClip: r.voiceClip || null, status: 'upcoming', created: Date.now() });
+        const nextR = { id: uid(), task: r.task, when: nxt, remindLabel: r.remindLabel, repeat: r.repeat, voiceClip: r.voiceClip || null, status: 'upcoming', created: Date.now() };
+        state.reminders.push(nextR);
+        scheduleNativeReminder(nextR);
         state.log.push({ type: 'created', task: r.task, at: Date.now(), hour: new Date().getHours() });
       }
     }
@@ -5164,6 +5346,7 @@ function completeReminder(id, silent = false) {
 function deleteReminder(id, _fromSheet = false) {
   stopActiveVoiceListener();
   stopVoiceClip();
+  cancelNativeReminder(id);
   state.reminders = state.reminders.filter(r => String(r.id) !== String(id));
   if (active && String(active.id) === String(id)) { active = null; state.activeId = null; }
   save(); resetTo('home');
@@ -5221,17 +5404,41 @@ screensEl.addEventListener('click', e => {
   else if (a === 'perm-allow-now') {
     speech.prime();
     earconAudio.prime();
-    if ('Notification' in window) {
+    const LN = window.Capacitor?.Plugins?.LocalNotifications;
+    if (LN && typeof LN.requestPermissions === 'function') {
+      LN.requestPermissions().then(res => {
+        const granted = (res?.display === 'granted');
+        state.settings.notifications = granted;
+        if (!state.settings.perms) state.settings.perms = {};
+        state.settings.perms.notifications = granted;
+        state.settings.seenBanner = true;
+        state.settings.seenPermissionPrompt = true;
+        save();
+        render();
+        toast(granted ? 'Notifications allowed! Recall is ready.' : 'Notifications not granted.');
+      }).catch(() => {
+        if ('Notification' in window) {
+          Notification.requestPermission().then(p => {
+            const granted = (p === 'granted');
+            state.settings.notifications = granted;
+            if (!state.settings.perms) state.settings.perms = {};
+            state.settings.perms.notifications = granted;
+            state.settings.seenBanner = true;
+            save(); render();
+            toast(granted ? 'Notifications allowed! Recall is ready.' : 'Notifications blocked.');
+          });
+        }
+      });
+    } else if ('Notification' in window) {
       Notification.requestPermission().then(p => {
-        state.settings.notifications = (p === 'granted');
+        const granted = (p === 'granted');
+        state.settings.notifications = granted;
+        if (!state.settings.perms) state.settings.perms = {};
+        state.settings.perms.notifications = granted;
         state.settings.seenBanner = true;
         save();
         render();
-        if (p === 'granted') {
-          toast('Notifications allowed! Recall is ready.');
-        } else {
-          toast('Still blocked. Follow the steps below in Chrome site settings.');
-        }
+        toast(granted ? 'Notifications allowed! Recall is ready.' : 'Notifications blocked.');
       });
     } else {
       toast('Notifications not supported in this browser.');
@@ -5581,6 +5788,12 @@ function notifyIfNeeded(r) {
   if (!state.settings.notifications) return;
   if (document.visibilityState === 'visible') return;
 
+  const LN = window.Capacitor?.Plugins?.LocalNotifications;
+  if (LN && typeof LN.schedule === 'function') {
+    scheduleNativeReminder(r);
+    return;
+  }
+
   const title = 'Recall';
   const options = {
     body: buildNotificationBody(r),
@@ -5721,14 +5934,36 @@ screensEl.addEventListener('keydown', e => {
 /* ---------- boot ---------- */
 if ('Notification' in window && Notification.permission === 'granted') state.settings.notifications = true;
 applyTheme();
+speech.initNative();
+syncAllNativeReminders();
 if (state.activeId) {
   const savedActive = find(state.activeId);
   if (savedActive && (savedActive.status === 'upcoming' || savedActive.status === 'snoozed')) {
     active = savedActive;
+  } else {
+    state.activeId = null;
+    active = null;
   }
 }
 render();
 syncKeyboard();
+
+// Setup Capacitor native notifications click listener
+if (window.Capacitor?.Plugins?.LocalNotifications) {
+  try {
+    window.Capacitor.Plugins.LocalNotifications.addListener('localNotificationActionPerformed', notificationAction => {
+      const reminderId = notificationAction?.notification?.extra?.reminderId;
+      if (reminderId) {
+        const r = find(reminderId);
+        if (r) {
+          openActive(r);
+          return;
+        }
+      }
+      tick();
+    });
+  } catch (e) {}
+}
 
 // First-time permission trigger: prompt new users gently on first opening
 setTimeout(() => {
@@ -5741,6 +5976,17 @@ document.addEventListener('visibilitychange', () => {
   tick();
   if (!active && !document.querySelector('#overlays > *')) render();
 });
+if (window.Capacitor?.Plugins?.App?.addListener) {
+  try {
+    window.Capacitor.Plugins.App.addListener('appStateChange', ({ isActive }) => {
+      if (isActive) {
+        handleSystemThemeChange();
+        tick();
+        if (!active && !document.querySelector('#overlays > *')) render();
+      }
+    });
+  } catch (e) {}
+}
 /* keep the greeting / Today / Tomorrow labels honest while the app sits open */
 setInterval(() => {
   if (document.visibilityState !== 'visible' || active) return;
