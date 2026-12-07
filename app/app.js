@@ -1,11 +1,11 @@
 /* ============================================================
-   Recall — working mobile app built from the Figma file "Recall"
+   Recall - working mobile app built from the Figma file "Recall"
    ============================================================ */
 'use strict';
 
 /* ---------- icons ---------- */
-/* I.* comes from reicon-icons.js — real Reicon artwork (https://reicon.dev, MIT).
-   The binoculars empty-state is a custom illustration, kept here. */
+/* I.* comes from reicon-icons.js, real Reicon artwork (https://reicon.dev, MIT).
+   The zen bell empty-state is a custom illustration, kept here. */
 const IL = {
   zenBell: `<svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
     <circle cx="40" cy="40" r="36" fill="var(--accent-soft)" />
@@ -241,27 +241,27 @@ const earconAudio = {
    rate carries the character on phones, since many mobile engines ignore pitch. */
 const PERSONALITIES = {
   warm:    { name: 'Cocoa',  gender: 'female', desc: 'Warm calm',    pitch: 1.02, rate: 0.95, color: '#F6D9CE', slot: 0,
-             locale: 'en-US', hint: 'samantha|aria|jenny|karen|sonia|ava|allison|susan|joanna|nicky|emily|monica|paulina|helena|laura|carmen|lucia|celine|anna|luciana',
-             line: "Hi, I'm Cocoa. Take a breath — I'll keep you on track, gently.",
+             locale: 'en-US', hint: 'samantha|aria|jenny|karen|sonia|ava|allison|susan|joanna|nicky|emily|monica|paulina|helena|laura|carmen|lucia|celine|anna|luciana|tpf|sfg|iob|tpc',
+             line: "Hi, I'm Cocoa. Take a breath. I'll keep you on track, gently.",
              due: (t, task) => `Take a gentle breath. It's ${t}, and time to ${task}. Whenever you're ready, let's begin.`,
              ping: task => `Gently checking in: whenever you're ready, remember ${task}.` },
-  buttery: { name: 'Oak',    gender: 'male',   desc: 'Deep smooth',  pitch: 0.96, rate: 0.94, color: '#EDE6D8', slot: 0,
-             locale: 'en-US', hint: 'alex|daniel|george|thomas|guy|fred|arthur|tom|aaron|rishi|nathan|jorge|diego|carlos|paul|henri|markus|felipe',
+  buttery: { name: 'Oak',    gender: 'male',   desc: 'Deep smooth',  pitch: 0.94, rate: 0.94, color: '#EDE6D8', slot: 0,
+             locale: 'en-US', hint: 'alex|daniel|george|thomas|guy|fred|arthur|tom|aaron|rishi|nathan|jorge|diego|carlos|paul|henri|markus|felipe|iol|iom|tpd',
              line: 'Hello. Oak here. I will be the steady voice in the room.',
              due: (t, task) => `Steady now. It's ${t}. Time to focus on ${task}. Let's get it done.`,
              ping: task => `Oak here. Keeping ${task} on your radar.` },
   airy:    { name: 'Skye',   gender: 'female', desc: 'Bright airy',  pitch: 1.04, rate: 1.02, color: '#E4E9F5', slot: 1,
-             locale: 'en-GB', hint: 'libby|sonia|hazel|kate|serena|victoria|tessa|amelia|joanna|martha|matilda|stephanie|carmen|lucia|audrey|petra|vitoria',
-             line: "Hey! Skye here. I'll keep things moving — quick, bright, and cheerful!",
+             locale: 'en-GB', hint: 'libby|sonia|hazel|kate|serena|victoria|tessa|amelia|joanna|martha|matilda|stephanie|carmen|lucia|audrey|petra|vitoria|gba|gbc|fis',
+             line: "Hey! Skye here. I'll keep things moving, quick, bright, and cheerful!",
              due: (t, task) => `Ding! It's ${t}! Ready to tackle ${task}? Let's do this!`,
              ping: task => `Quick ping! Don't forget about ${task}!` },
-  bold:    { name: 'Cedar',  gender: 'male',   desc: 'Bold brisk',   pitch: 1.00, rate: 1.04, color: '#F3E0D3', slot: 1,
-             locale: 'en-GB', hint: 'ryan|oliver|james|brian|liam|mark|daniel|arthur|alex|tom|aaron|miguel|javier|nicolas|stefan|thiago',
+  bold:    { name: 'Cedar',  gender: 'male',   desc: 'Bold brisk',   pitch: 0.98, rate: 1.04, color: '#F3E0D3', slot: 1,
+             locale: 'en-GB', hint: 'ryan|oliver|james|brian|liam|mark|daniel|arthur|alex|tom|aaron|miguel|javier|nicolas|stefan|thiago|gbb|gbd|rjs|aub|aud',
              line: "Hi, Cedar here. Let's get moving.",
              due: (t, task) => `It's ${t}. Time to ${task}. Let's get straight to it.`,
              ping: task => `Heads up: ${task}.` },
   mellow:  { name: 'Willow', gender: 'female', desc: 'Soft mellow',  pitch: 0.98, rate: 0.92, color: '#E2E8DE', slot: 2,
-             locale: 'en-AU', hint: 'natasha|nicole|catherine|moira|fiona|karen|ingrid|matilda|martha|samantha|paulina|sofia|amelie|hedda|ines',
+             locale: 'en-AU', hint: 'natasha|nicole|catherine|moira|fiona|karen|ingrid|matilda|martha|samantha|paulina|sofia|amelie|hedda|ines|aua|auc|sfg',
              line: 'Hi. I am Willow. We can take this slowly, no rush at all.',
              due: (t, task) => `${t} is here. In your own time, ${task} is waiting for you.`,
              ping: task => `A soft reminder: ${task} is still here for you.` },
@@ -271,8 +271,8 @@ const PERSONALITIES = {
 const VOICE_ORDER = ['warm', 'buttery', 'airy', 'bold', 'mellow'];
 const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent || '') ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const MALE_HINTS = /\b(male|man|david|mark|daniel|george|fred|alex|alexander|guy|brian|james|diego|jorge|thomas|hans|carlos|paul|ricardo|liam|oliver|ryan|william|eric|arthur|nathan|connor|tom|aaron|rishi|gordon|grandpa|felipe|marcos|thiago|bruno)\b/i;
-const FEMALE_HINTS = /\b(female|woman|samantha|karen|moira|tessa|serena|allison|susan|ava|zira|hazel|fiona|victoria|joanna|amelie|anna|alice|kathy|shelley|nicky|paulina|helena|ingrid|amelia|catherine|sonia|monica|libby|natasha|nicole|kate|jenny|aria|michelle|emily|olivia|zoe|ivy|salli|kimberly|martha|matilda|grandma|amy|emma|stephanie|veena|luciana|joana|vitoria|maria|ines|google us english|google uk english female)\b/i;
+const MALE_HINTS = /\b(male|man|david|mark|daniel|george|fred|alex|alexander|guy|brian|james|diego|jorge|thomas|hans|carlos|paul|ricardo|liam|oliver|ryan|william|eric|arthur|nathan|connor|tom|aaron|rishi|gordon|grandpa|felipe|marcos|thiago|bruno)\b|-(?:iol|iom|tpd|gbb|gbd|rjs|aub|aud|eed|eef|frb|frd|deb|nfh|ptb|ptd)-/i;
+const FEMALE_HINTS = /\b(female|woman|samantha|karen|moira|tessa|serena|allison|susan|ava|zira|hazel|fiona|victoria|joanna|amelie|anna|alice|kathy|shelley|nicky|paulina|helena|ingrid|amelia|catherine|sonia|monica|libby|natasha|nicole|kate|jenny|aria|michelle|emily|olivia|zoe|ivy|salli|kimberly|martha|matilda|grandma|amy|emma|stephanie|veena|luciana|joana|vitoria|maria|ines|google us english|google uk english female)\b|-(?:sfg|tpf|tpc|iob|gba|gbc|fis|aua|auc|eea|eec|fra|frc|dea|dec|pta|ptc)-/i;
 const LANGUAGES = {
   en: 'English',
   es: 'Español',
@@ -309,7 +309,7 @@ const UI_STRINGS = {
     completed: 'Completed',
     allCaughtUp: "You're all caught up. Add what you want to remember.",
     nothingCompleted: 'Nothing completed yet today.',
-    missedTap: 'Missed — tap to revisit',
+    missedTap: 'Missed, tap to revisit',
     snoozed: 'Snoozed',
     voice: 'Voice',
     theme: 'Theme',
@@ -340,7 +340,7 @@ const UI_STRINGS = {
     playingReflectionToast: name => `Playing weekly reflection in ${name}’s voice…`,
     reflectionPausedToast: 'Weekly reflection paused.',
     mindfulMomentum: 'Mindful Momentum',
-    mindfulMomentumDesc: 'Recall measures presence, not perfection. Whether you completed, snoozed, or rescheduled — you gave conscious attention to what matters in your life.',
+    mindfulMomentumDesc: 'Recall measures presence, not perfection. Whether you completed, snoozed, or rescheduled, you gave conscious attention to what matters in your life.',
     newReminder: 'New reminder',
     whatToRemember: 'What do you want to remember?',
     when: 'When',
@@ -368,7 +368,7 @@ const UI_STRINGS = {
     voiceDesc_mellow: 'Soft mellow',
     aboutTagline: 'Quiet reminders & mindful focus',
     philosophy: 'Philosophy',
-    philosophyDesc: 'Recall is a calm reminder companion designed to protect your attention. Instead of loud alarms, streak counters, or overwhelming task lists, Recall speaks to you in a human voice at the exact moment you planned — nudging you once, cleanly, without guilt or clutter.',
+    philosophyDesc: 'Recall is a calm reminder companion designed to protect your attention. Instead of loud alarms, streak counters, or overwhelming task lists, Recall speaks to you in a human voice at the exact moment you planned, nudging you once, cleanly, without guilt or clutter.',
     coreFeatures: 'Core Features',
     featVoiceTitle: 'Spoken Reminders & Voice Memos',
     featVoiceDesc: 'Phrased with natural cadence and tone, or recorded in your own voice as personal audio memos.',
@@ -428,7 +428,7 @@ const UI_STRINGS = {
     fast: 'Fast',
     defaultTiming: 'Default reminder timing',
     whatRecallDoes: 'What Recall Does',
-    aboutRecallDesc: 'Recall is a calm reminder companion designed to protect your attention. Instead of loud alarms, streak counters, or overwhelming task lists, Recall speaks to you in a human voice at the exact moment you planned — nudging you once, cleanly, without guilt or clutter.',
+    aboutRecallDesc: 'Recall is a calm reminder companion designed to protect your attention. Instead of loud alarms, streak counters, or overwhelming task lists, Recall speaks to you in a human voice at the exact moment you planned, nudging you once, cleanly, without guilt or clutter.',
     allowReminderAlerts: 'Allow reminder alerts',
     allowAlertsDesc: "Let Recall wake your screen and alert your phone when it's time for what matters in your day.",
     alertOnLockScreen: 'Alerts on lock screen & over other apps',
@@ -466,16 +466,16 @@ const UI_STRINGS = {
     howToAllowAndDraw: 'How to allow & draw over apps',
     androidPermHeading: 'Android (Display Over Apps & Background)',
     ifPromptMissed: 'If prompt was missed',
-    androidStep1: 'Tap the lock icon 🔒 beside the website address in Chrome → Permissions → Notifications → Allow.',
+    androidStep1: 'Tap the lock icon beside the website address in Chrome > Permissions > Notifications > Allow.',
     displayOverApps: 'Display over other apps',
-    androidStep2: 'Open phone Settings → Apps → Chrome (or Recall) → Display over other apps (or Appear on top) → Allow.',
+    androidStep2: 'Open phone Settings > Apps > Chrome (or Recall) > Display over other apps (or Appear on top) > Allow.',
     neverMissAlerts: 'Never miss alerts',
-    androidStep3: "In Settings → Apps → Chrome (or Recall) → Battery, select Unrestricted so Android doesn't sleep Recall when locked.",
+    androidStep3: "In Settings > Apps > Chrome (or Recall) > Battery, select Unrestricted so Android doesn't sleep Recall when locked.",
     iosPermHeading: 'iPhone (Lock Screen & Banners)',
-    iosStep1: 'Go to iPhone Settings → Safari (or Chrome) → Notifications and enable Allow Notifications.',
+    iosStep1: 'Go to iPhone Settings > Safari (or Chrome) > Notifications and enable Allow Notifications.',
     iosStep2: 'Ensure Lock Screen, Notification Center, and Banners are all checked.',
     addToHomeScreen: 'Add to Home Screen',
-    iosStep3: 'In Safari, tap the Share button → Add to Home Screen for the best standalone experience.',
+    iosStep3: 'In Safari, tap the Share button > Add to Home Screen for the best standalone experience.',
     theme_light: 'Light',
     theme_dark: 'Dark',
     theme_ogshine: 'Aurora',
@@ -526,7 +526,7 @@ const UI_STRINGS = {
     completed: 'Completados',
     allCaughtUp: 'Estás al día. Añade lo que quieras recordar.',
     nothingCompleted: 'Nada completado aún hoy.',
-    missedTap: 'Perdido — toca para revisar',
+    missedTap: 'Perdido, toca para revisar',
     snoozed: 'Pospuesto',
     voice: 'Voz',
     theme: 'Tema',
@@ -683,16 +683,16 @@ const UI_STRINGS = {
     howToAllowAndDraw: 'Cómo permitir y mostrar sobre otras apps',
     androidPermHeading: 'Android (Mostrar sobre otras apps y segundo plano)',
     ifPromptMissed: 'Si no viste el aviso',
-    androidStep1: 'Toca el icono del candado 🔒 junto a la dirección web en Chrome → Permisos → Notificaciones → Permitir.',
+    androidStep1: 'Toca el icono del candado junto a la dirección web en Chrome > Permisos > Notificaciones > Permitir.',
     displayOverApps: 'Mostrar sobre otras aplicaciones',
-    androidStep2: 'Abre Ajustes del teléfono → Aplicaciones → Chrome (o Recall) → Mostrar sobre otras aplicaciones → Permitir.',
+    androidStep2: 'Abre Ajustes del teléfono > Aplicaciones > Chrome (o Recall) > Mostrar sobre otras aplicaciones > Permitir.',
     neverMissAlerts: 'Nunca te pierdas las alertas',
-    androidStep3: 'En Ajustes → Aplicaciones → Chrome (o Recall) → Batería, selecciona Sin restricciones para que Android no suspenda Recall cuando esté bloqueado.',
+    androidStep3: 'En Ajustes > Aplicaciones > Chrome (o Recall) > Batería, selecciona Sin restricciones para que Android no suspenda Recall cuando esté bloqueado.',
     iosPermHeading: 'iPhone (Pantalla de bloqueo y tiras)',
-    iosStep1: 'Ve a Ajustes de iPhone → Safari (o Chrome) → Notificaciones y activa Permitir notificaciones.',
+    iosStep1: 'Ve a Ajustes de iPhone > Safari (o Chrome) > Notificaciones y activa Permitir notificaciones.',
     iosStep2: 'Asegúrate de que Pantalla bloqueada, Centro de notificaciones y Tiras estén seleccionados.',
     addToHomeScreen: 'Añadir a la pantalla de inicio',
-    iosStep3: 'En Safari, toca el botón Compartir → Añadir a la pantalla de inicio para la mejor experiencia independiente.',
+    iosStep3: 'En Safari, toca el botón Compartir > Añadir a la pantalla de inicio para la mejor experiencia independiente.',
     theme_light: 'Claro',
     theme_dark: 'Oscuro',
     theme_ogshine: 'Aurora',
@@ -743,7 +743,7 @@ const UI_STRINGS = {
     completed: 'Terminés',
     allCaughtUp: 'Vous êtes à jour. Ajoutez ce que vous souhaitez retenir.',
     nothingCompleted: "Rien de terminé aujourd'hui pour l’instant.",
-    missedTap: 'Manqué — appuyez pour revoir',
+    missedTap: 'Manqué, appuyez pour revoir',
     snoozed: 'Reporté',
     voice: 'Voix',
     theme: 'Thème',
@@ -900,16 +900,16 @@ const UI_STRINGS = {
     howToAllowAndDraw: 'Comment autoriser et afficher par-dessus les applications',
     androidPermHeading: 'Android (Afficher sur d’autres applis & arrière-plan)',
     ifPromptMissed: 'Si l’invite a été manquée',
-    androidStep1: 'Appuyez sur le cadenas 🔒 à côté de l’adresse dans Chrome → Autorisations → Notifications → Autoriser.',
+    androidStep1: 'Appuyez sur le cadenas à côté de l’adresse dans Chrome > Autorisations > Notifications > Autoriser.',
     displayOverApps: 'Afficher par-dessus d’autres applications',
-    androidStep2: 'Ouvrez Paramètres du téléphone → Applis → Chrome (ou Recall) → Afficher par-dessus d’autres applis → Autoriser.',
+    androidStep2: 'Ouvrez Paramètres du téléphone > Applis > Chrome (ou Recall) > Afficher par-dessus d’autres applis > Autoriser.',
     neverMissAlerts: 'Ne manquez aucune alerte',
-    androidStep3: 'Dans Paramètres → Applis → Chrome (ou Recall) → Batterie, choisissez Non restreinte pour éviter la mise en veille de Recall.',
+    androidStep3: 'Dans Paramètres > Applis > Chrome (ou Recall) > Batterie, choisissez Non restreinte pour éviter la mise en veille de Recall.',
     iosPermHeading: 'iPhone (Écran verrouillé & bannières)',
-    iosStep1: 'Allez dans Réglages iPhone → Safari (ou Chrome) → Notifications et activez Autoriser les notifications.',
+    iosStep1: 'Allez dans Réglages iPhone > Safari (ou Chrome) > Notifications et activez Autoriser les notifications.',
     iosStep2: 'Vérifiez que Écran verrouillé, Centre de notifications et Bannières soient cochés.',
     addToHomeScreen: 'Sur l’écran d’accueil',
-    iosStep3: 'Dans Safari, appuyez sur Partager → Sur l’écran d’accueil pour la meilleure expérience.',
+    iosStep3: 'Dans Safari, appuyez sur Partager > Sur l’écran d’accueil pour la meilleure expérience.',
     theme_light: 'Clair',
     theme_dark: 'Sombre',
     theme_ogshine: 'Aurore',
@@ -960,7 +960,7 @@ const UI_STRINGS = {
     completed: 'Erledigt',
     allCaughtUp: 'Alles erledigt. Füge hinzu, was du nicht vergessen möchtest.',
     nothingCompleted: 'Heute noch nichts erledigt.',
-    missedTap: 'Verpasst — tippen zum Wiederholen',
+    missedTap: 'Verpasst, tippen zum Wiederholen',
     snoozed: 'Verschoben',
     voice: 'Stimme',
     theme: 'Design',
@@ -1117,16 +1117,16 @@ const UI_STRINGS = {
     howToAllowAndDraw: 'So erlaubst du Alarme & das Überlagern anderer Apps',
     androidPermHeading: 'Android (Über anderen Apps anzeigen & Hintergrund)',
     ifPromptMissed: 'Falls Aufforderung verpasst wurde',
-    androidStep1: 'Tippe auf das Schlosssymbol 🔒 neben der Webadresse in Chrome → Berechtigungen → Benachrichtigungen → Zulassen.',
+    androidStep1: 'Tippe auf das Schlosssymbol neben der Webadresse in Chrome > Berechtigungen > Benachrichtigungen > Zulassen.',
     displayOverApps: 'Über anderen Apps einblenden',
-    androidStep2: 'Öffne Einstellungen → Apps → Chrome (oder Recall) → Über anderen Apps anzeigen → Zulassen.',
+    androidStep2: 'Öffne Einstellungen > Apps > Chrome (oder Recall) > Über anderen Apps anzeigen > Zulassen.',
     neverMissAlerts: 'Keine Alarme verpassen',
-    androidStep3: 'In Einstellungen → Apps → Chrome (oder Recall) → Akku, wähle Uneingeschränkt, damit Android Recall im Ruhezustand nicht pausiert.',
+    androidStep3: 'In Einstellungen > Apps > Chrome (oder Recall) > Akku, wähle Uneingeschränkt, damit Android Recall im Ruhezustand nicht pausiert.',
     iosPermHeading: 'iPhone (Sperrbildschirm & Banner)',
-    iosStep1: 'Gehe zu iPhone Einstellungen → Safari (oder Chrome) → Benachrichtigungen und aktiviere Mitteilungen erlauben.',
+    iosStep1: 'Gehe zu iPhone Einstellungen > Safari (oder Chrome) > Benachrichtigungen und aktiviere Mitteilungen erlauben.',
     iosStep2: 'Stelle sicher, dass Sperrbildschirm, Mitteilungszentrale und Banner aktiviert sind.',
     addToHomeScreen: 'Zum Home-Bildschirm hinzufügen',
-    iosStep3: 'In Safari auf Teilen tippen → Zum Home-Bildschirm für das beste App-Erlebnis.',
+    iosStep3: 'In Safari auf Teilen tippen > Zum Home-Bildschirm für das beste App-Erlebnis.',
     theme_light: 'Hell',
     theme_dark: 'Dunkel',
     theme_ogshine: 'Aurora',
@@ -1177,7 +1177,7 @@ const UI_STRINGS = {
     completed: 'Concluídos',
     allCaughtUp: 'Tudo em dia. Adicione o que deseja lembrar.',
     nothingCompleted: 'Nada concluído hoje ainda.',
-    missedTap: 'Perdido — toque para revisar',
+    missedTap: 'Perdido, toque para revisar',
     snoozed: 'Adiado',
     voice: 'Voz',
     theme: 'Tema',
@@ -1334,16 +1334,16 @@ const UI_STRINGS = {
     howToAllowAndDraw: 'Como permitir e exibir sobre outros apps',
     androidPermHeading: 'Android (Exibir sobre outros apps e segundo plano)',
     ifPromptMissed: 'Se perdeu o aviso',
-    androidStep1: 'Toque no ícone de cadeado 🔒 ao lado do endereço no Chrome → Permissões → Notificações → Permitir.',
+    androidStep1: 'Toque no ícone de cadeado ao lado do endereço no Chrome > Permissões > Notificações > Permitir.',
     displayOverApps: 'Aparecer sobre outros apps',
-    androidStep2: 'Abra Ajustes do celular → Aplicativos → Chrome (ou Recall) → Exibir sobre outros aplicativos → Permitir.',
+    androidStep2: 'Abra Ajustes do celular > Aplicativos > Chrome (ou Recall) > Exibir sobre outros aplicativos > Permitir.',
     neverMissAlerts: 'Nunca perca os alertas',
-    androidStep3: 'Em Ajustes → Apps → Chrome (ou Recall) → Bateria, selecione Irrestrito para que o Android não suspenda o Recall.',
+    androidStep3: 'Em Ajustes > Apps > Chrome (ou Recall) > Bateria, selecione Irrestrito para que o Android não suspenda o Recall.',
     iosPermHeading: 'iPhone (Tela bloqueada e banners)',
-    iosStep1: 'Vá em Ajustes do iPhone → Safari (ou Chrome) → Notificações e ative Permitir Notificações.',
+    iosStep1: 'Vá em Ajustes do iPhone > Safari (ou Chrome) > Notificações e ative Permitir Notificações.',
     iosStep2: 'Certifique-se de que Tela Bloqueada, Central de Notificações e Banners estejam marcados.',
     addToHomeScreen: 'Adicionar à Tela de Início',
-    iosStep3: 'No Safari, toque no botão Compartilhar → Adicionar à Tela de Início para ter a melhor experiência.',
+    iosStep3: 'No Safari, toque no botão Compartilhar > Adicionar à Tela de Início para ter a melhor experiência.',
     theme_light: 'Claro',
     theme_dark: 'Escuro',
     theme_ogshine: 'Aurora',
@@ -1484,7 +1484,7 @@ function isActionVerbTask(task, lang = 'en') {
 const PERSONALITY_LINES = {
   en: {
     warm: {
-      line: "Hi, I'm Cocoa. Take a breath — I'll keep you on track, gently.",
+      line: "Hi, I'm Cocoa. Take a breath. I'll keep you on track, gently.",
       due: (t, task, lang = 'en') => {
         const isAction = isActionVerbTask(task, lang);
         const f = isAction ? task.charAt(0).toLowerCase() + task.slice(1) : task;
@@ -1504,7 +1504,7 @@ const PERSONALITY_LINES = {
       }
     },
     airy: {
-      line: "Hey! Skye here. I'll keep things moving — quick, bright, and cheerful!",
+      line: "Hey! Skye here. I'll keep things moving, quick, bright, and cheerful!",
       due: (t, task, lang = 'en') => {
         const isAction = isActionVerbTask(task, lang);
         const f = isAction ? task.charAt(0).toLowerCase() + task.slice(1) : task;
@@ -1682,7 +1682,7 @@ const PERSONALITY_LINES = {
   },
   pt: {
     warm: {
-      line: "Olá, aqui é a Cocoa. Respire fundo com calma — vou te acompanhar com gentileza.",
+      line: "Olá, aqui é a Cocoa. Respire fundo com calma. Vou te acompanhar com gentileza.",
       due: (t, task, lang = 'pt') => {
         const isAction = isActionVerbTask(task, lang);
         const f = isAction ? task.charAt(0).toLowerCase() + task.slice(1) : task;
@@ -1855,21 +1855,54 @@ const speech = {
   nativeVoices: [],
   nativeReady: false,
   initNative() {
+    const alarmPlugin = window.Capacitor?.Plugins?.RecallAlarm;
     const capTTS = window.Capacitor?.Plugins?.TextToSpeech;
-    if (!capTTS) return;
+
+    const handleVoices = (voices) => {
+      if (voices && voices.length) {
+        this.nativeVoices = voices.map((v, i) => ({ ...v, nativeIndex: i }));
+        this.nativeReady = true;
+        this.afterVoices();
+        return true;
+      }
+      return false;
+    };
+
+    if (alarmPlugin && typeof alarmPlugin.addListener === 'function' && !this._alarmTtsListener) {
+      this._alarmTtsListener = true;
+      try {
+        alarmPlugin.addListener('ttsReady', () => {
+          alarmPlugin.getVoices().then(res => handleVoices(res?.voices)).catch(() => {});
+        });
+      } catch (e) {}
+    }
+
     const fetchVoices = (attempts = 0) => {
-      if (typeof capTTS.getSupportedVoices === 'function') {
-        capTTS.getSupportedVoices().then(res => {
-          if (res && res.voices && res.voices.length) {
-            this.nativeVoices = res.voices.map((v, i) => ({ ...v, nativeIndex: i }));
-            this.nativeReady = true;
-            this.afterVoices();
-          } else if (attempts < 5) {
-            setTimeout(() => fetchVoices(attempts + 1), (attempts + 1) * 350);
+      if (alarmPlugin && typeof alarmPlugin.getVoices === 'function') {
+        alarmPlugin.getVoices().then(res => {
+          if (!handleVoices(res?.voices) && attempts < 6) {
+            setTimeout(() => fetchVoices(attempts + 1), (attempts + 1) * 250);
           }
         }).catch(() => {
-          if (attempts < 5) {
-            setTimeout(() => fetchVoices(attempts + 1), (attempts + 1) * 350);
+          if (capTTS && typeof capTTS.getSupportedVoices === 'function') {
+            capTTS.getSupportedVoices().then(res => {
+              if (!handleVoices(res?.voices) && attempts < 6) {
+                setTimeout(() => fetchVoices(attempts + 1), (attempts + 1) * 250);
+              }
+            }).catch(() => {});
+          }
+        });
+        return;
+      }
+
+      if (capTTS && typeof capTTS.getSupportedVoices === 'function') {
+        capTTS.getSupportedVoices().then(res => {
+          if (!handleVoices(res?.voices) && attempts < 6) {
+            setTimeout(() => fetchVoices(attempts + 1), (attempts + 1) * 250);
+          }
+        }).catch(() => {
+          if (attempts < 6) {
+            setTimeout(() => fetchVoices(attempts + 1), (attempts + 1) * 250);
           }
         });
       }
@@ -1900,7 +1933,7 @@ const speech = {
     if (key === 'due') return p.due(a, conversationalizeTask(b, l));
     return p[key](a, b);
   },
-  /* the line a personality speaks when it is picked — each one has its own
+  /* the line a personality speaks when it is picked, each one has its own
      wording, so the characters differ in rhythm even on a single-voice device */
   introLine() {
     const p = this.personality();
@@ -1936,7 +1969,7 @@ const speech = {
   /* male / female / unknown, for named desktop voices and for the gendered ids
      phones expose ("en-us-x-sfg#female_1-local") */
   genderOf(v) {
-    const n = ((v.name || '') + ' ' + (v.voiceURI || '')).toLowerCase();
+    const n = ((v.name || '') + ' ' + (v.voiceURI || '') + ' ' + (v.features || '')).toLowerCase();
     if (/\bfemale\b|_female|#female|woman/.test(n)) return 'female';
     if (/\bmale\b|_male|#male/.test(n)) return 'male';
     if (FEMALE_HINTS.test(n)) return 'female';
@@ -1998,7 +2031,7 @@ const speech = {
     return map;
   },
   current() { return this.assignments()[this.key()] || null; },
-  /* phones build their voice list lazily — on iOS it can stay empty until the
+  /* phones build their voice list lazily; on iOS it can stay empty until the
      engine has spoken once, so nudge it on the first interaction */
   primed: false,
   prime() {
@@ -2026,6 +2059,12 @@ const speech = {
   stop() {
     this.run++;
     try {
+      const alarmPlugin = window.Capacitor?.Plugins?.RecallAlarm;
+      if (alarmPlugin && typeof alarmPlugin.stopSpeech === 'function') {
+        alarmPlugin.stopSpeech().catch(() => {});
+      }
+    } catch (e) {}
+    try {
       const capTTS = window.Capacitor?.Plugins?.TextToSpeech;
       if (capTTS && typeof capTTS.stop === 'function') {
         capTTS.stop().catch(() => {});
@@ -2037,10 +2076,12 @@ const speech = {
       }
     } catch (e) {}
   },
-  say(text, force, onEnd) {
+  say(text, force, onEnd, opts = {}) {
     if (!state.settings.voice && !force) return false;
     try {
-      earconAudio.play(this.key());
+      const skipEarcon = !!opts.skipEarcon;
+      const overrideAudio = !!opts.overrideAudio;
+      if (!skipEarcon) earconAudio.play(this.key());
       const p = this.personality();
       const pace = PACE_RATE[state.settings.pace] || 1;
       const baseRate = Math.min(1.25, Math.max(0.75, p.rate * pace));
@@ -2048,7 +2089,7 @@ const speech = {
       const v = this.current();
       const langTag = LANG_BCP[this.lang()] || 'en-US';
       const run = ++this.run;
-      
+
       let finished = false;
       const finishOnce = () => {
         if (finished || run !== this.run) return;
@@ -2056,52 +2097,75 @@ const speech = {
         if (typeof onEnd === 'function') onEnd();
       };
 
-      const cleanText = String(text || '').trim();
+      const cleanText = String(text || '').replace(/\u2014/g, ', ').trim();
       if (!cleanText) {
         finishOnce();
         return true;
       }
 
-      // Check if native Capacitor TextToSpeech is available (Android app)
-      const capTTS = window.Capacitor?.Plugins?.TextToSpeech;
-      if (capTTS && typeof capTTS.speak === 'function') {
-        const speakOptions = {
+      // 1. Prefer custom native RecallAlarm TTS (pre-warmed, zero-delay QUEUE_FLUSH, exact Voice URI, STREAM_ALARM override)
+      const alarmPlugin = window.Capacitor?.Plugins?.RecallAlarm;
+      if (alarmPlugin && typeof alarmPlugin.speakAlarm === 'function') {
+        alarmPlugin.speakAlarm({
           text: cleanText,
-          lang: langTag,
+          lang: (v && v.lang) ? v.lang : langTag,
           rate: baseRate,
           pitch: basePitch,
-          volume: 1.0,
-          category: 'ambient',
-        };
-        if (v && typeof v.nativeIndex === 'number' && v.nativeIndex >= 0) {
-          speakOptions.voice = v.nativeIndex;
-        }
-
-        capTTS.speak(speakOptions).then(() => finishOnce()).catch(err => {
-          setTimeout(() => {
-            if (run !== this.run) return;
-            capTTS.speak(speakOptions).then(() => finishOnce()).catch(() => {
-              this.speakWeb(cleanText, v, langTag, baseRate, basePitch, run, finishOnce);
-            });
-          }, 350);
+          voiceURI: (v && v.voiceURI) ? v.voiceURI : '',
+          overrideAudio: overrideAudio
+        }).then(() => finishOnce()).catch(() => {
+          this.speakCapacitorFallback(cleanText, v, langTag, baseRate, basePitch, run, finishOnce);
         });
         return true;
       }
 
-      return this.speakWeb(cleanText, v, langTag, baseRate, basePitch, run, finishOnce);
+      // 2. Fallback to @capacitor-community/text-to-speech with immediate QUEUE_FLUSH (queueStrategy: 0)
+      return this.speakCapacitorFallback(cleanText, v, langTag, baseRate, basePitch, run, finishOnce);
     } catch (e) {
       if (typeof onEnd === 'function') onEnd();
     }
     return true;
   },
+  speakCapacitorFallback(cleanText, v, langTag, baseRate, basePitch, run, finishOnce) {
+    const capTTS = window.Capacitor?.Plugins?.TextToSpeech;
+    if (capTTS && typeof capTTS.speak === 'function') {
+      const speakOptions = {
+        text: cleanText,
+        lang: langTag,
+        rate: baseRate,
+        pitch: basePitch,
+        volume: 1.0,
+        category: 'playback',
+        queueStrategy: 0,
+      };
+      if (v && typeof v.nativeIndex === 'number' && v.nativeIndex >= 0) {
+        speakOptions.voice = v.nativeIndex;
+      }
+      capTTS.speak(speakOptions).then(() => finishOnce()).catch(() => {
+        setTimeout(() => {
+          if (run !== this.run) return;
+          capTTS.speak(speakOptions).then(() => finishOnce()).catch(() => {
+            this.speakWeb(cleanText, v, langTag, baseRate, basePitch, run, finishOnce);
+          });
+        }, 180);
+      });
+      return true;
+    }
+    return this.speakWeb(cleanText, v, langTag, baseRate, basePitch, run, finishOnce);
+  },
   speakWeb(cleanText, v, langTag, baseRate, basePitch, run, finishOnce) {
     try {
-      if ('speechSynthesis' in window && speechSynthesis.speaking) {
+      if ('speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending)) {
         speechSynthesis.cancel();
       }
       const u = new SpeechSynthesisUtterance(cleanText);
       u.lang = (v && v.lang) ? v.lang : langTag;
-      if (v) u.voice = v;
+      if (v && typeof SpeechSynthesisVoice !== 'undefined' && v instanceof SpeechSynthesisVoice) {
+        u.voice = v;
+      } else if (v && !v.nativeIndex && v.voiceURI) {
+        const match = (speechSynthesis.getVoices() || []).find(wv => wv.voiceURI === v.voiceURI);
+        if (match) u.voice = match;
+      }
       u.rate = baseRate;
       u.pitch = basePitch;
       u.volume = 1;
@@ -2109,20 +2173,25 @@ const speech = {
       u.onend = finishOnce;
       u.onerror = finishOnce;
 
-      const delayMs = IS_IOS ? 160 : 70;
-      setTimeout(() => {
+      const speakNow = () => {
         if (run !== this.run) return;
         try {
           speechSynthesis.speak(u);
         } catch (e) {
           finishOnce();
         }
-      }, delayMs);
+      };
+
+      if (IS_IOS) {
+        setTimeout(speakNow, 60);
+      } else {
+        speakNow();
+      }
 
       const wordCount = cleanText.split(/\s+/).length;
-      const estDurationMs = Math.max(1600, (wordCount / (2.0 * baseRate)) * 1000) + delayMs + 1200;
+      const estDurationMs = Math.max(1600, (wordCount / (2.0 * baseRate)) * 1000) + 1200;
       setTimeout(() => {
-        if (run === this.run && !finished) {
+        if (run === this.run) {
           finishOnce();
         }
       }, estDurationMs);
@@ -2136,6 +2205,86 @@ const speech = {
     return true;
   }
 };
+
+/* ---------- spoken user-action acknowledgments (buttons & voice) ---------- */
+const ACTION_ACKS = {
+  en: {
+    done: () => 'Got it. Marked as done.',
+    snooze: d => d ? `Okay, snoozed ${d.startsWith('until') ? d : 'for ' + d}.` : 'Okay, snoozed.',
+    notToday: () => "No problem. Moved off today's list.",
+    saved: d => d ? `Got it. Reminder set for ${d}.` : 'Got it. Reminder set.',
+    updated: d => d ? `Reminder updated for ${d}.` : 'Reminder updated.',
+    deleted: () => 'Reminder deleted.',
+    remindAgain: d => d ? `Okay. I'll remind you again ${d}.` : "Okay. I'll remind you again.",
+    focusStart: () => 'Focus session started.',
+    focusPause: () => 'Focus paused.',
+    focusResume: () => 'Focus resumed.',
+    focusStop: () => 'Focus session ended.',
+  },
+  es: {
+    done: () => 'Listo. Marcado como completado.',
+    snooze: d => d ? `De acuerdo, pospuesto por ${d}.` : 'De acuerdo, pospuesto.',
+    notToday: () => 'Sin problema. Movido para otro día.',
+    saved: d => d ? `Entendido. Recordatorio guardado para ${d}.` : 'Entendido. Recordatorio guardado.',
+    updated: () => 'Recordatorio actualizado.',
+    deleted: () => 'Recordatorio eliminado.',
+    remindAgain: () => 'De acuerdo, te lo recordaré de nuevo.',
+    focusStart: () => 'Sesión de enfoque iniciada.',
+    focusPause: () => 'Enfoque en pausa.',
+    focusResume: () => 'Enfoque reanudado.',
+    focusStop: () => 'Sesión de enfoque finalizada.',
+  },
+  fr: {
+    done: () => 'C’est noté. Marqué comme terminé.',
+    snooze: d => d ? `D’accord, reporté de ${d}.` : 'D’accord, reporté.',
+    notToday: () => 'Pas de souci. Reporté à un autre jour.',
+    saved: d => d ? `C’est noté. Rappel programmé pour ${d}.` : 'C’est noté. Rappel enregistré.',
+    updated: () => 'Rappel mis à jour.',
+    deleted: () => 'Rappel supprimé.',
+    remindAgain: () => 'D’accord, je vous le rappellerai.',
+    focusStart: () => 'Session de concentration démarrée.',
+    focusPause: () => 'Concentration en pause.',
+    focusResume: () => 'Concentration reprise.',
+    focusStop: () => 'Session de concentration terminée.',
+  },
+  de: {
+    done: () => 'Alles klar. Als erledigt markiert.',
+    snooze: d => d ? `Okay, um ${d} verschoben.` : 'Okay, verschoben.',
+    notToday: () => 'Kein Problem. Auf einen anderen Tag verschoben.',
+    saved: d => d ? `Verstanden. Erinnerung für ${d} gespeichert.` : 'Verstanden. Erinnerung gespeichert.',
+    updated: () => 'Erinnerung aktualisiert.',
+    deleted: () => 'Erinnerung gelöscht.',
+    remindAgain: () => 'Okay, ich erinnere dich erneut.',
+    focusStart: () => 'Fokussitzung gestartet.',
+    focusPause: () => 'Fokus pausiert.',
+    focusResume: () => 'Fokus fortgesetzt.',
+    focusStop: () => 'Fokussitzung beendet.',
+  },
+  pt: {
+    done: () => 'Certo. Marcado como concluído.',
+    snooze: d => d ? `Tudo bem, adiado por ${d}.` : 'Tudo bem, adiado.',
+    notToday: () => 'Sem problemas. Movido para outro dia.',
+    saved: d => d ? `Certo. Lembrete definido para ${d}.` : 'Certo. Lembrete definido.',
+    updated: () => 'Lembrete atualizado.',
+    deleted: () => 'Lembrete excluído.',
+    remindAgain: () => 'Tudo bem, vou te lembrar novamente.',
+    focusStart: () => 'Sessão de foco iniciada.',
+    focusPause: () => 'Foco pausado.',
+    focusResume: () => 'Foco retomado.',
+    focusStop: () => 'Sessão de foco encerrada.',
+  }
+};
+
+function acknowledgeAction(action, detail = '', forceSpeak = false) {
+  const l = state.settings.lang || 'en';
+  const pack = ACTION_ACKS[l] || ACTION_ACKS.en;
+  const fn = pack[action] || ACTION_ACKS.en[action];
+  if (!fn) return;
+  const msg = fn(detail);
+  if (state.settings.voice || forceSpeak) {
+    speech.say(msg, forceSpeak, null, { skipEarcon: true });
+  }
+}
 if ('speechSynthesis' in window) {
   try {
     speech.refresh();
@@ -2284,7 +2433,7 @@ if (window.Capacitor?.Plugins?.App?.addListener) {
    ============================================================ */
 const focusEngine = {
   ctx: null,
-  activeType: 'brown',
+  activeType: 'mute',
   nodes: [],
   timerSec: 15 * 60,
   initialSec: 15 * 60,
@@ -2641,15 +2790,15 @@ window.addEventListener('resize', () => {
 });
 
 function openFocusSheet() {
-  const currentSound = focusEngine.activeType || 'brown';
+  const currentSound = focusEngine.activeType || 'mute';
   const currentDuration = Math.round(focusEngine.initialSec / 60) || 15;
   const isRunning = focusEngine.state === 'running';
   const sounds = [
-    { id: 'brown', label: 'Brown Noise', ic: I.volume(14) },
-    { id: 'rain', label: 'Soft Rain', ic: I.sparkle(14) },
-    { id: 'lofi', label: 'Lo-Fi Warmth', ic: I.sun(14) },
-    { id: 'stream', label: 'Forest Stream', ic: I.sparkle(14) },
-    { id: 'mute', label: 'Silent Timer', ic: I.bell(14) },
+    { id: 'mute', label: T('soundSilent'), ic: I.volumeOff(14) },
+    { id: 'brown', label: T('soundBrownNoise'), ic: I.waveform(14) },
+    { id: 'rain', label: T('soundSoftRain'), ic: I.cloudRain(14) },
+    { id: 'lofi', label: T('soundLoFi'), ic: I.music(14) },
+    { id: 'stream', label: T('soundStream'), ic: I.waves(14) },
   ];
   const soundChips = sounds.map(s =>
     `<button class="soundscape-chip ${currentSound === s.id ? 'selected' : ''}" data-action="pick-soundscape" data-sound="${s.id}">
@@ -2897,8 +3046,7 @@ function handleVoiceActionCommand(text, r) {
   const isDone = /\b(?:done|i(?:'m| am) done|mark (?:it |as )?done|all done|finished|completed|hecho|listo|terminado|c'est fait|terminé|erledigt|fertig|pronto|conclu[íi]do)\b/i.test(t);
   if (isDone) {
     stopActiveVoiceListener();
-    completeReminder(r.id);
-    speech.say(`Checked off hands-free. Great work!`, true);
+    completeReminder(r.id, false, true);
     return true;
   }
   
@@ -2906,8 +3054,7 @@ function handleVoiceActionCommand(text, r) {
   const isNotToday = /\b(?:not today|hoy no|pas aujourd'hui|nicht heute|hoje n[aã]o)\b/i.test(t);
   if (isNotToday) {
     stopActiveVoiceListener();
-    notToday(r.id);
-    speech.say(`Moved to tomorrow.`, true);
+    notToday(r.id, true);
     return true;
   }
   
@@ -2915,8 +3062,7 @@ function handleVoiceActionCommand(text, r) {
   const snoozeCmd = parseSnoozeCommand(t);
   if (snoozeCmd) {
     stopActiveVoiceListener();
-    snoozeReminder(r.id, snoozeCmd.ms, snoozeCmd.label);
-    speech.say(snoozeCmd.speech, true);
+    snoozeReminder(r.id, snoozeCmd.ms, snoozeCmd.label, true);
     return true;
   }
   
@@ -3028,11 +3174,12 @@ function stopActiveVoiceListener() {
   }
 }
 
-function snoozeReminder(id, ms = 10 * 6e4, label = null) {
+function snoozeReminder(id, ms = 10 * 6e4, label = null, fromVoice = false) {
   const r = find(id);
   if (!r) return;
   stopActiveVoiceListener();
   stopVoiceClip();
+  clearNativeAlarmFlags(id);
   const now = Date.now();
   r.snoozeUntil = now + ms;
   r.status = 'snoozed';
@@ -3040,16 +3187,19 @@ function snoozeReminder(id, ms = 10 * 6e4, label = null) {
   log(r, 'snoozed');
   if (active) { active = null; state.activeId = null; }
   save();
+  scheduleNextInAppAlarm();
   resetTo('home');
-  const toastText = label ? `Snoozed ${label.startsWith('until') ? label : 'for ' + label}.`
-    : `Snoozed for ${Math.round(ms / 6e4)} minutes.`;
+  const durLabel = label || `${Math.round(ms / 6e4)} minutes`;
+  const toastText = `Snoozed ${durLabel.startsWith('until') ? durLabel : 'for ' + durLabel}.`;
   toast(toastText);
+  acknowledgeAction('snooze', durLabel, fromVoice);
 }
 
-function notToday(id) {
+function notToday(id, fromVoice = false) {
   const r = find(id);
   stopActiveVoiceListener();
   stopVoiceClip();
+  clearNativeAlarmFlags(id);
   if (r) {
     r.status = 'missed';
     log(r, 'missed');
@@ -3057,8 +3207,10 @@ function notToday(id) {
   }
   if (active) { active = null; state.activeId = null; }
   save();
+  scheduleNextInAppAlarm();
   resetTo('home');
   toast("Okay. It'll stay put for another day.");
+  acknowledgeAction('notToday', '', fromVoice);
 }
 
 /* ============================================================
@@ -3331,7 +3483,8 @@ function toggleWeekReflection() {
 
 /* ---------- engine ---------- */
 let active = null;                    // reminder currently on screen
-const GRACE_MS = 20 * 6e4;            // 20 min after alert time → missed
+let nextAlarmTimer = null;            // precision timeout for exact-millisecond firing
+const GRACE_MS = 20 * 6e4;            // 20 min after alert time -> missed
 
 function getNumericNotifId(idStr) {
   let hash = 0;
@@ -3343,61 +3496,107 @@ function getNumericNotifId(idStr) {
   return Math.abs(hash) % 2147483647;
 }
 
+function clearNativeAlarmFlags(id) {
+  const alarmPlugin = window.Capacitor?.Plugins?.RecallAlarm;
+  if (alarmPlugin && typeof alarmPlugin.clearAlarmFlags === 'function') {
+    try { alarmPlugin.clearAlarmFlags({ id: String(id || '') }).catch(() => {}); } catch (e) {}
+  }
+}
+
 function scheduleNativeReminder(r) {
   if (!r) return;
+  const alarmPlugin = window.Capacitor?.Plugins?.RecallAlarm;
   const LN = window.Capacitor?.Plugins?.LocalNotifications;
-  if (!LN || typeof LN.schedule !== 'function') return;
 
-  const notifId = getNumericNotifId(r.id);
   if (r.status !== 'upcoming' && r.status !== 'snoozed') {
-    try {
-      LN.cancel({ notifications: [{ id: notifId }] }).catch(() => {});
-    } catch (e) {}
+    cancelNativeReminder(r.id);
     return;
   }
 
   const due = r.status === 'snoozed' ? (r.snoozeUntil || r.when) : r.when;
   if (due <= Date.now()) return;
 
-  try {
-    LN.schedule({
-      notifications: [{
-        id: notifId,
-        title: 'Recall',
-        body: buildNotificationBody(r),
-        schedule: {
-          at: new Date(due),
-          allowWhileIdle: true
-        },
-        sound: 'beep.wav',
-        smallIcon: 'ic_launcher',
-        iconColor: '#2D4A3E',
-        extra: {
-          reminderId: r.id
-        }
-      }]
-    }).catch(e => console.warn('LocalNotifications schedule error:', e));
-  } catch (e) {}
+  // 1. Primary: Native RecallAlarm plugin (AlarmManager.setAlarmClock + Full-Screen Intent takeover)
+  if (alarmPlugin && typeof alarmPlugin.scheduleAlarm === 'function') {
+    try {
+      alarmPlugin.scheduleAlarm({
+        id: String(r.id),
+        when: due,
+        task: r.task || 'Recall Reminder',
+        body: buildNotificationBody(r)
+      }).catch(e => console.warn('RecallAlarm schedule error:', e));
+    } catch (e) {}
+  }
+
+  // 2. Backup: Capacitor LocalNotifications when RecallAlarm is unavailable
+  if ((!alarmPlugin || typeof alarmPlugin.scheduleAlarm !== 'function') && LN && typeof LN.schedule === 'function') {
+    const notifId = getNumericNotifId(r.id);
+    try {
+      LN.schedule({
+        notifications: [{
+          id: notifId,
+          title: 'Recall',
+          body: buildNotificationBody(r),
+          schedule: {
+            at: new Date(due),
+            allowWhileIdle: true
+          },
+          smallIcon: 'ic_launcher',
+          iconColor: '#2D4A3E',
+          extra: {
+            reminderId: r.id
+          }
+        }]
+      }).catch(e => console.warn('LocalNotifications schedule error:', e));
+    } catch (e) {}
+  }
 }
 
 function cancelNativeReminder(id) {
+  const alarmPlugin = window.Capacitor?.Plugins?.RecallAlarm;
+  if (alarmPlugin && typeof alarmPlugin.cancelAlarm === 'function') {
+    try { alarmPlugin.cancelAlarm({ id: String(id || '') }).catch(() => {}); } catch (e) {}
+  }
   const LN = window.Capacitor?.Plugins?.LocalNotifications;
-  if (!LN || typeof LN.cancel !== 'function') return;
-  try {
-    const notifId = getNumericNotifId(id);
-    LN.cancel({ notifications: [{ id: notifId }] }).catch(() => {});
-  } catch (e) {}
+  if (LN && typeof LN.cancel === 'function') {
+    try {
+      const notifId = getNumericNotifId(id);
+      LN.cancel({ notifications: [{ id: notifId }] }).catch(() => {});
+    } catch (e) {}
+  }
 }
 
 function syncAllNativeReminders() {
-  const LN = window.Capacitor?.Plugins?.LocalNotifications;
-  if (!LN || typeof LN.schedule !== 'function') return;
   if (!Array.isArray(state.reminders)) return;
   state.reminders.forEach(r => {
     if (r.status === 'upcoming' || r.status === 'snoozed') {
       scheduleNativeReminder(r);
     }
   });
+  scheduleNextInAppAlarm();
+}
+
+function scheduleNextInAppAlarm() {
+  if (nextAlarmTimer) {
+    clearTimeout(nextAlarmTimer);
+    nextAlarmTimer = null;
+  }
+  if (!Array.isArray(state.reminders)) return;
+  const now = Date.now();
+  let soonest = Infinity;
+  for (const r of state.reminders) {
+    if (r.status !== 'upcoming' && r.status !== 'snoozed') continue;
+    const due = r.status === 'snoozed' ? (r.snoozeUntil || r.when) : r.when;
+    if (due > now && due < soonest) soonest = due;
+  }
+  if (soonest < Infinity) {
+    const delay = Math.min(Math.max(10, soonest - now), 2147483000);
+    nextAlarmTimer = setTimeout(() => {
+      nextAlarmTimer = null;
+      tick();
+      scheduleNextInAppAlarm();
+    }, delay);
+  }
 }
 
 function tick() {
@@ -3420,7 +3619,7 @@ function tick() {
   }
   if (dirty) { save(); if (!active) render(); }
 }
-setInterval(tick, 10 * 1000);
+setInterval(tick, 1000);
 function log(r, type, at = Date.now()) { state.log.push({ type, task: r.task, at, hour: new Date(at).getHours() }); }
 
 function nextWhen(when, repeat, from = when) {
@@ -3569,19 +3768,23 @@ function screenHome() {
    SCREEN: FOCUS (dedicated page)
    ============================================================ */
 function screenFocus() {
-  const currentSound = focusEngine.activeType || 'brown';
+  const currentSound = focusEngine.activeType || 'mute';
   const currentDuration = Math.round(focusEngine.initialSec / 60) || 15;
   const isRunning = focusEngine.state === 'running';
   const isPaused = focusEngine.state === 'paused';
 
   const sounds = [
-    { id: 'brown', label: T('soundBrownNoise'), desc: T('soundBrownNoiseDesc') },
-    { id: 'rain', label: T('soundSoftRain'), desc: T('soundSoftRainDesc') },
-    { id: 'lofi', label: T('soundLoFi'), desc: T('soundLoFiDesc') },
-    { id: 'stream', label: T('soundStream'), desc: T('soundStreamDesc') },
-    { id: 'mute', label: T('soundSilent'), desc: T('soundSilentDesc') },
+    { id: 'mute', label: T('soundSilent'), desc: T('soundSilentDesc'), ic: I.volumeOff(14) },
+    { id: 'brown', label: T('soundBrownNoise'), desc: T('soundBrownNoiseDesc'), ic: I.waveform(14) },
+    { id: 'rain', label: T('soundSoftRain'), desc: T('soundSoftRainDesc'), ic: I.cloudRain(14) },
+    { id: 'lofi', label: T('soundLoFi'), desc: T('soundLoFiDesc'), ic: I.music(14) },
+    { id: 'stream', label: T('soundStream'), desc: T('soundStreamDesc'), ic: I.waves(14) },
   ];
-  const soundChip = (id, label) => `<button class="chip ${currentSound === id ? 'selected' : ''}" data-action="pick-soundscape" data-sound="${id}">${label}</button>`;
+  const soundChip = (id) => {
+    const s = sounds.find(x => x.id === id);
+    if (!s) return '';
+    return `<button class="chip ${currentSound === id ? 'selected' : ''}" data-action="pick-soundscape" data-sound="${id}" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;">${s.ic}<span>${s.label}</span></button>`;
+  };
   const durationChip = mins => `<button class="chip ${currentDuration === mins ? 'selected' : ''}" data-action="pick-focus-duration" data-min="${mins}">${mins} ${T('minutes')}</button>`;
 
   const activeSoundObj = sounds.find(s => s.id === currentSound) || sounds[0];
@@ -3592,9 +3795,11 @@ function screenFocus() {
   return { label: 'focus', html: `
     <div class="screen" data-screen="focus">
       <div class="app-header">
+        <button class="round-btn" data-action="back" aria-label="Back">${I.back(18)}</button>
         <span class="screen-title">${T('focusMode')}</span>
+        <span class="header-spacer" style="background:none;border:none;"></span>
       </div>
-      <div class="screen-scroll" style="padding-bottom:116px;">
+      <div class="screen-scroll" style="padding-bottom:40px;">
         <div style="text-align:center;padding:14px 0 10px;">
           ${isRunning ? `
             <div class="focus-timer-display" id="focusPageTime" style="margin:0 auto;font-size:52px;font-weight:700;letter-spacing:-1px;font-variant-numeric:tabular-nums;color:var(--ink);">${focusEngine.fmt(focusEngine.timerSec)}</div>
@@ -3629,10 +3834,10 @@ function screenFocus() {
         <div class="field-group">
           <div class="field-label">${T('ambientSoundscape')}</div>
           <div class="chip-row tight" style="margin-top:12px;">
-            ${soundChip('brown', T('soundBrownNoise'))}${soundChip('rain', T('soundSoftRain'))}${soundChip('lofi', T('soundLoFi'))}
+            ${soundChip('mute')}${soundChip('brown')}${soundChip('rain')}
           </div>
           <div class="chip-row tight" style="margin-top:8px;">
-            ${soundChip('stream', T('soundStream'))}${soundChip('mute', T('soundSilent'))}
+            ${soundChip('lofi')}${soundChip('stream')}
           </div>
           <div class="field-label" style="margin-top:12px;color:var(--ink-40);font-size:13px;line-height:1.4;">${activeSoundObj.desc}</div>
         </div>
@@ -3643,22 +3848,21 @@ function screenFocus() {
             ${T('focusMindfulDesc')}
           </div>
         </div>
-
-        <div style="margin-top:24px;">
-          ${isRunning ? `
-            <div style="display:flex;gap:10px;">
-              <button class="btn ghost" style="flex:1;height:52px;font-size:15px;display:flex;align-items:center;justify-content:center;" data-action="focus-stop">${T('endFocusSession')}</button>
-              <button class="btn primary" style="flex:1;height:52px;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px;" data-action="focus-pause">${I.pause(16)} <span>${T('pause')}</span></button>
-            </div>
-          ` : isPaused ? `
-            <div style="display:flex;gap:10px;">
-              <button class="btn ghost" style="flex:1;height:52px;font-size:15px;display:flex;align-items:center;justify-content:center;" data-action="focus-stop">${T('endFocusSession')}</button>
-              <button class="btn primary" style="flex:1;height:52px;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px;" data-action="focus-resume">${I.play(16)} <span>${T('resume')}</span></button>
-            </div>
-          ` : `
-            <button class="btn primary" data-action="focus-start" style="width:100%;height:52px;font-size:16px;">${T('startFocusSession')}</button>
-          `}
-        </div>
+      </div>
+      <div class="action-dock">
+        ${isRunning ? `
+          <div style="display:flex;gap:10px;">
+            <button class="btn ghost" style="flex:1;height:52px;font-size:15px;display:flex;align-items:center;justify-content:center;" data-action="focus-stop">${T('endFocusSession')}</button>
+            <button class="btn primary" style="flex:1;height:52px;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px;" data-action="focus-pause">${I.pause(16)} <span>${T('pause')}</span></button>
+          </div>
+        ` : isPaused ? `
+          <div style="display:flex;gap:10px;">
+            <button class="btn ghost" style="flex:1;height:52px;font-size:15px;display:flex;align-items:center;justify-content:center;" data-action="focus-stop">${T('endFocusSession')}</button>
+            <button class="btn primary" style="flex:1;height:52px;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px;" data-action="focus-resume">${I.play(16)} <span>${T('resume')}</span></button>
+          </div>
+        ` : `
+          <button class="btn primary" data-action="focus-start" style="width:100%;height:52px;font-size:16px;">${T('startFocusSession')}</button>
+        `}
       </div>
     </div>` };
 }
@@ -3806,15 +4010,18 @@ function saveReminder() {
     Object.assign(r, { task, when, remindLabel, repeat, voiceClip, status: 'upcoming' });
     scheduleNativeReminder(r);
     toast('Reminder updated.');
+    acknowledgeAction('updated', fmtTime(when));
   } else {
     const newR = { id: uid(), task, when, remindLabel, repeat, voiceClip, status: 'upcoming', created: Date.now() };
     state.reminders.push(newR);
     scheduleNativeReminder(newR);
     log({ task }, 'created');
     toast('Got it. Reminder set.');
+    acknowledgeAction('saved', fmtTime(when));
   }
   nlpSuggestion = null;
   save();
+  scheduleNextInAppAlarm();
   resetTo('home');
 }
 
@@ -3963,11 +4170,11 @@ function screenSettings() {
       </div>
       <div class="screen-scroll" style="padding-bottom:40px;padding-top:8px;">
         ${banner}
-        <div class="settings-row" data-action="go-voice" role="button"><span class="label">${T('voice')}</span><span class="row-end"><span class="value">${esc(speech.voiceLabel())}</span>${I.arrow(15)}</span></div>
-        <div class="settings-row" data-action="go-theme" role="button"><span class="label">${T('theme')}</span><span class="row-end"><span class="value">${themeLabel(s.theme || 'system')}</span>${I.arrow(15)}</span></div>
-        <div class="settings-row" data-action="open-language" role="button"><span class="label">${T('language')}</span><span class="row-end"><span class="value">${LANGUAGES[s.lang || 'en'] || 'English'}</span>${I.arrow(15)}</span></div>
-        <div class="settings-row" data-action="go-permissions" role="button"><span class="label">${T('permissions')}</span><span class="row-end"><span class="value">${T('manage')}</span>${I.arrow(15)}</span></div>
-        <div class="settings-row" data-action="go-about" role="button"><span class="label">${T('aboutRecall')}</span><span class="row-end"><span class="value">${I.arrow(15)}</span></span></div>
+        <div class="settings-row" data-action="go-voice" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.volume(18)}</span><span>${T('voice')}</span></span><span class="row-end"><span class="value">${esc(speech.voiceLabel())}</span>${I.arrow(15)}</span></div>
+        <div class="settings-row" data-action="go-theme" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.palette(18)}</span><span>${T('theme')}</span></span><span class="row-end"><span class="value">${themeLabel(s.theme || 'system')}</span>${I.arrow(15)}</span></div>
+        <div class="settings-row" data-action="open-language" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.globe(18)}</span><span>${T('language')}</span></span><span class="row-end"><span class="value">${LANGUAGES[s.lang || 'en'] || 'English'}</span>${I.arrow(15)}</span></div>
+        <div class="settings-row" data-action="go-permissions" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.shield(18)}</span><span>${T('permissions')}</span></span><span class="row-end"><span class="value">${T('manage')}</span>${I.arrow(15)}</span></div>
+        <div class="settings-row" data-action="go-about" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.info(18)}</span><span>${T('aboutRecall')}</span></span><span class="row-end"><span class="value">${I.arrow(15)}</span></span></div>
       </div>
     </div>` };
 }
@@ -4162,11 +4369,61 @@ function openPhoneSetting(type) {
   togglePermission(type);
 }
 
+function refreshNativePermissions() {
+  if (!state.settings.perms) state.settings.perms = {};
+  let changed = false;
+  const finishCheck = () => {
+    if (changed) {
+      save();
+      const cur = navStack[navStack.length - 1];
+      if (cur && cur.name === 'permissions') render();
+    }
+  };
+
+  const alarmPlugin = window.Capacitor?.Plugins?.RecallAlarm;
+  if (alarmPlugin && typeof alarmPlugin.checkSpecialPermissions === 'function') {
+    alarmPlugin.checkSpecialPermissions().then(res => {
+      if (res) {
+        if (state.settings.perms.overlay !== !!res.overlay) { state.settings.perms.overlay = !!res.overlay; changed = true; }
+        if (state.settings.perms.battery !== !!res.battery) { state.settings.perms.battery = !!res.battery; changed = true; }
+        finishCheck();
+      }
+    }).catch(() => {});
+  }
+
+  const LN = window.Capacitor?.Plugins?.LocalNotifications;
+  if (LN && typeof LN.checkPermissions === 'function') {
+    LN.checkPermissions().then(res => {
+      const granted = res?.display === 'granted';
+      if (state.settings.perms.notifications !== granted) {
+        state.settings.perms.notifications = granted;
+        state.settings.notifications = granted;
+        changed = true;
+        finishCheck();
+      }
+    }).catch(() => {});
+  }
+
+  const SRPlugin = window.Capacitor?.Plugins?.SpeechRecognition;
+  if (SRPlugin && typeof SRPlugin.checkPermissions === 'function') {
+    SRPlugin.checkPermissions().then(res => {
+      const granted = res?.speechRecognition === 'granted';
+      if (state.settings.perms.microphone !== granted) {
+        state.settings.perms.microphone = granted;
+        changed = true;
+        finishCheck();
+      }
+    }).catch(() => {});
+  }
+}
+
 function togglePermission(type) {
   if (!state.settings.perms) state.settings.perms = {};
   const current = !!state.settings.perms[type];
   const next = !current;
   state.settings.perms[type] = next;
+
+  const alarmPlugin = window.Capacitor?.Plugins?.RecallAlarm;
 
   if (type === 'notifications') {
     state.settings.notifications = next;
@@ -4178,6 +4435,7 @@ function togglePermission(type) {
           state.settings.perms.notifications = state.settings.notifications;
           save();
           render();
+          toast(state.settings.notifications ? 'Notification alerts enabled.' : 'Please allow notifications in phone settings.');
         }).catch(() => {});
       } else if ('Notification' in window) {
         try {
@@ -4186,11 +4444,13 @@ function togglePermission(type) {
             state.settings.perms.notifications = state.settings.notifications;
             save();
             render();
+            toast(state.settings.notifications ? 'Notification alerts enabled.' : 'Notifications blocked.');
           });
         } catch (e) {}
       }
+    } else {
+      toast('Notification alerts disabled.');
     }
-    toast(next ? 'Notification alerts enabled.' : 'Notification alerts disabled.');
   } else if (type === 'microphone') {
     if (next) {
       const SRPlugin = window.Capacitor?.Plugins?.SpeechRecognition;
@@ -4210,6 +4470,8 @@ function togglePermission(type) {
               render();
               toast('Microphone & voice commands enabled.');
             }).catch(() => {
+              state.settings.perms.microphone = false;
+              save(); render();
               toast('Microphone permission blocked.');
             });
           }
@@ -4221,6 +4483,8 @@ function togglePermission(type) {
           render();
           toast('Microphone & voice commands enabled.');
         }).catch(() => {
+          state.settings.perms.microphone = false;
+          save(); render();
           toast('Microphone permission blocked.');
         });
       }
@@ -4228,9 +4492,19 @@ function togglePermission(type) {
       toast('Microphone disabled.');
     }
   } else if (type === 'overlay') {
-    toast(next ? 'Display over other apps enabled.' : 'Display over other apps disabled.');
+    if (alarmPlugin && typeof alarmPlugin.openOverlaySettings === 'function') {
+      alarmPlugin.openOverlaySettings().catch(() => {});
+      toast('Opening Display over other apps settings...');
+    } else {
+      toast(next ? 'Display over other apps enabled.' : 'Display over other apps disabled.');
+    }
   } else if (type === 'battery') {
-    toast(next ? 'Unrestricted background battery enabled.' : 'Battery optimization default.');
+    if (alarmPlugin && typeof alarmPlugin.openBatterySettings === 'function') {
+      alarmPlugin.openBatterySettings().catch(() => {});
+      toast('Opening Unrestricted battery settings...');
+    } else {
+      toast(next ? 'Unrestricted background battery enabled.' : 'Battery optimization default.');
+    }
   }
 
   save();
@@ -4290,7 +4564,7 @@ function screenPermissions() {
 
 function voiceBodyHTML() {
   const s = state.settings;
-  /* female voices first, then male — screen order requested by the user */
+  /* female voices first, then male, screen order requested by the user */
   /* fixed carousel order: Cocoa, Oak, Skye, Cedar, Willow (requested) */
   const VOICE_ORDER = ['warm', 'buttery', 'airy', 'bold', 'mellow'];
   const sel = s.personality || 'warm';
@@ -4317,10 +4591,10 @@ function voiceBodyHTML() {
       <div class="settings-row" data-action="open-pace" role="button"><span class="label">${T('pace')}</span><span class="row-end"><span class="value">${currentPace}</span>${I.arrow(15)}</span></div>
     </div>`;
 }
-/* ---------- Language & Pace — bottom sheets from the Voice page ---------- */
+/* ---------- Language & Pace, bottom sheets from the Voice page ---------- */
 function langSheet() {
   const cur = state.settings.lang || 'en';
-  /* chip-style options — same look as the Repeat selector on New Reminder */
+  /* chip-style options, same look as the Repeat selector on New Reminder */
   const chips = Object.entries(LANGUAGES).map(([k, label]) =>
     `<button class="chip ${cur === k ? 'selected' : ''}" data-action="pick-lang" data-lang="${k}">${label}</button>`).join('');
   sheet(`<div class="sheet-handle"></div><div class="sheet-title">${T('language')}</div><div class="chip-row" style="margin-top:18px;">${chips}</div>`);
@@ -4328,7 +4602,7 @@ function langSheet() {
 function paceSheet() {
   const cur = state.settings.pace || 'normal';
   const paceLabels = { slow: T('slow'), normal: T('normal'), fast: T('fast') };
-  /* chip-style options — same look as the Language chips */
+  /* chip-style options, same look as the Language chips */
   const chips = Object.entries(PACES).map(([k, label]) =>
     `<button class="chip ${cur === k ? 'selected' : ''}" data-action="pick-pace" data-pace="${k}">${paceLabels[k] || label}</button>`).join('');
   sheet(`<div class="sheet-handle"></div><div class="sheet-title">${T('pace')}</div><div class="chip-row" style="margin-top:18px;">${chips}</div>`);
@@ -4393,7 +4667,7 @@ function setupVoiceCarouselScroll(c) {
               dot.classList.toggle('on', i === idx);
             });
           }
-          speech.say(speech.introLine(), true);
+          speech.say(speech.introLine(), true, null, { skipEarcon: true });
         }
       }
     }, 140);
@@ -4431,19 +4705,23 @@ document.getElementById('overlays').addEventListener('click', e => {
   else if (a === 'focus-start') {
     focusEngine.start(Math.round(focusEngine.initialSec / 60), focusEngine.activeType);
     openFocusSheet();
+    acknowledgeAction('focusStart');
   }
   else if (a === 'focus-pause') {
     focusEngine.pause();
     openFocusSheet();
+    acknowledgeAction('focusPause');
   }
   else if (a === 'focus-resume') {
     focusEngine.resume();
     openFocusSheet();
+    acknowledgeAction('focusResume');
   }
   else if (a === 'focus-stop') {
     focusEngine.stop();
     const ov = el.closest('.sheet-overlay'); if (ov) ov.remove();
     toast('Focus session ended.');
+    acknowledgeAction('focusStop');
   }
 });
 
@@ -4490,20 +4768,21 @@ function openActive(r) {
   stopActiveVoiceListener();
 
   const startListeningAfterSpeech = () => {
-    // Only begin listening after speech has fully completed, plus 400ms echo cooldown
+    // Only begin listening after speech has fully completed, plus 350ms echo cooldown
     setTimeout(() => {
       if (active && active.id === r.id) {
         startActiveVoiceListener(r);
       }
-    }, 400);
+    }, 350);
   };
 
   if (r.voiceClip && r.voiceClip.data) {
     playVoiceClip(r.voiceClip.data, () => startListeningAfterSpeech());
   } else {
-    const spoken = speech.say(speech.dueLine(fmtTime(r.when), r.task), false, () => {
+    // Speak immediately on the Alarm stream, overriding music/other audio
+    const spoken = speech.say(speech.dueLine(fmtTime(r.when), r.task), true, () => {
       startListeningAfterSpeech();
-    });
+    }, { overrideAudio: true, skipEarcon: true });
     if (!spoken) {
       toast(`It's time: ${r.task}`);
       startListeningAfterSpeech();
@@ -4593,10 +4872,11 @@ function updateBottomNav() {
   const cur = navStack[navStack.length - 1];
   const curName = cur ? cur.name : 'home';
 
-  // Hide bottom nav on any page that has a back icon or is a detail/sub-page (e.g. details, create, theme, voice, etc.)
+  // Hide bottom nav on any page that has a back icon or is a detail/sub-page (e.g. details, focus, create, theme, voice, etc.)
   const hasBackBtn = typeof document !== 'undefined' && !!document.querySelector('#screens [data-action="back"]');
   const isSubPageWithBack = hasBackBtn ||
                             curName === 'details' ||
+                            curName === 'focus' ||
                             curName === 'create' ||
                             curName === 'voice' ||
                             curName === 'theme' ||
@@ -4813,11 +5093,15 @@ function snoozeSheet(id) {
     }
     r.status = 'snoozed';
     scheduleNativeReminder(r);
+    clearNativeAlarmFlags(r.id);
     log(r, 'snoozed');
     el.remove();
     active = null; state.activeId = null;
-    save(); render('back');
+    save();
+    scheduleNextInAppAlarm();
+    render('back');
     toast(`Snoozed for ${label}.`);
+    acknowledgeAction('snooze', label);
   });
 }
 function remindAgainSheet(id) {
@@ -4839,8 +5123,10 @@ function remindAgainSheet(id) {
     else { const d = new Date(); d.setHours(20, 0, 0, 0); if (d.getTime() <= now) d.setDate(d.getDate() + 1); r.when = d.getTime(); }
     r.status = 'upcoming'; delete r.snoozeUntil;
     scheduleNativeReminder(r);
-    el.remove(); save(); render();
-    toast(`Okay. Recall will remind you again ${t.dataset.again.toLowerCase().replace('in ', 'in ')}.`);
+    el.remove(); save(); scheduleNextInAppAlarm(); render();
+    const whenText = t.dataset.again.toLowerCase();
+    toast(`Okay. Recall will remind you again ${whenText}.`);
+    acknowledgeAction('remindAgain', whenText);
   });
 }
 /* ---------- voice dictation into the task field ---------- */
@@ -4969,7 +5255,7 @@ function startDictation() {
       if (btn) btn.classList.remove('listening');
       dictation = null;
       if (ev.error === 'not-allowed') toast('Allow microphone access to dictate.');
-      else if (ev.error === 'no-speech') toast("I didn't catch anything — try again.");
+      else if (ev.error === 'no-speech') toast("I didn't catch anything. Please try again.");
       else if (ev.error !== 'aborted') toast('Voice typing stopped.');
     };
     rec.start();
@@ -4982,7 +5268,7 @@ function startDictation() {
 function aboutSheet() {
   sheet(`<div class="sheet-handle"></div><div class="sheet-title">About Recall</div>
     <p style="font-size:14.5px;line-height:1.6;color:var(--ink-60);margin-top:6px;">
-      Recall is a quiet reminder companion. It says things to you in a human voice at the moment you planned — and nudges you once, cleanly, without streaks, points or clutter.<br><br>Version 1.0 · Built from the Recall design file.</p>`);
+      Recall is a quiet reminder companion. It says things to you in a human voice at the moment you planned, nudging you once, cleanly, without streaks, points or clutter.<br><br>Version 1.0 · Built from the Recall design file.</p>`);
 }
 
 /* ---------- first-time permission onboarding trigger ---------- */
@@ -5084,7 +5370,7 @@ function openPermissionPromptSheet() {
 function openPermissionsGuideSheet() {
   go('permissions');
 }
-/* ---------- date picker — calendar + typed entry, slides from the bottom ---------- */
+/* ---------- date picker, calendar + typed entry, slides from the bottom ---------- */
 let dateState = null;  // { view:'cal'|'input', y, m0, sel }
 const MONTHS_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 function pickDateSheet() {
@@ -5215,7 +5501,7 @@ function renderDateSheet() {
     </div>`;
   if (c._focus) { c._focus = false; const inp = ov.querySelector('#calIn'); if (inp) { inp.focus(); inp.select(); } }
 }
-/* ---------- time picker — dial + keyboard entry, slides from the bottom ---------- */
+/* ---------- time picker, dial + keyboard entry, slides from the bottom ---------- */
 let clockState = null;  // { view:'dial'|'input', mode:'h'|'m', h:1..12, m, ap, title, onSet }
 function clockPickSheet({ title = 'Pick a time', initial = null, onSet }) {
   const d = initial ? new Date(initial) : new Date();
@@ -5251,7 +5537,7 @@ function clockPickSheet({ title = 'Pick a time', initial = null, onSet }) {
         if (onSet) onSet(t.getTime());
       }
     });
-    /* keyboard-mode hour/minute entry — value syncs into state without re-render */
+    /* keyboard-mode hour/minute entry, value syncs into state without re-render */
     ov.addEventListener('input', e => {
       const c = clockState; if (!c) return;
       const v = parseInt(e.target.value, 10);
@@ -5321,10 +5607,11 @@ function pickTimeSheet() {
 }
 
 /* ---------- actions ---------- */
-function completeReminder(id, silent = false) {
+function completeReminder(id, silent = false, fromVoice = false) {
   stopActiveVoiceListener();
   stopVoiceClip();
   cancelNativeReminder(id);
+  clearNativeAlarmFlags(id);
   const r = find(id);
   if (r) {
     r.status = 'completed';
@@ -5340,17 +5627,22 @@ function completeReminder(id, silent = false) {
     }
   }
   if (active) { active = null; state.activeId = null; }
-  save(); resetTo('home');
-  if (!silent) toast(['Done. You remembered.', "Nice. That's one less thing to carry in your head.", 'You got it done.'][Math.floor(Math.random() * 3)]);
+  save(); scheduleNextInAppAlarm(); resetTo('home');
+  if (!silent) {
+    toast(['Done. You remembered.', "Nice. That's one less thing to carry in your head.", 'You got it done.'][Math.floor(Math.random() * 3)]);
+    acknowledgeAction('done', '', fromVoice);
+  }
 }
 function deleteReminder(id, _fromSheet = false) {
   stopActiveVoiceListener();
   stopVoiceClip();
   cancelNativeReminder(id);
+  clearNativeAlarmFlags(id);
   state.reminders = state.reminders.filter(r => String(r.id) !== String(id));
   if (active && String(active.id) === String(id)) { active = null; state.activeId = null; }
-  save(); resetTo('home');
+  save(); scheduleNextInAppAlarm(); resetTo('home');
   toast('Reminder deleted.');
+  acknowledgeAction('deleted');
 }
 function quickDone(id) { completeReminder(id); }
 function editReminder(id) {
@@ -5392,13 +5684,13 @@ screensEl.addEventListener('click', e => {
   else if (a === 'go-theme') go('theme');
   else if (a === 'go-timing') go('timing');
   else if (a === 'go-about') go('about');
-  else if (a === 'go-permissions' || a === 'open-permissions-guide') go('permissions');
+  else if (a === 'go-permissions' || a === 'open-permissions-guide') { go('permissions'); refreshNativePermissions(); }
   else if (a === 'toggle-perm') {
-    const type = t.dataset.perm || t.closest('[data-perm]')?.dataset?.perm;
+    const type = el.dataset.perm || el.closest('[data-perm]')?.dataset?.perm;
     if (type) togglePermission(type);
   }
   else if (a === 'open-phone-perm') {
-    const type = t.dataset.perm || t.closest('[data-perm]')?.dataset?.perm;
+    const type = el.dataset.perm || el.closest('[data-perm]')?.dataset?.perm;
     if (type) openPhoneSetting(type);
   }
   else if (a === 'perm-allow-now') {
@@ -5624,16 +5916,15 @@ screensEl.addEventListener('click', e => {
       render();
       requestAnimationFrame(() => centerSelectedVoice(true));
     }
-    /* auditioning a character always plays, even with reminders muted —
-       otherwise there is no way to hear how two voices differ */
-    speech.say(speech.introLine(), true);
+    /* auditioning a character always plays immediately, even with reminders muted */
+    speech.say(speech.introLine(), true, null, { skipEarcon: true });
   }
   else if (a === 'pick-timing') {
     state.settings.defaultTiming = el.dataset.timing; save(); back();
     toast(`Default timing set to ${el.dataset.timing.toLowerCase()}.`);
   }
   else if (a === 'audition-due') {
-    speech.say(speech.auditionDue(), true);
+    speech.say(speech.auditionDue(), true, null, { skipEarcon: true });
     toast(`Auditioning ${speech.personality().name}'s reminder style`);
   }
   else if (a === 'pick-soundscape') {
@@ -5651,19 +5942,23 @@ screensEl.addEventListener('click', e => {
     if (input) commitFocusInputTime(input);
     focusEngine.start(null, focusEngine.activeType);
     render();
+    acknowledgeAction('focusStart');
   }
   else if (a === 'focus-pause') {
     focusEngine.pause();
     render();
+    acknowledgeAction('focusPause');
   }
   else if (a === 'focus-resume') {
     focusEngine.resume();
     render();
+    acknowledgeAction('focusResume');
   }
   else if (a === 'focus-stop') {
     focusEngine.stop();
     render();
     toast('Focus session ended.');
+    acknowledgeAction('focusStop');
   }
 });
 
@@ -5770,18 +6065,18 @@ function buildNotificationBody(r) {
   const t = fmtTime(r.when);
   const f = isAction ? r.task.charAt(0).toLowerCase() + r.task.slice(1) : r.task;
   if (l === 'es') {
-    return isAction ? `Son las ${t} — hora de ${f}.` : `Son las ${t} — ${r.task}.`;
+    return isAction ? `Son las ${t}. Hora de ${f}.` : `Son las ${t}. ${r.task}.`;
   }
   if (l === 'fr') {
-    return isAction ? `Il est ${t} — l'heure de ${f}.` : `Il est ${t} — ${r.task}.`;
+    return isAction ? `Il est ${t}. L'heure de ${f}.` : `Il est ${t}. ${r.task}.`;
   }
   if (l === 'de') {
-    return isAction ? `Es ist ${t} — Zeit für: ${r.task}.` : `Es ist ${t} — ${r.task}.`;
+    return isAction ? `Es ist ${t}. Zeit für: ${r.task}.` : `Es ist ${t}. ${r.task}.`;
   }
   if (l === 'pt') {
-    return isAction ? `São ${t} — hora de ${f}.` : `São ${t} — ${r.task}.`;
+    return isAction ? `São ${t}. Hora de ${f}.` : `São ${t}. ${r.task}.`;
   }
-  return isAction ? `Hey, it's ${t} — time to ${f}.` : `Hey, it's ${t} — ${r.task}.`;
+  return isAction ? `Hey, it's ${t}. Time to ${f}.` : `Hey, it's ${t}. ${r.task}.`;
 }
 
 function notifyIfNeeded(r) {
@@ -5865,7 +6160,7 @@ window.addEventListener('popstate', () => {
     /* a forward jump into a stale entry: keep the entry honest */
     try { history.replaceState({ d: navStack.length - 1 }, ''); } catch (e) {}
   }
-  /* at home there is nothing left to pop — the browser leaves the app */
+  /* at home there is nothing left to pop, the browser leaves the app */
 });
 
 /* swipe in from the left edge to go back, like a native gesture */
@@ -5936,6 +6231,7 @@ if ('Notification' in window && Notification.permission === 'granted') state.set
 applyTheme();
 speech.initNative();
 syncAllNativeReminders();
+refreshNativePermissions();
 if (state.activeId) {
   const savedActive = find(state.activeId);
   if (savedActive && (savedActive.status === 'upcoming' || savedActive.status === 'snoozed')) {
@@ -5947,6 +6243,39 @@ if (state.activeId) {
 }
 render();
 syncKeyboard();
+
+// Setup native RecallAlarm full-screen alarm takeover listener (fires immediately even from lockscreen/background)
+if (window.Capacitor?.Plugins?.RecallAlarm) {
+  try {
+    const alarmPlugin = window.Capacitor.Plugins.RecallAlarm;
+    if (typeof alarmPlugin.addListener === 'function') {
+      alarmPlugin.addListener('alarmFired', data => {
+        const reminderId = data?.reminderId;
+        if (reminderId) {
+          const r = find(reminderId);
+          if (r && (r.status === 'upcoming' || r.status === 'snoozed')) {
+            if (!active || String(active.id) !== String(r.id)) {
+              openActive(r);
+            }
+            return;
+          }
+        }
+        tick();
+      });
+    }
+    if (typeof alarmPlugin.consumePendingAlarm === 'function') {
+      alarmPlugin.consumePendingAlarm().then(res => {
+        const reminderId = res?.reminderId;
+        if (reminderId) {
+          const r = find(reminderId);
+          if (r && (r.status === 'upcoming' || r.status === 'snoozed')) {
+            openActive(r);
+          }
+        }
+      }).catch(() => {});
+    }
+  } catch (e) {}
+}
 
 // Setup Capacitor native notifications click listener
 if (window.Capacitor?.Plugins?.LocalNotifications) {
@@ -5974,6 +6303,7 @@ setTimeout(() => {
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
   tick();
+  refreshNativePermissions();
   if (!active && !document.querySelector('#overlays > *')) render();
 });
 if (window.Capacitor?.Plugins?.App?.addListener) {
@@ -5981,6 +6311,7 @@ if (window.Capacitor?.Plugins?.App?.addListener) {
     window.Capacitor.Plugins.App.addListener('appStateChange', ({ isActive }) => {
       if (isActive) {
         handleSystemThemeChange();
+        refreshNativePermissions();
         tick();
         if (!active && !document.querySelector('#overlays > *')) render();
       }

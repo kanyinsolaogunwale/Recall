@@ -74,13 +74,10 @@ if (!appCss.includes('.bnav-ic-outline')) throw new Error('Missing .bnav-ic-outl
 if (!appCss.includes('calc(14px + env(safe-area-inset-bottom, 0px))')) throw new Error('Missing safe bottom padding in app.css');
 if (!appCss.includes('.bnav-add-btn svg')) throw new Error('Missing .bnav-add-btn svg rule in app.css');
 
-if (!appJs.includes("curName === 'details'") || !appJs.includes("curName === 'voice'") || !appJs.includes("curName === 'theme'") || !appJs.includes("hasBackBtn")) {
-  throw new Error('Bottom nav is not properly hidden on details (reminder) and subpages with back button in app.js!');
+if (!appJs.includes("curName === 'details'") || !appJs.includes("curName === 'focus'") || !appJs.includes("curName === 'voice'") || !appJs.includes("curName === 'theme'") || !appJs.includes("hasBackBtn")) {
+  throw new Error('Bottom nav is not properly hidden on details, focus, and subpages with back button in app.js!');
 }
-if (appJs.includes("curName === 'focus'") && appJs.includes("isSubPageWithBack = curName === 'focus'")) {
-  throw new Error('Bottom nav should show on Focus mode screen in app.js!');
-}
-console.log('  ✓ Bottom nav properly hidden on Reminder details and all pages with back buttons, and shown on Focus/Home/Week/Settings');
+console.log('  ✓ Bottom nav properly hidden on Reminder details, Focus mode, and all pages with back buttons');
 
 // 4. Test dedicated Focus screen
 if (!appJs.includes('function screenFocus()')) {
@@ -132,8 +129,7 @@ if (appJs.includes("${repChip('Yearly')}${repChip('Customize')}")) {
 console.log('  ✓ Repeat option changed from "Customize" to "Custom" and properly highlighted when selected');
 
 // 7. Test Language row moved to screenSettings and removed from voiceBodyHTML
-if (!appJs.includes('<div class="settings-row" data-action="open-language" role="button"><span class="label">${T(\'language\')}</span>') &&
-    !appJs.includes('<div class="settings-row" data-action="open-language" role="button"><span class="label">Language</span>')) {
+if (!appJs.includes('data-action="open-language"') || !appJs.includes("${T('language')}")) {
   throw new Error('Language row not found in screenSettings');
 }
 const voiceBodyMatch = appJs.match(/function voiceBodyHTML\(\) \{([\s\S]*?)\n\}/);
@@ -593,5 +589,63 @@ if (!preparePy.includes('android.permission.USE_EXACT_ALARM') || !preparePy.incl
   throw new Error('prepare-android.py must declare USE_EXACT_ALARM and SCHEDULE_EXACT_ALARM for Android 13+ exact alarms');
 }
 console.log('  ✓ Android exact alarm permissions (USE_EXACT_ALARM & SCHEDULE_EXACT_ALARM) verified in prepare-android.py');
+
+// 41. Test Zero Em Dashes & Zero Emoji Icons anywhere in app.js
+if (appJs.includes('\u2014')) {
+  throw new Error('Em dash (—) found in app/app.js! All em dashes must be removed.');
+}
+if (appJs.includes('\u{1F512}')) {
+  throw new Error('Emoji lock icon found in app/app.js! Use clean text or SVG icons only.');
+}
+console.log('  ✓ Zero em dashes and zero emoji icons verified across app/app.js');
+
+// 42. Test Real SVG Icons in reicon-icons.js
+['volumeOff', 'waveform', 'cloudRain', 'music', 'waves', 'palette', 'globe', 'shield', 'info', 'lock'].forEach(name => {
+  if (typeof I[name] !== 'function') throw new Error(`Missing real SVG icon I.${name} in reicon-icons.js`);
+  const svg = I[name](18);
+  if (!svg.includes('<svg') || !svg.includes('viewBox="0 0 24 24"')) throw new Error(`Invalid SVG markup for I.${name}`);
+});
+console.log('  ✓ All new real SVG icons (ambient sounds, settings, lock) verified in reicon-icons.js');
+
+// 43. Test Focus Page: Back Icon, Bottom Action Dock, No Navbar, Silent Timer First
+const focusFnMatch = appJs.match(/function screenFocus\(\) \{[\s\S]*?\n\}/);
+if (!focusFnMatch) throw new Error('screenFocus not found');
+const focusFn = focusFnMatch[0];
+if (!focusFn.includes('data-action="back"')) throw new Error('screenFocus must have a top-left back icon');
+if (!focusFn.includes('<div class="action-dock">')) throw new Error('screenFocus must place buttons in bottom .action-dock');
+if (focusFn.indexOf("soundChip('mute')") === -1 || focusFn.indexOf("soundChip('mute')") > focusFn.indexOf("soundChip('brown')")) {
+  throw new Error('Silent Timer (mute) must be the very first Ambient Sound option in screenFocus');
+}
+const focusSheetMatch = appJs.match(/function openFocusSheet\(\) \{[\s\S]*?\n\}/);
+if (!focusSheetMatch || focusSheetMatch[0].indexOf("id: 'mute'") > focusSheetMatch[0].indexOf("id: 'brown'")) {
+  throw new Error('Silent Timer (mute) must be the very first Ambient Sound option in openFocusSheet');
+}
+console.log('  ✓ Focus page back icon, bottom action dock, hidden navbar, and Silent Timer first verified');
+
+// 44. Test Spoken Action Acknowledgments across 5 languages
+['en', 'es', 'fr', 'de', 'pt'].forEach(lang => {
+  if (!appJs.includes(`function acknowledgeAction`)) throw new Error('acknowledgeAction missing');
+  const ackBlock = appJs.slice(appJs.indexOf('const ACTION_ACKS ='), appJs.indexOf('function acknowledgeAction'));
+  if (!ackBlock.includes(`${lang}: {`)) throw new Error(`Missing ACTION_ACKS for ${lang}`);
+});
+console.log('  ✓ Spoken user-action acknowledgments verified across all 5 languages');
+
+// 45. Test Native Android Full-Screen Alarm Takeover, Audio Override & Precision Firing
+if (!preparePy.includes('RecallAlarmPlugin') || !preparePy.includes('RecallAlarmReceiver') || !preparePy.includes('setFullScreenIntent') || !preparePy.includes('setAlarmClock')) {
+  throw new Error('prepare-android.py missing native full-screen alarm takeover classes');
+}
+if (!preparePy.includes('USAGE_ALARM') || !preparePy.includes('AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE') || !preparePy.includes('setShowWhenLocked')) {
+  throw new Error('prepare-android.py missing audio focus override or lock-screen wakeup flags');
+}
+if (!appJs.includes('scheduleNextInAppAlarm') || !appJs.includes('setInterval(tick, 1000)') || !appJs.includes('overrideAudio: true')) {
+  throw new Error('app.js missing precision alarm firing or audio override flag');
+}
+if (appJs.includes('t.dataset.perm')) {
+  throw new Error('Legacy ReferenceError bug t.dataset.perm still present in app.js');
+}
+if (!appJs.includes('refreshNativePermissions') || !appJs.includes('openOverlaySettings') || !appJs.includes('openBatterySettings')) {
+  throw new Error('Native Android permission sync/settings bridge missing in app.js');
+}
+console.log('  ✓ Native full-screen alarm takeover, audio override, precision 1s timer, and fixed native permission toggles verified');
 
 console.log('\n--- ALL ASSERTIONS PASSED SUCCESSFULLY! ---');

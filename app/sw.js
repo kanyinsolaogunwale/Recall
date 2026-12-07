@@ -1,5 +1,5 @@
 // Recall Service Worker - handles offline caching and mobile notification clicks
-const CACHE_NAME = 'recall-v2';
+const CACHE_NAME = 'recall-v3';
 const ASSETS = [
   './',
   './index.html',
