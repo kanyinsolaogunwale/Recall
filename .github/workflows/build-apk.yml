@@ -39,6 +39,9 @@ jobs:
         run: |
           npx cap add android || true
           npx cap sync android
+          mkdir -p android/app/libs
+          curl -fSL "https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.8/sherpa-onnx-1.13.8.aar" -o android/app/libs/sherpa-onnx-1.13.8.aar
+          ls -lh android/app/libs/sherpa-onnx-1.13.8.aar
           python scripts/prepare-android.py
 
       - name: Build Debug APK

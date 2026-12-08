@@ -429,7 +429,7 @@ convTests.forEach(ct => {
 console.log('  ✓ Conversational perspective shift (1st person -> 2nd person) verified across 5 languages');
 
 // Check that speech phrases ping handles conversationalized speech
-const phrasesMatch = appJs.match(/const SPEECH_PHRASES = ({[\s\S]*?});\n\nconst speech/);
+const phrasesMatch = appJs.match(/const SPEECH_PHRASES = ({[\s\S]*?\n\});/);
 if (!phrasesMatch) throw new Error('Could not extract SPEECH_PHRASES from app.js');
 const testSpeechPhrases = new Function('conversationalizeTask', 'isActionVerbTask', `return (${phrasesMatch[1]});`)(testConversationalize, testIsAction);
 
@@ -647,5 +647,127 @@ if (!appJs.includes('refreshNativePermissions') || !appJs.includes('openOverlayS
   throw new Error('Native Android permission sync/settings bridge missing in app.js');
 }
 console.log('  ✓ Native full-screen alarm takeover, audio override, precision 1s timer, and fixed native permission toggles verified');
+
+// 46. Test earconAudio.prime() exists (fixes "Allow reminder alerts" button crash)
+if (!/const earconAudio = \{[\s\S]*?prime\(\)\s*\{/.test(appJs)) {
+  throw new Error('earconAudio.prime() missing — onboarding Allow reminder alerts button will throw!');
+}
+console.log('  ✓ earconAudio.prime() present (fixes Allow reminder alerts button)');
+
+// 47. Test NLP Schedule Parser: Explicit Year (2027), "by 6pm", Non-consecutive Custom Days, Yearly, AI Fuzzy Windows
+const nlpStart = appJs.indexOf('function cleanTaskPrompt(');
+const nlpEnd = appJs.indexOf('let nlpSuggestion = null;');
+if (nlpStart < 0 || nlpEnd < 0) throw new Error('Could not extract NLP parser block from app.js');
+const nlpCode = appJs.slice(nlpStart, nlpEnd);
+const runNlp = new Function(
+  'rawText', 'lang',
+  `const DAY_MS = 86400000;
+   const state = { reminders: [], log: [], settings: { lang: lang || 'en' } };
+   const LANG_BCP = { en: 'en-US', es: 'es-ES', fr: 'fr-FR', de: 'de-DE', pt: 'pt-BR' };
+   const WD_SHORT = { en: ['SUN','MON','TUE','WED','THU','FRI','SAT'] };
+   function T(k) { return k; }
+   function fmtTime(ts) { const d = new Date(ts); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); }
+   ${nlpCode}
+   return parseNaturalSchedule(rawText, lang || 'en');`
+);
+
+// 47a: Explicit 2027 year + "by 6pm" + "I want to..." prefix cleanup
+const r2027 = runNlp('I want to prepare fried rice on the 13th of december 2027 by 6pm', 'en');
+if (!r2027) throw new Error('NLP failed to parse 2027 fried rice prompt');
+const d2027 = new Date(r2027.pickedWhenISO);
+const t2027 = new Date(r2027.pickedAlert);
+if (d2027.getFullYear() !== 2027 || d2027.getMonth() !== 11 || d2027.getDate() !== 13) {
+  throw new Error(`Expected Dec 13, 2027, got ${d2027.toISOString()}`);
+}
+if (t2027.getHours() !== 18 || t2027.getMinutes() !== 0) {
+  throw new Error(`Expected 18:00, got ${t2027.getHours()}:${t2027.getMinutes()}`);
+}
+if (r2027.cleanTask !== 'Prepare fried rice') {
+  throw new Error(`Expected cleanTask "Prepare fried rice", got "${r2027.cleanTask}"`);
+}
+
+// 47b: Non-consecutive custom weekdays ("every Tuesday, Thursday, and Sunday at 7am")
+const rCustom = runNlp('Call my coach every Tuesday, Thursday, and Sunday at 7am', 'en');
+if (!rCustom || rCustom.repeat !== 'Custom') throw new Error(`Expected Custom repeat, got ${JSON.stringify(rCustom)}`);
+const sortedDays = rCustom.customDays.slice().sort((a, b) => a - b);
+if (JSON.stringify(sortedDays) !== JSON.stringify([0, 2, 4])) {
+  throw new Error(`Expected customDays [0,2,4], got ${JSON.stringify(sortedDays)}`);
+}
+if (rCustom.cleanTask !== 'Call my coach') {
+  throw new Error(`Expected cleanTask "Call my coach", got "${rCustom.cleanTask}"`);
+}
+
+// 47c: Yearly repeat + future date
+const rYearly = runNlp('Pay rent yearly on March 5 2027', 'en');
+if (!rYearly || rYearly.repeat !== 'Yearly') throw new Error(`Expected Yearly repeat, got ${JSON.stringify(rYearly)}`);
+if (new Date(rYearly.pickedWhenISO).getFullYear() !== 2027) throw new Error('Yearly date lost year 2027');
+if (rYearly.cleanTask !== 'Pay rent') throw new Error(`Expected cleanTask "Pay rent", got "${rYearly.cleanTask}"`);
+
+// 47d: Fuzzy AI idle-window ("Remind me to do laundry tonight")
+const rAi = runNlp('Remind me to do laundry tonight', 'en');
+if (!rAi || !rAi.aiTimed || !rAi.pickedAlert) throw new Error(`Expected AI timed fuzzy schedule, got ${JSON.stringify(rAi)}`);
+if (rAi.cleanTask !== 'Do laundry') throw new Error(`Expected cleanTask "Do laundry", got "${rAi.cleanTask}"`);
+console.log('  ✓ Advanced NLP parser verified: 2027 year, "by 6pm", non-consecutive custom days, yearly, clean task titles, and AI fuzzy idle-window timing');
+
+// 48. Test Multilingual Test Audio & Weekly Reflection Keys across all 5 languages
+['en', 'es', 'fr', 'de', 'pt'].forEach(lang => {
+  ['insightFew', 'insightMany', 'testAlertSpeech', 'testAlertTitle', 'testAlertBody', 'saveToVault', 'savedThoughts', 'aiTimed'].forEach(k => {
+    const langBlockStart = appJs.indexOf(`\n  ${lang}: {`);
+    const nextLangIdx = appJs.indexOf('\n  },', langBlockStart);
+    const block = appJs.slice(langBlockStart, nextLangIdx);
+    if (!block.includes(`${k}:`)) {
+      throw new Error(`Missing localized key "${k}" for language "${lang}" in UI_STRINGS`);
+    }
+  });
+});
+if (appJs.includes("speech.say('This is a test reminder from Recall")) {
+  throw new Error('perm-test-alert still uses hardcoded English instead of T("testAlertSpeech")');
+}
+console.log('  ✓ Multilingual test audio, weekly reflection insights, and Thought Vault copy verified across all 5 languages');
+
+// 49. Test Flexible Single-Row Wrapping for Focus Duration, Ambient Soundscape, and Repeat Chips
+if (!focusFn.includes("${durationChip(15)}${durationChip(25)}${durationChip(45)}${durationChip(60)}${durationChip(90)}")) {
+  throw new Error('Focus duration chips should be inside a single flex-wrap .chip-row.tight');
+}
+if (!focusFn.includes("${soundChip('mute')}${soundChip('brown')}${soundChip('rain')}${soundChip('lofi')}${soundChip('stream')}")) {
+  throw new Error('Ambient soundscape chips should be inside a single flex-wrap .chip-row.tight');
+}
+if (!appJs.includes("${repChip('Never')}${repChip('Daily')}${repChip('Weekly')}${repChip('Monthly')}${repChip('Yearly')}${repChip('Custom')}")) {
+  throw new Error('Repeat chips should be inside a single flex-wrap .chip-row.tight');
+}
+console.log('  ✓ Focus duration, Ambient soundscape, and Repeat chips consolidated into single responsive flex-wrap rows');
+
+// 50. Test Fast Local Voice Priority + Downloadable Offline Neural Voice Packs (Sherpa-ONNX)
+if (!appJs.includes('if (isNetworkVoice) score -= 400;')) {
+  throw new Error('speech.candidates must demote slow -network voices (-400)');
+}
+if (!appJs.includes('const VOICE_PACK_CATALOG =') || !appJs.includes('const voicePackManager =')) {
+  throw new Error('VOICE_PACK_CATALOG or voicePackManager missing in app.js');
+}
+if (!preparePy.includes('RecallNeuralTts.java') || !preparePy.includes('sherpa-onnx-1.13.8.aar')) {
+  throw new Error('prepare-android.py missing RecallNeuralTts.java or sherpa-onnx-1.13.8.aar dependency');
+}
+if (!workflowYml.includes('sherpa-onnx-1.13.8.aar')) {
+  throw new Error('build-apk.yml missing sherpa-onnx-1.13.8.aar download step');
+}
+console.log('  ✓ Local-first zero-delay TTS scoring + Sherpa-ONNX downloadable studio voice packs verified');
+
+// 51. Test Bulletproof Full-Screen Takeover Service, Voice Wake Service & Persistent APK Keystore
+if (!preparePy.includes('RecallAlarmService.java') || !preparePy.includes('RecallWakeService.java')) {
+  throw new Error('prepare-android.py missing RecallAlarmService.java or RecallWakeService.java');
+}
+if (!preparePy.includes('recall-debug.keystore') || !fs.existsSync(path.join(__dirname, 'scripts/recall-debug.keystore'))) {
+  throw new Error('Persistent recall-debug.keystore missing for in-place APK upgrades without data loss');
+}
+if (!appJs.includes('openWakeVoiceCapture') || !appJs.includes('voiceWakeTriggered') || !appJs.includes('alarmSpeechDone')) {
+  throw new Error('app.js missing voiceWakeTriggered or alarmSpeechDone handlers');
+}
+if (!appJs.includes('await SRPlugin.removeAllListeners()')) {
+  throw new Error('startDictation must await SRPlugin.removeAllListeners() before attaching listeners');
+}
+['download', 'radio', 'bookmark', 'checkCircle', 'maximize'].forEach(name => {
+  if (typeof I[name] !== 'function') throw new Error(`Missing new SVG icon I.${name} in reicon-icons.js`);
+});
+console.log('  ✓ RecallAlarmService, RecallWakeService ("Hey Recall"), persistent APK signing keystore, reliable dictation, and Thought Vault verified');
 
 console.log('\n--- ALL ASSERTIONS PASSED SUCCESSFULLY! ---');

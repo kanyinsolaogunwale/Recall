@@ -72,6 +72,7 @@ const RANGES = { 'In 30 minutes': 30 * 6e4, 'In 1 hour': 60 * 6e4 };
 const defaults = () => ({
   settings: { name: 'Kanyinsola', voice: true, personality: 'warm', lang: 'en', pace: 'normal', theme: 'system', themeExplicit: false, defaultTiming: 'At the time', notifications: false, seenBanner: false, seenPermissionPrompt: false },
   reminders: [],
+  thoughts: [],
   log: [],
   activeId: null
 });
@@ -80,6 +81,7 @@ try {
   const saved = JSON.parse(localStorage.getItem(LS_KEY));
   if (saved && saved.settings) {
     state = Object.assign(defaults(), saved);
+    if (!Array.isArray(state.thoughts)) state.thoughts = [];
     if (!saved.settings.themeExplicit) {
       state.settings.theme = 'system';
     }
@@ -106,7 +108,9 @@ function fmtDay(ts, now) {
   if (d.toDateString() === t.toDateString()) return T('today');
   const tm = new Date(t.getTime() + DAY_MS);
   if (d.toDateString() === tm.toDateString()) return T('tomorrow');
-  return d.toLocaleDateString(LANG_BCP[state.settings.lang || 'en'] || undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+  const opts = { weekday: 'long', month: 'long', day: 'numeric' };
+  if (d.getFullYear() !== t.getFullYear()) opts.year = 'numeric';
+  return d.toLocaleDateString(LANG_BCP[state.settings.lang || 'en'] || undefined, opts);
 }
 function fmtWhen(ts) {
   const now = Date.now();
@@ -137,6 +141,9 @@ function toast(msg) {
 /* ---------- Web Audio signature earcons for unique voice branding ---------- */
 const earconAudio = {
   ctx: null,
+  prime() {
+    try { this.init(); } catch (e) {}
+  },
   init() {
     if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -451,6 +458,14 @@ const UI_STRINGS = {
     insightMorning: 'Your mornings tend to go smoother than your evenings.',
     insightEvening: 'Your evenings tend to go smoother than your mornings.',
     insightEven: 'Mornings and evenings are about even so far.',
+    insightFew: 'Steady steps add up. Every reminder you followed through on counts.',
+    insightMany: 'You showed up with real consistency this week. Well done.',
+    testAlertSpeech: 'This is a test reminder from Recall. Everything is set up and ready.',
+    testAlertTitle: 'Recall Test Alert',
+    testAlertBody: 'Your reminders will alert you like this. Tap to open.',
+    saveToVault: 'Save to Thought Vault',
+    savedThoughts: 'Thought Vault',
+    aiTimed: 'AI timed',
     inSession: 'In session',
     tapTimeToEdit: 'Tap time to edit duration',
     pause: 'Pause',
@@ -668,6 +683,14 @@ const UI_STRINGS = {
     insightMorning: 'Tus mañanas suelen ir más fluidas que tus tardes.',
     insightEvening: 'Tus tardes suelen ir más fluidas que tus mañanas.',
     insightEven: 'Las mañanas y las tardes van bastante parejas hasta ahora.',
+    insightFew: 'Los pasos constantes suman. Cada recordatorio que cumpliste cuenta.',
+    insightMany: 'Mantuviste una gran constancia esta semana. Muy bien hecho.',
+    testAlertSpeech: 'Este es un recordatorio de prueba de Recall. Todo está listo.',
+    testAlertTitle: 'Alerta de prueba de Recall',
+    testAlertBody: 'Así te avisarán tus recordatorios. Toca para abrir.',
+    saveToVault: 'Guardar en Bóveda de Ideas',
+    savedThoughts: 'Bóveda de Ideas',
+    aiTimed: 'Programado por IA',
     inSession: 'En sesión',
     tapTimeToEdit: 'Toca la hora para editar la duración',
     pause: 'Pausa',
@@ -885,6 +908,14 @@ const UI_STRINGS = {
     insightMorning: 'Vos matinées ont tendance à être plus fluides que vos soirées.',
     insightEvening: 'Vos soirées ont tendance à être plus fluides que vos matinées.',
     insightEven: 'Matinées et soirées sont à peu près équilibrées jusqu’ici.',
+    insightFew: 'Chaque petit pas compte. Bravo pour votre attention cette semaine.',
+    insightMany: 'Vous avez fait preuve d’une belle régularité cette semaine. Bravo.',
+    testAlertSpeech: 'Ceci est un rappel de test de Recall. Tout est prêt.',
+    testAlertTitle: 'Alerte de test Recall',
+    testAlertBody: 'Vos rappels vous préviendront ainsi. Appuyez pour ouvrir.',
+    saveToVault: 'Enregistrer dans le Coffre d’Idées',
+    savedThoughts: 'Coffre d’Idées',
+    aiTimed: 'Planifié par IA',
     inSession: 'En session',
     tapTimeToEdit: 'Touchez l’heure pour modifier la durée',
     pause: 'Pause',
@@ -1102,6 +1133,14 @@ const UI_STRINGS = {
     insightMorning: 'Deine Vormittage verlaufen meist reibungsloser als deine Abende.',
     insightEvening: 'Deine Abende verlaufen meist reibungsloser als deine Vormittage.',
     insightEven: 'Vormittage und Abende halten sich bisher die Waage.',
+    insightFew: 'Kleine Schritte zählen. Jede erledigte Erinnerung ist ein Gewinn.',
+    insightMany: 'Du warst diese Woche richtig konsequent. Großartige Arbeit.',
+    testAlertSpeech: 'Dies ist eine Testerinnerung von Recall. Alles ist eingerichtet.',
+    testAlertTitle: 'Recall Testalarm',
+    testAlertBody: 'So werden dich deine Erinnerungen benachrichtigen. Tippen zum Öffnen.',
+    saveToVault: 'Im Gedankenspeicher ablegen',
+    savedThoughts: 'Gedankenspeicher',
+    aiTimed: 'KI-geplant',
     inSession: 'In Sitzung',
     tapTimeToEdit: 'Tippe auf die Zeit, um die Dauer anzupassen',
     pause: 'Pause',
@@ -1319,6 +1358,14 @@ const UI_STRINGS = {
     insightMorning: 'Suas manhãs costumam fluir melhor do que suas noites.',
     insightEvening: 'Suas noites costumam fluir melhor do que suas manhãs.',
     insightEven: 'Manhãs e noites estão bem equilibradas até agora.',
+    insightFew: 'Passos constantes fazem diferença. Cada lembrete concluído importa.',
+    insightMany: 'Você manteve uma ótima consistência nesta semana. Parabéns.',
+    testAlertSpeech: 'Este é um lembrete de teste do Recall. Tudo está pronto.',
+    testAlertTitle: 'Alerta de teste do Recall',
+    testAlertBody: 'Seus lembretes vão te avisar assim. Toque para abrir.',
+    saveToVault: 'Salvar no Cofre de Ideias',
+    savedThoughts: 'Cofre de Ideias',
+    aiTimed: 'Agendado por IA',
     inSession: 'Em sessão',
     tapTimeToEdit: 'Toque no tempo para editar a duração',
     pause: 'Pausar',
@@ -1850,6 +1897,97 @@ const SPEECH_PHRASES = {
   },
 };
 
+/* ---------- Downloadable Studio Offline Neural Voice Packs (Sherpa-ONNX Piper VITS) ---------- */
+const VOICE_PACK_CATALOG = {
+  warm:    { key: 'warm',    name: 'Cocoa',  gender: 'Female', accent: 'US', sizeMB: '20.1 MB', url: 'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-amy-medium-int8.tar.bz2' },
+  buttery: { key: 'buttery', name: 'Oak',    gender: 'Male',   accent: 'US', sizeMB: '20.2 MB', url: 'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-joe-medium-int8.tar.bz2' },
+  airy:    { key: 'airy',    name: 'Skye',   gender: 'Female', accent: 'UK', sizeMB: '20.1 MB', url: 'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_GB-alba-medium-int8.tar.bz2' },
+  bold:    { key: 'bold',    name: 'Cedar',  gender: 'Male',   accent: 'UK', sizeMB: '20.1 MB', url: 'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_GB-alan-medium-int8.tar.bz2' },
+  mellow:  { key: 'mellow',  name: 'Willow', gender: 'Female', accent: 'US', sizeMB: '19.9 MB', url: 'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-kristin-medium-int8.tar.bz2' },
+};
+
+const voicePackManager = {
+  supported: false,
+  downloaded: {},
+  downloading: {},
+  _bound: false,
+  init() {
+    const alarmPlugin = window.Capacitor?.Plugins?.RecallAlarm;
+    if (!alarmPlugin || typeof alarmPlugin.getVoicePacksStatus !== 'function') return;
+    this.supported = true;
+    if (!this._bound && typeof alarmPlugin.addListener === 'function') {
+      this._bound = true;
+      try {
+        alarmPlugin.addListener('voiceDownloadProgress', ev => {
+          if (!ev || !ev.voiceKey) return;
+          this.downloading[ev.voiceKey] = { percent: ev.percent || 0, stage: ev.stage || 'downloading' };
+          this.updateProgressUI(ev.voiceKey);
+        });
+      } catch (e) {}
+    }
+    this.refresh();
+  },
+  refresh() {
+    const alarmPlugin = window.Capacitor?.Plugins?.RecallAlarm;
+    if (!alarmPlugin || typeof alarmPlugin.getVoicePacksStatus !== 'function') return;
+    alarmPlugin.getVoicePacksStatus().then(res => {
+      if (res && res.packs) {
+        this.supported = true;
+        Object.keys(res.packs).forEach(k => {
+          this.downloaded[k] = !!res.packs[k].downloaded;
+        });
+        const cur = navStack[navStack.length - 1];
+        if (cur && cur.name === 'voice') render();
+      }
+    }).catch(() => {});
+  },
+  updateProgressUI(key) {
+    const prog = this.downloading[key];
+    const bar = document.querySelector(`[data-pack-bar="${key}"]`);
+    const txt = document.querySelector(`[data-pack-status="${key}"]`);
+    if (bar && prog) bar.style.width = `${prog.percent}%`;
+    if (txt && prog) {
+      const stageLabel = prog.stage === 'extracting' ? 'Unpacking voice' : prog.stage === 'warming' ? 'Preparing engine' : `Downloading ${prog.percent}%`;
+      txt.textContent = stageLabel;
+    }
+  },
+  download(key) {
+    const pack = VOICE_PACK_CATALOG[key];
+    if (!pack || this.downloading[key]) return;
+    const alarmPlugin = window.Capacitor?.Plugins?.RecallAlarm;
+    if (!alarmPlugin || typeof alarmPlugin.downloadVoicePack !== 'function') {
+      toast('Offline neural voice downloads are available in the Android app.');
+      return;
+    }
+    this.downloading[key] = { percent: 3, stage: 'connecting' };
+    render();
+    toast(`Downloading ${pack.name} offline voice pack...`);
+    alarmPlugin.downloadVoicePack({ voiceKey: key, url: pack.url }).then(() => {
+      delete this.downloading[key];
+      this.downloaded[key] = true;
+      state.settings.personality = key;
+      save();
+      render();
+      toast(`${pack.name} offline studio voice is ready!`);
+      speech.say(speech.introLine(), true, null, { skipEarcon: true });
+    }).catch(err => {
+      delete this.downloading[key];
+      render();
+      toast(`Could not download ${pack.name}. Check your internet connection.`);
+    });
+  },
+  remove(key) {
+    const alarmPlugin = window.Capacitor?.Plugins?.RecallAlarm;
+    const pack = VOICE_PACK_CATALOG[key];
+    if (!alarmPlugin || typeof alarmPlugin.deleteVoicePack !== 'function') return;
+    alarmPlugin.deleteVoicePack({ voiceKey: key }).then(() => {
+      this.downloaded[key] = false;
+      render();
+      toast(`${pack ? pack.name : 'Voice'} offline pack removed.`);
+    }).catch(() => {});
+  }
+};
+
 const speech = {
   voices: [],
   nativeVoices: [],
@@ -1992,8 +2130,12 @@ const speech = {
       let score = 0;
       if (g === p.gender) score += 150; else if (g) score -= 120;
       if (p.locale && (v.lang || '').toLowerCase().replace('_', '-') === p.locale.toLowerCase()) score += 40;
+      /* Prioritize fast offline/local voices on mobile to eliminate network speech stalls */
+      const isNetworkVoice = v.localService === false || /\bnetwork\b|-network/i.test(n);
+      if (isNetworkVoice) score -= 400;
+      else if (v.localService === true || /-local\b/i.test(n)) score += 350;
       /* Prioritize modern neural, natural, wavenet, studio, enhanced and siri voices */
-      if (/natural|neural|online|enhanced|premium|studio|wavenet|siri/i.test(n)) score += 300;
+      if (/natural|neural|online|enhanced|premium|studio|wavenet|siri/i.test(n) && !isNetworkVoice) score += 300;
       if (/google/i.test(n)) score += 200;
       /* Language-specific native voice matches */
       if (lang === 'es' && /monica|paulina|helena|jorge|diego|carlos|laura|carmen|lucia|jimena|francisca|paloma/i.test(n)) score += 120;
@@ -2103,7 +2245,7 @@ const speech = {
         return true;
       }
 
-      // 1. Prefer custom native RecallAlarm TTS (pre-warmed, zero-delay QUEUE_FLUSH, exact Voice URI, STREAM_ALARM override)
+      // 1. Prefer custom native RecallAlarm TTS (downloaded Sherpa-ONNX neural pack or pre-warmed local Android TTS)
       const alarmPlugin = window.Capacitor?.Plugins?.RecallAlarm;
       if (alarmPlugin && typeof alarmPlugin.speakAlarm === 'function') {
         alarmPlugin.speakAlarm({
@@ -2112,6 +2254,7 @@ const speech = {
           rate: baseRate,
           pitch: basePitch,
           voiceURI: (v && v.voiceURI) ? v.voiceURI : '',
+          personalityKey: this.key(),
           overrideAudio: overrideAudio
         }).then(() => finishOnce()).catch(() => {
           this.speakCapacitorFallback(cleanText, v, langTag, baseRate, basePitch, run, finishOnce);
@@ -3223,7 +3366,7 @@ function cleanTaskPrompt(raw) {
   // Command & prompt prefixes to strip across 5 languages
   const prefixRegexes = [
     // English
-    /^(?:please\s+)?(?:remind\s+me\s+(?:to\s+)?|remember\s+to\s+|don'?t\s+forget\s+to\s+|i\s+need\s+to\s+|i\s+have\s+to\s+|i\s+want\s+to\s+|note\s+to\s+self\s*:?\s*|make\s+sure\s+to\s+)/i,
+    /^(?:please\s+)?(?:remind\s+me\s+(?:to\s+)?|remember\s+to\s+|don'?t\s+forget\s+to\s+|i\s+need\s+to\s+|i\s+have\s+to\s+|i\s+want\s+to\s+|i\s+would\s+like\s+to\s+|i'?d\s+like\s+to\s+|set\s+(?:a\s+)?reminder\s+(?:to\s+|for\s+)?|note\s+to\s+self\s*:?\s*|make\s+sure\s+to\s+)/i,
     // Spanish
     /^(?:por\s+favor\s+)?(?:recu[eé]rdame\s+(?:que\s+|de\s+|a\s+)?|recuerdame\s+(?:que\s+|de\s+|a\s+)?|acu[eé]rdate\s+de\s+|no\s+olvidar\s+|tengo\s+que\s+|debo\s+|quiero\s+|nota\s*:?\s*)/i,
     // French
@@ -3238,12 +3381,78 @@ function cleanTaskPrompt(raw) {
     s = s.replace(rx, '').trim();
   }
 
-  // Remove trailing dangling connectors
-  s = s.replace(/\b(?:at|on|for|in|by|to|every|a|al|à|de|del|en|para|um|am|zu|daran|por|em|no|na)$/i, '').trim();
-  s = s.replace(/[,;:\-\s]+$/, '').trim();
+  // Repeatedly strip dangling trailing prepositions, conjunctions, and punctuation
+  let prev = '';
+  while (s !== prev) {
+    prev = s;
+    s = s.replace(/[,;:\-\s]+$/, '').trim();
+    s = s.replace(/\b(?:at|on|for|in|by|to|of|the|and|every|each|around|about|from|a|al|à|de|del|en|para|um|am|zu|daran|por|em|no|na|y|et|und|e)$/i, '').trim();
+    s = s.replace(/^[,;:\-\s]+/, '').trim();
+  }
 
   if (!s) return '';
   return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/* ---------- Smart AI Idle-Window Time Picker ---------- */
+function pickSmartIdleTime(windowType) {
+  const now = new Date();
+  const busySlots = (state.reminders || [])
+    .filter(r => r.status === 'upcoming' || r.status === 'snoozed')
+    .map(r => r.status === 'snoozed' ? (r.snoozeUntil || r.when) : r.when);
+
+  const isFree = (ts) => !busySlots.some(b => Math.abs(b - ts) < 45 * 6e4);
+
+  // Learn user's calmer/more successful period from completion log
+  const morningDone = (state.log || []).filter(e => e.type === 'completed' && e.hour < 13).length;
+  const eveningDone = (state.log || []).filter(e => e.type === 'completed' && e.hour >= 17).length;
+  const preferMorning = morningDone > eveningDone;
+
+  if (windowType === 'tonight' || windowType === 'evening') {
+    const candidates = [19, 20, 21, 22];
+    for (const hr of candidates) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hr, 0, 0, 0);
+      if (d.getTime() > now.getTime() + 15 * 6e4 && isFree(d.getTime())) return d.getTime();
+    }
+    const fallback = new Date(now.getTime() + 60 * 6e4);
+    fallback.setSeconds(0, 0);
+    return fallback.getTime();
+  }
+
+  if (windowType === 'morning') {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 9, 0, 0, 0);
+    if (d.getTime() <= now.getTime() + 15 * 6e4) d.setDate(d.getDate() + 1);
+    while (!isFree(d.getTime())) d.setTime(d.getTime() + 30 * 6e4);
+    return d.getTime();
+  }
+
+  if (windowType === 'afternoon') {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 14, 30, 0, 0);
+    if (d.getTime() <= now.getTime() + 15 * 6e4) d.setDate(d.getDate() + 1);
+    while (!isFree(d.getTime())) d.setTime(d.getTime() + 30 * 6e4);
+    return d.getTime();
+  }
+
+  if (windowType === 'nextWeek') {
+    const baseHour = preferMorning ? 10 : 18;
+    for (let offset = 7; offset <= 11; offset++) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, baseHour, 0, 0, 0);
+      if (isFree(d.getTime())) return d.getTime();
+    }
+  }
+
+  if (windowType === 'thisWeek' || windowType === 'free') {
+    const baseHour = preferMorning ? 10 : 19;
+    const startOffset = windowType === 'free' ? 0 : 1;
+    for (let offset = startOffset; offset <= 5; offset++) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, baseHour, 0, 0, 0);
+      if (d.getTime() > now.getTime() + 30 * 6e4 && isFree(d.getTime())) return d.getTime();
+    }
+  }
+
+  const def = new Date(now.getTime() + 2 * 36e5);
+  def.setMinutes(0, 0, 0);
+  return def.getTime();
 }
 
 function parseNaturalSchedule(raw, lang = (state.settings?.lang || 'en')) {
@@ -3255,40 +3464,178 @@ function parseNaturalSchedule(raw, lang = (state.settings?.lang || 'en')) {
   let pickedWhenISO = null;
   let pickedAlert = null;
   let repeat = null;
+  let customDays = [];
   let alert = null;
+  let aiTimed = false;
   let detected = false;
 
-  // 1. Tomorrow / Today across 5 languages
-  const tomorrowRx = /(?:^|\s)(?:tomorrow|mañana|manana|demain|morgen|amanhã|amanha)(?=\s|$|[.,!?;])/i;
-  const todayRx = /(?:^|\s)(?:today|tonight|hoy|esta\s+noche|aujourd'?hui|ce\s+soir|heute|heute\s+abend|hoje|hoje\s+[aà]\s+noite)(?=\s|$|[.,!?;])/i;
+  const stripFromClean = (matchText) => {
+    if (!matchText) return;
+    const escaped = matchText.trim().replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&');
+    cleanTask = cleanTask.replace(new RegExp(escaped, 'i'), ' ').replace(/\s{2,}/g, ' ').trim();
+  };
 
-  const mTomorrow = s.match(tomorrowRx);
-  if (mTomorrow) {
-    whenDay = 'Tomorrow';
+  // 0. Explicit Calendar Dates WITH optional 4-digit year across 5 languages
+  const MONTHS_LOOKUP = {
+    january: 0, jan: 0, enero: 0, ene: 0, janvier: 0, janv: 0, januar: 0, janeiro: 0,
+    february: 1, feb: 1, febrero: 1, février: 1, fevrier: 1, févr: 1, fevr: 1, februar: 1, fevereiro: 1, fev: 1,
+    march: 2, mar: 2, marzo: 2, mars: 2, märz: 2, maerz: 2, março: 2, marco: 2,
+    april: 3, apr: 3, abril: 3, abr: 3, avril: 3, avr: 3,
+    may: 4, mayo: 4, mai: 4, maio: 4,
+    june: 5, jun: 5, junio: 5, juin: 5, juni: 5, junho: 5,
+    july: 6, jul: 6, julio: 6, juillet: 6, juil: 6, juli: 6, julho: 6,
+    august: 7, aug: 7, agosto: 7, ago: 7, août: 7, aout: 7,
+    september: 8, sep: 8, sept: 8, septiembre: 8, septembre: 8, setembro: 8, set: 8,
+    october: 9, oct: 9, octubre: 9, octobre: 9, oktober: 9, okt: 9, outubro: 9, out: 9,
+    november: 10, nov: 10, noviembre: 10, novembre: 10, novembro: 10,
+    december: 11, dec: 11, diciembre: 11, dic: 11, décembre: 11, decembre: 11, dezember: 11, dez: 11, dezembro: 11
+  };
+  const monthNamesAlt = Object.keys(MONTHS_LOOKUP).sort((a, b) => b.length - a.length).join('|');
+
+  // Pattern A: "on the 13th of December 2027" / "13 December 2027" / "13 de diciembre de 2027"
+  const dayFirstDateRx = new RegExp(
+    `(?:\\b(?:on\\s+)?(?:the\\s+)?)?(\\d{1,2})(?:st|nd|rd|th|\\.)?\\s+(?:(?:of|de|du)\\s+)?(${monthNamesAlt})\\b(?:\\s*,?\\s*(?:de\\s+|in\\s+)?(\\d{4}))?`,
+    'i'
+  );
+  // Pattern B: "on December 13th, 2027" / "Dec 13 2027"
+  const monthFirstDateRx = new RegExp(
+    `(?:\\bon\\s+)?\\b(${monthNamesAlt})\\s+(?:the\\s+)?(\\d{1,2})(?:st|nd|rd|th)?\\b(?:\\s*,?\\s*(\\d{4}))?`,
+    'i'
+  );
+  // Pattern C: ISO "2027-12-13" or slash "13/12/2027"
+  const isoDateRx = /\b(?:on\s+)?(20\d{2})-(\d{1,2})-(\d{1,2})\b/i;
+  const slashDateRx = /\b(?:on\s+)?(\d{1,2})\/(\d{1,2})\/(20\d{2})\b/i;
+
+  let explicitDateFound = false;
+  const mDayFirst = s.match(dayFirstDateRx);
+  const mMonthFirst = !mDayFirst ? s.match(monthFirstDateRx) : null;
+  const mIso = (!mDayFirst && !mMonthFirst) ? s.match(isoDateRx) : null;
+  const mSlash = (!mDayFirst && !mMonthFirst && !mIso) ? s.match(slashDateRx) : null;
+
+  const setExplicitDate = (yearVal, monthIdx, dayNum, matchedStr) => {
+    const now = new Date();
+    let yr = yearVal ? parseInt(yearVal, 10) : now.getFullYear();
+    const d = new Date(yr, monthIdx, dayNum, 9, 0, 0, 0);
+    if (!yearVal && d.getTime() < new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()) {
+      d.setFullYear(yr + 1);
+    }
+    whenDay = 'Pick';
+    pickedWhenISO = d.getTime();
     detected = true;
-    cleanTask = cleanTask.replace(new RegExp(mTomorrow[0].trim(), 'i'), '').trim();
-  } else {
-    const mToday = s.match(todayRx);
-    if (mToday) {
-      whenDay = 'Today';
-      detected = true;
-      cleanTask = cleanTask.replace(new RegExp(mToday[0].trim(), 'i'), '').trim();
+    explicitDateFound = true;
+    stripFromClean(matchedStr);
+  };
+
+  if (mDayFirst) {
+    const dayNum = parseInt(mDayFirst[1], 10);
+    const monthIdx = MONTHS_LOOKUP[mDayFirst[2].toLowerCase()];
+    if (dayNum >= 1 && dayNum <= 31 && monthIdx !== undefined) {
+      setExplicitDate(mDayFirst[3], monthIdx, dayNum, mDayFirst[0]);
+    }
+  } else if (mMonthFirst) {
+    const monthIdx = MONTHS_LOOKUP[mMonthFirst[1].toLowerCase()];
+    const dayNum = parseInt(mMonthFirst[2], 10);
+    if (dayNum >= 1 && dayNum <= 31 && monthIdx !== undefined) {
+      setExplicitDate(mMonthFirst[3], monthIdx, dayNum, mMonthFirst[0]);
+    }
+  } else if (mIso) {
+    setExplicitDate(mIso[1], parseInt(mIso[2], 10) - 1, parseInt(mIso[3], 10), mIso[0]);
+  } else if (mSlash) {
+    const a = parseInt(mSlash[1], 10), b = parseInt(mSlash[2], 10);
+    const dayNum = a > 12 ? a : b > 12 ? b : a;
+    const monthIdx = (a > 12 ? b : b > 12 ? a : b) - 1;
+    if (monthIdx >= 0 && monthIdx <= 11 && dayNum >= 1 && dayNum <= 31) {
+      setExplicitDate(mSlash[3], monthIdx, dayNum, mSlash[0]);
     }
   }
 
-  // 2. Days of week across 5 languages
-  const daysMap = [
-    { idx: 0, rx: /\b(?:this\s+|next\s+|on\s+|el\s+|ce\s+|am\s+|n[aä]chsten\s+|no\s+)?(?:sunday|domingo|dimanche|sonntag)\b/i },
-    { idx: 1, rx: /\b(?:this\s+|next\s+|on\s+|el\s+|ce\s+|am\s+|n[aä]chsten\s+|na\s+)?(?:monday|lunes|lundi|montag|segunda(?:-feira)?)\b/i },
-    { idx: 2, rx: /\b(?:this\s+|next\s+|on\s+|el\s+|ce\s+|am\s+|n[aä]chsten\s+|na\s+)?(?:tuesday|martes|mardi|dienstag|ter[çc]a(?:-feira)?)\b/i },
-    { idx: 3, rx: /\b(?:this\s+|next\s+|on\s+|el\s+|ce\s+|am\s+|n[aä]chsten\s+|na\s+)?(?:wednesday|mi[eé]rcoles|mercredi|mittwoch|quarta(?:-feira)?)\b/i },
-    { idx: 4, rx: /\b(?:this\s+|next\s+|on\s+|el\s+|ce\s+|am\s+|n[aä]chsten\s+|na\s+)?(?:thursday|jueves|jeudi|donnerstag|quinta(?:-feira)?)\b/i },
-    { idx: 5, rx: /\b(?:this\s+|next\s+|on\s+|el\s+|ce\s+|am\s+|n[aä]chsten\s+|na\s+)?(?:friday|viernes|vendredi|freitag|sexta(?:-feira)?)\b/i },
-    { idx: 6, rx: /\b(?:this\s+|next\s+|on\s+|el\s+|ce\s+|am\s+|n[aä]chsten\s+|no\s+)?(?:saturday|s[aá]bado|samedi|samstag)\b/i }
+  // 1. Repeat detection FIRST so weekday lists like "every Tuesday, Thursday, and Sunday" become Custom Repeat!
+  const dailyRx = /\b(?:every\s+day|everyday|daily|todos\s+los\s+d[ií]as|cada\s+d[ií]a|diariamente|tous\s+les\s+jours|chaque\s+jour|jeden\s+tag|t[aä]glich|todos\s+os\s+dias)\b/i;
+  const weeklyRx = /\b(?:every\s+week|weekly|todas\s+las\s+semanas|cada\s+semana|semanalmente|toutes\s+les\s+semaines|chaque\s+semaine|jede\s+woche|w[oö]chentlich|todas\s+as\s+semanas)\b/i;
+  const monthlyRx = /\b(?:every\s+month|monthly|todos\s+los\s+meses|cada\s+mes|mensualmente|tous\s+les\s+mois|chaque\s+mois|jeden\s+monat|monatlich|todo\s+m[eê]s|mensalmente)\b/i;
+  const yearlyRx = /\b(?:every\s+year|yearly|annually|todos\s+los\s+a[ñn]os|cada\s+a[ñn]o|anualmente|tous\s+les\s+ans|chaque\s+ann[ée]e|annuellement|jedes\s+jahr|j[aä]hrlich|todo\s+ano)\b/i;
+  const weekdaysRx = /\b(?:every\s+weekday|weekdays|monday\s+(?:to|through|-)\s+friday|mon\s*-\s*fri)\b/i;
+  const weekendsRx = /\b(?:every\s+weekend|weekends|saturday\s+and\s+sunday)\b/i;
+
+  if (dailyRx.test(s)) {
+    repeat = 'Daily';
+    detected = true;
+    stripFromClean(s.match(dailyRx)[0]);
+  } else if (weeklyRx.test(s)) {
+    repeat = 'Weekly';
+    detected = true;
+    stripFromClean(s.match(weeklyRx)[0]);
+  } else if (monthlyRx.test(s)) {
+    repeat = 'Monthly';
+    detected = true;
+    stripFromClean(s.match(monthlyRx)[0]);
+  } else if (yearlyRx.test(s)) {
+    repeat = 'Yearly';
+    detected = true;
+    stripFromClean(s.match(yearlyRx)[0]);
+  } else if (weekdaysRx.test(s)) {
+    repeat = 'Custom';
+    customDays = [1, 2, 3, 4, 5];
+    detected = true;
+    stripFromClean(s.match(weekdaysRx)[0]);
+  } else if (weekendsRx.test(s)) {
+    repeat = 'Custom';
+    customDays = [0, 6];
+    detected = true;
+    stripFromClean(s.match(weekendsRx)[0]);
+  }
+
+  // 2. Multi-weekday & single-weekday detection (supports non-consecutive days like "Tuesday, Thursday, and Sunday")
+  const weekdayPatterns = [
+    { idx: 0, rx: /\b(?:sundays?|sun|domingos?|dimanches?|sonntags?)\b/gi },
+    { idx: 1, rx: /\b(?:mondays?|mon|lunes|lundis?|montags?|segundas?(?:-feira)?)\b/gi },
+    { idx: 2, rx: /\b(?:tuesdays?|tue|tues|martes|mardis?|dienstags?|ter[çc]as?(?:-feira)?)\b/gi },
+    { idx: 3, rx: /\b(?:wednesdays?|wed|mi[eé]rcoles|mercredis?|mittwochs?|quartas?(?:-feira)?)\b/gi },
+    { idx: 4, rx: /\b(?:thursdays?|thu|thur|thurs|jueves|jeudis?|donnerstags?|quintas?(?:-feira)?)\b/gi },
+    { idx: 5, rx: /\b(?:fridays?|fri|viernes|vendredis?|freitags?|sextas?(?:-feira)?)\b/gi },
+    { idx: 6, rx: /\b(?:saturdays?|sat|s[aá]bados?|samedis?|samstags?)\b/gi }
   ];
 
-  for (const { idx, rx } of daysMap) {
+  const foundDaySet = new Set();
+  const hasEveryKeyword = /\b(?:every|each|todos\s+los|cada|tous\s+les|chaque|jeden|todo|toda)\b/i.test(s);
+  const hasPluralDay = /\b(?:sundays|mondays|tuesdays|wednesdays|thursdays|fridays|saturdays)\b/i.test(s);
+
+  for (const { idx, rx } of weekdayPatterns) {
     if (rx.test(s)) {
+      foundDaySet.add(idx);
+    }
+  }
+
+  if (foundDaySet.size > 0 && !explicitDateFound) {
+    const sortedDays = Array.from(foundDaySet).sort((a, b) => a - b);
+    // Strip leading "every/on/this/next" + weekday list tokens cleanly from cleanTask
+    cleanTask = cleanTask.replace(
+      /\b(?:every|each|on|this|next|todos\s+los|cada|tous\s+les|chaque|jeden|am|el|ce|no|na)\s+(?:(?:sundays?|mondays?|tuesdays?|wednesdays?|thursdays?|fridays?|saturdays?|sun|mon|tue|tues|wed|thu|thur|thurs|fri|sat|domingos?|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bados?|dimanches?|lundis?|mardis?|mercredis?|jeudis?|vendredis?|samedis?|sonntags?|montags?|dienstags?|mittwochs?|donnerstags?|freitags?|samstags?|segundas?(?:-feira)?|ter[çc]as?(?:-feira)?|quartas?(?:-feira)?|quintas?(?:-feira)?|sextas?(?:-feira)?)(?:[\s,]*(?:and|&|y|et|und|e)?[\s,]*))+/gi,
+      ' '
+    );
+    // Also remove any standalone weekday names left over
+    for (const { rx } of weekdayPatterns) {
+      cleanTask = cleanTask.replace(rx, ' ');
+    }
+    cleanTask = cleanTask.replace(/\b(?:every|each)\b/gi, ' ').replace(/\s*,\s*(?:and\s+)?/gi, ' ').replace(/\s{2,}/g, ' ').trim();
+
+    if (sortedDays.length >= 2 || hasEveryKeyword || hasPluralDay) {
+      repeat = 'Custom';
+      customDays = sortedDays;
+      // Pick the next upcoming date matching one of those days
+      const now = new Date();
+      let bestDiff = 7;
+      for (const dIdx of sortedDays) {
+        let diff = (dIdx - now.getDay() + 7) % 7;
+        if (diff === 0) diff = 0; // today is eligible if time is still ahead
+        if (diff < bestDiff) bestDiff = diff;
+      }
+      const nextD = new Date(now.getFullYear(), now.getMonth(), now.getDate() + bestDiff, 9, 0, 0, 0);
+      whenDay = bestDiff === 0 ? 'Today' : bestDiff === 1 ? 'Tomorrow' : 'Pick';
+      if (whenDay === 'Pick') pickedWhenISO = nextD.getTime();
+      detected = true;
+    } else {
+      const idx = sortedDays[0];
       whenDay = 'Pick';
       const d = new Date();
       let diff = (idx - d.getDay() + 7) % 7;
@@ -3297,91 +3644,141 @@ function parseNaturalSchedule(raw, lang = (state.settings?.lang || 'en')) {
       d.setHours(9, 0, 0, 0);
       pickedWhenISO = d.getTime();
       detected = true;
-      cleanTask = cleanTask.replace(rx, '').trim();
-      break;
     }
   }
 
-  // 3. Time: 12-hour or 24-hour across EN, ES, FR, DE, PT
+  // 3. Tomorrow / Today / Fuzzy windows across 5 languages
+  let fuzzyWindow = null;
+  if (!explicitDateFound) {
+    const tomorrowRx = /(?:^|\s)(?:tomorrow|mañana|manana|demain|morgen|amanhã|amanha)(?=\s|$|[.,!?;])/i;
+    const tonightRx = /(?:^|\s)(?:tonight|this\s+evening|esta\s+noche|ce\s+soir|heute\s+abend|hoje\s+[aà]\s+noite)(?=\s|$|[.,!?;])/i;
+    const todayRx = /(?:^|\s)(?:today|hoy|aujourd'?hui|heute|hoje)(?=\s|$|[.,!?;])/i;
+    const nextWeekRx = /\b(?:sometime\s+next\s+week|next\s+week|la\s+pr[oó]xima\s+semana|la\s+semaine\s+prochaine|n[aä]chste\s+woche|pr[oó]xima\s+semana)\b/i;
+    const thisWeekRx = /\b(?:sometime\s+this\s+week|this\s+week|later\s+this\s+week|esta\s+semana|cette\s+semaine|diese\s+woche)\b/i;
+    const whenFreeRx = /\b(?:when\s+i(?:'m| am)\s+free|whenever\s+i(?:'m| am)\s+free|later\s+today|sometime\s+later)\b/i;
+
+    const mTomorrow = s.match(tomorrowRx);
+    const mTonight = s.match(tonightRx);
+    const mToday = s.match(todayRx);
+    const mNextWeek = s.match(nextWeekRx);
+    const mThisWeek = s.match(thisWeekRx);
+    const mWhenFree = s.match(whenFreeRx);
+
+    if (mTomorrow) {
+      whenDay = 'Tomorrow';
+      detected = true;
+      stripFromClean(mTomorrow[0]);
+    } else if (mTonight) {
+      whenDay = 'Today';
+      fuzzyWindow = 'tonight';
+      detected = true;
+      stripFromClean(mTonight[0]);
+    } else if (mToday) {
+      whenDay = 'Today';
+      detected = true;
+      stripFromClean(mToday[0]);
+    } else if (mNextWeek) {
+      fuzzyWindow = 'nextWeek';
+      detected = true;
+      stripFromClean(mNextWeek[0]);
+    } else if (mThisWeek) {
+      fuzzyWindow = 'thisWeek';
+      detected = true;
+      stripFromClean(mThisWeek[0]);
+    } else if (mWhenFree) {
+      fuzzyWindow = 'free';
+      detected = true;
+      stripFromClean(mWhenFree[0]);
+    }
+  }
+
+  // 4. Time: 12-hour or 24-hour (including "by 6pm", "around 6pm", "at 6:30 pm", "18:00")
   const timeRegexes = [
-    /(?:^|\s)(?:at\s+|a\s+las\s+|[aà]s\s+)?([0-1]?[0-9]|2[0-3])(?::([0-5][0-9]))?\s*(am|pm)\b/i,
-    /(?:^|\s)(?:at\s+|a\s+las\s+|[aà]\s+|[aà]s\s+|um\s+)?([0-1]?[0-9]|2[0-3])(?:[:h]([0-5][0-9]))\s*(?:uhr)?\b/i,
-    /(?:^|\s)(?:[aà]\s+|[aà]s\s+|um\s+|a\s+las\s+)([0-1]?[0-9]|2[0-3])\s*(?:h|uhr)?\b/i
+    /(?:^|\s)(?:(?:at|by|around|for)\s+|a\s+las\s+|[aà]s\s+)?([0-1]?[0-9]|2[0-3])(?::([0-5][0-9]))?\s*(am|pm|a\.m\.|p\.m\.)\b/i,
+    /(?:^|\s)(?:(?:at|by|around)\s+|a\s+las\s+|[aà]\s+|[aà]s\s+|um\s+)?([0-1]?[0-9]|2[0-3])(?:[:h]([0-5][0-9]))\s*(?:uhr)?\b/i,
+    /(?:^|\s)(?:(?:at|by)\s+|[aà]\s+|[aà]s\s+|um\s+|a\s+las\s+)([0-1]?[0-9]|2[0-3])\s*(?:h|uhr|o'?clock)\b/i
   ];
 
+  let explicitTimeFound = false;
   for (const rx of timeRegexes) {
     const m = s.match(rx);
     if (m) {
       let hours = parseInt(m[1], 10);
       const mins = parseInt(m[2] || '0', 10);
-      const ampm = (m[3] || '').toLowerCase();
+      const ampm = (m[3] || '').replace(/\./g, '').toLowerCase();
       if (ampm === 'pm' && hours < 12) hours += 12;
       if (ampm === 'am' && hours === 12) hours = 0;
 
-      const targetDate = pickedWhenISO ? new Date(pickedWhenISO) : (whenDay === 'Tomorrow' ? new Date(Date.now() + DAY_MS) : new Date());
+      const targetDate = pickedWhenISO
+        ? new Date(pickedWhenISO)
+        : (whenDay === 'Tomorrow' ? new Date(Date.now() + DAY_MS) : new Date());
       targetDate.setHours(hours, mins, 0, 0);
-      if (!whenDay && targetDate.getTime() < Date.now()) {
+      if (!whenDay && !pickedWhenISO && targetDate.getTime() < Date.now()) {
         targetDate.setTime(targetDate.getTime() + DAY_MS);
         whenDay = 'Tomorrow';
-      } else if (!whenDay) {
+      } else if (!whenDay && !pickedWhenISO) {
         whenDay = 'Today';
       }
+      if (pickedWhenISO) pickedWhenISO = targetDate.getTime();
       pickedAlert = targetDate.getTime();
       alert = 'Pick a time';
+      explicitTimeFound = true;
       detected = true;
-      const matchedText = m[0].trim();
-      cleanTask = cleanTask.replace(new RegExp(matchedText.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&'), 'i'), '').trim();
+      stripFromClean(m[0]);
       break;
     }
   }
 
-  // 4. Relative time: "in X minutes" / "in X hours" across languages
-  const relMinRx = /\b(?:in|en|dans|em)\s+(\d+)\s*(?:mins|min|minutes|minutos|minuten)\b/i;
-  const relMinMatch = s.match(relMinRx);
-  if (relMinMatch) {
-    const mins = parseInt(relMinMatch[1], 10);
-    if (mins === 30) alert = 'In 30 minutes';
-    else if (mins === 60) alert = 'In 1 hour';
-    else {
-      pickedAlert = Date.now() + mins * 6e4;
-      alert = 'Pick a time';
+  // 5. Relative time: "in X minutes" / "in X hours" across languages
+  if (!explicitTimeFound) {
+    const relMinRx = /\b(?:in|en|dans|em)\s+(\d+)\s*(?:mins|min|minutes|minutos|minuten)\b/i;
+    const relMinMatch = s.match(relMinRx);
+    if (relMinMatch) {
+      const mins = parseInt(relMinMatch[1], 10);
+      if (mins === 30) alert = 'In 30 minutes';
+      else if (mins === 60) alert = 'In 1 hour';
+      else {
+        pickedAlert = Date.now() + mins * 6e4;
+        alert = 'Pick a time';
+      }
+      whenDay = 'Today';
+      explicitTimeFound = true;
+      detected = true;
+      stripFromClean(relMinMatch[0]);
     }
-    whenDay = 'Today';
-    detected = true;
-    cleanTask = cleanTask.replace(relMinMatch[0], '').trim();
+
+    const relHrRx = /\b(?:in|en|dans|em)\s+(\d+)\s*(?:hours|hour|hrs|hr|horas|heures|stunden)\b/i;
+    const relHrMatch = s.match(relHrRx);
+    if (relHrMatch) {
+      const hrs = parseInt(relHrMatch[1], 10);
+      if (hrs === 1) alert = 'In 1 hour';
+      else {
+        pickedAlert = Date.now() + hrs * 36e5;
+        alert = 'Pick a time';
+      }
+      whenDay = 'Today';
+      explicitTimeFound = true;
+      detected = true;
+      stripFromClean(relHrMatch[0]);
+    }
   }
 
-  const relHrRx = /\b(?:in|en|dans|em)\s+(\d+)\s*(?:hours|hour|hrs|hr|horas|heures|stunden)\b/i;
-  const relHrMatch = s.match(relHrRx);
-  if (relHrMatch) {
-    const hrs = parseInt(relHrMatch[1], 10);
-    if (hrs === 1) alert = 'In 1 hour';
+  // 6. Smart AI Idle-Window timing when user gave a fuzzy window ("tonight", "this week", "when I'm free") without an exact clock time
+  if (!explicitTimeFound && fuzzyWindow) {
+    const smartTs = pickSmartIdleTime(fuzzyWindow);
+    const smartDate = new Date(smartTs);
+    const todayStr = new Date().toDateString();
+    const tomStr = new Date(Date.now() + DAY_MS).toDateString();
+    if (smartDate.toDateString() === todayStr) whenDay = 'Today';
+    else if (smartDate.toDateString() === tomStr) whenDay = 'Tomorrow';
     else {
-      pickedAlert = Date.now() + hrs * 36e5;
-      alert = 'Pick a time';
+      whenDay = 'Pick';
+      pickedWhenISO = smartTs;
     }
-    whenDay = 'Today';
+    pickedAlert = smartTs;
+    alert = 'Pick a time';
+    aiTimed = true;
     detected = true;
-    cleanTask = cleanTask.replace(relHrMatch[0], '').trim();
-  }
-
-  // 5. Repeat across languages
-  const dailyRx = /\b(?:every\s+day|daily|todos\s+los\s+d[ií]as|cada\s+d[ií]a|diariamente|tous\s+les\s+jours|chaque\s+jour|jeden\s+tag|t[aä]glich|todos\s+os\s+dias)\b/i;
-  const weeklyRx = /\b(?:every\s+week|weekly|todas\s+las\s+semanas|cada\s+semana|semanalmente|toutes\s+les\s+semaines|chaque\s+semaine|jede\s+woche|w[oö]chentlich|todas\s+as\s+semanas)\b/i;
-  const monthlyRx = /\b(?:every\s+month|monthly|todos\s+los\s+meses|cada\s+mes|mensualmente|tous\s+les\s+mois|chaque\s+mois|jeden\s+monat|monatlich|todo\s+m[eê]s|mensalmente)\b/i;
-
-  if (dailyRx.test(s)) {
-    repeat = 'Daily';
-    detected = true;
-    cleanTask = cleanTask.replace(dailyRx, '').trim();
-  } else if (weeklyRx.test(s)) {
-    repeat = 'Weekly';
-    detected = true;
-    cleanTask = cleanTask.replace(weeklyRx, '').trim();
-  } else if (monthlyRx.test(s)) {
-    repeat = 'Monthly';
-    detected = true;
-    cleanTask = cleanTask.replace(monthlyRx, '').trim();
   }
 
   cleanTask = cleanTask.replace(/\s{2,}/g, ' ').trim();
@@ -3391,8 +3788,10 @@ function parseNaturalSchedule(raw, lang = (state.settings?.lang || 'en')) {
 
   let summary = '';
   if (pickedWhenISO) {
-    const dName = new Date(pickedWhenISO).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
-    summary += dName;
+    const dObj = new Date(pickedWhenISO);
+    const dOpts = { weekday: 'short', month: 'short', day: 'numeric' };
+    if (dObj.getFullYear() !== new Date().getFullYear()) dOpts.year = 'numeric';
+    summary += dObj.toLocaleDateString(LANG_BCP[lang] || undefined, dOpts);
   } else if (whenDay) {
     summary += whenDay === 'Tomorrow' ? (T('tomorrow') || 'Tomorrow') : (T('today') || 'Today');
   }
@@ -3402,16 +3801,21 @@ function parseNaturalSchedule(raw, lang = (state.settings?.lang || 'en')) {
     const alertLabel = alert === 'In 1 hour' ? T('in1Hour') : alert === 'In 30 minutes' ? T('in30Min') : alert;
     summary += (summary ? ' · ' : '') + alertLabel;
   }
-  if (repeat) {
-    const repLabel = repeat === 'Daily' ? T('daily') : repeat === 'Weekly' ? T('weekly') : repeat === 'Monthly' ? T('monthly') : repeat;
+  if (repeat === 'Custom' && customDays.length) {
+    summary += (summary ? ' · ' : '') + customDays.map(d => (WD_SHORT[lang] || WD_SHORT.en)[d]).join(', ');
+  } else if (repeat) {
+    const repLabel = repeat === 'Daily' ? T('daily') : repeat === 'Weekly' ? T('weekly') : repeat === 'Monthly' ? T('monthly') : repeat === 'Yearly' ? T('yearly') : repeat;
     summary += (summary ? ' · ' : '') + repLabel;
   }
+  if (aiTimed) {
+    summary += (summary ? ' · ' : '') + (T('aiTimed') || 'AI timed');
+  }
 
-  return { cleanTask: cleanTask || raw, whenDay, alert, pickedWhenISO, pickedAlert, repeat, summary };
+  return { cleanTask: cleanTask || raw, whenDay, alert, pickedWhenISO, pickedAlert, repeat, customDays, aiTimed, summary };
 }
 
 let nlpSuggestion = null;
-function applyNlpSchedule(parsed) {
+function applyNlpSchedule(parsed, shouldRender = true) {
   if (!parsed) return;
   creating.task = parsed.cleanTask;
   const inp = $('#taskInput');
@@ -3420,7 +3824,13 @@ function applyNlpSchedule(parsed) {
   if (parsed.pickedWhenISO) {
     creating.whenDay = 'Pick';
     creating.pickedWhenISO = parsed.pickedWhenISO;
-    creating.pickedWhen = new Date(parsed.pickedWhenISO).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    const dObj = new Date(parsed.pickedWhenISO);
+    const opts = { month: 'short', day: 'numeric' };
+    if (dObj.getFullYear() !== new Date().getFullYear()) opts.year = 'numeric';
+    creating.pickedWhen = dObj.toLocaleDateString(LANG_BCP[state.settings.lang || 'en'] || undefined, opts);
+  } else if (parsed.whenDay === 'Today' || parsed.whenDay === 'Tomorrow') {
+    creating.pickedWhenISO = null;
+    creating.pickedWhen = null;
   }
   if (parsed.pickedAlert != null) {
     creating.alert = 'Pick a time';
@@ -3428,9 +3838,66 @@ function applyNlpSchedule(parsed) {
   } else if (parsed.alert) {
     creating.alert = parsed.alert;
   }
-  if (parsed.repeat) creating.repeat = parsed.repeat;
+  if (parsed.repeat === 'Custom' && Array.isArray(parsed.customDays) && parsed.customDays.length) {
+    creating.repeat = { days: parsed.customDays.slice() };
+    creating.customDays = parsed.customDays.slice();
+  } else if (parsed.repeat) {
+    creating.repeat = parsed.repeat;
+  }
   nlpSuggestion = null;
+  if (shouldRender) render();
+}
+
+function saveThoughtToVault(rawText) {
+  const clean = cleanTaskPrompt(rawText || ($('#taskInput') ? $('#taskInput').value : creating.task));
+  if (!clean) {
+    toast('Say or type a thought first.');
+    return;
+  }
+  if (!Array.isArray(state.thoughts)) state.thoughts = [];
+  state.thoughts.unshift({ id: uid(), text: clean, created: Date.now() });
+  save();
+  resetTo('home');
+  toast(`Saved to ${T('savedThoughts')}.`);
+  if (state.settings.voice) {
+    speech.say(`Saved to your thought vault: ${clean}.`, false, null, { skipEarcon: true });
+  }
+}
+
+function scheduleThoughtWithAI(id) {
+  if (!Array.isArray(state.thoughts)) return;
+  const idx = state.thoughts.findIndex(x => String(x.id) === String(id));
+  if (idx < 0) return;
+  const th = state.thoughts[idx];
+  const smartTs = pickSmartIdleTime('free');
+  const newR = {
+    id: uid(),
+    task: th.text,
+    when: smartTs,
+    remindLabel: 'At the time',
+    repeat: 'Never',
+    voiceClip: null,
+    status: 'upcoming',
+    aiTimed: true,
+    created: Date.now()
+  };
+  state.reminders.push(newR);
+  state.thoughts.splice(idx, 1);
+  scheduleNativeReminder(newR);
+  log({ task: th.text }, 'created');
+  save();
+  scheduleNextInAppAlarm();
   render();
+  toast(`AI scheduled for ${fmtWhen(smartTs)}.`);
+  acknowledgeAction('saved', fmtWhen(smartTs));
+}
+
+function deleteThought(id) {
+  if (!Array.isArray(state.thoughts)) return;
+  state.thoughts = state.thoughts.filter(x => String(x.id) !== String(id));
+  save();
+  render();
+  toast('Thought removed.');
 }
 
 let isPlayingWeekReflection = false;
@@ -3516,14 +3983,26 @@ function scheduleNativeReminder(r) {
   const due = r.status === 'snoozed' ? (r.snoozeUntil || r.when) : r.when;
   if (due <= Date.now()) return;
 
-  // 1. Primary: Native RecallAlarm plugin (AlarmManager.setAlarmClock + Full-Screen Intent takeover)
+  // 1. Primary: Native RecallAlarm plugin (AlarmManager.setAlarmClock + Foreground Service + Full-Screen Intent takeover)
   if (alarmPlugin && typeof alarmPlugin.scheduleAlarm === 'function') {
     try {
+      const p = speech.personality();
+      const pace = PACE_RATE[state.settings.pace] || 1;
+      const baseRate = Math.min(1.25, Math.max(0.75, p.rate * pace));
+      const basePitch = Math.min(1.15, Math.max(0.85, p.pitch));
+      const v = speech.current();
+      const langTag = LANG_BCP[speech.lang()] || 'en-US';
       alarmPlugin.scheduleAlarm({
         id: String(r.id),
         when: due,
         task: r.task || 'Recall Reminder',
-        body: buildNotificationBody(r)
+        body: buildNotificationBody(r),
+        speechText: speech.dueLine(fmtTime(due), r.task),
+        lang: (v && v.lang) ? v.lang : langTag,
+        rate: baseRate,
+        pitch: basePitch,
+        voiceURI: (v && v.voiceURI) ? v.voiceURI : '',
+        personalityKey: speech.key()
       }).catch(e => console.warn('RecallAlarm schedule error:', e));
     } catch (e) {}
   }
@@ -3697,10 +4176,33 @@ function resetTo(name, data = {}) {
 /* ============================================================
    SCREEN: HOME
    ============================================================ */
+function renderThoughtVaultHTML() {
+  const thoughts = Array.isArray(state.thoughts) ? state.thoughts : [];
+  if (!thoughts.length) return '';
+  const items = thoughts.map(th => `
+    <div class="thought-item">
+      <div class="thought-item-text">${esc(th.text)}</div>
+      <div class="thought-item-actions">
+        <button class="thought-icon-btn accent" data-action="ai-schedule-thought" data-id="${th.id}" title="${T('aiTimed') || 'AI time this'}" aria-label="AI schedule thought">${I.sparkle(14)}</button>
+        <button class="thought-icon-btn" data-action="hear-thought" data-id="${th.id}" title="Hear thought" aria-label="Hear thought">${I.volume(14)}</button>
+        <button class="thought-icon-btn" data-action="delete-thought" data-id="${th.id}" title="Delete thought" aria-label="Delete thought">${I.trash(14)}</button>
+      </div>
+    </div>`).join('');
+  return `
+    <div class="thought-vault-section">
+      <div class="thought-vault-head">
+        <span>${I.bookmark(14)}<span>${T('savedThoughts') || 'Thought Vault'}</span></span>
+        <span style="font-weight:500;opacity:0.7;">${thoughts.length}</span>
+      </div>
+      ${items}
+    </div>`;
+}
+
 function screenHome() {
   const now = Date.now();
   const st = state.settings;
   const langBcp = LANG_BCP[st.lang || 'en'] || undefined;
+  const vaultHtml = renderThoughtVaultHTML();
   if (!state.reminders.length) {
     return { label: 'home', html: `
       <div class="screen is-empty" data-screen="home">
@@ -3716,6 +4218,7 @@ function screenHome() {
             <div class="small">${T('emptySub')}</div>
             <button class="btn primary empty-btn" data-action="go-new">${IL.plus(16)}<span>${T('addReminder')}</span></button>
           </div>
+          ${vaultHtml}
         </div>
       </div>` };
   }
@@ -3731,10 +4234,11 @@ function screenHome() {
       : r.status === 'snoozed' ? `${T('snoozed')} · ${fmtTime(r.snoozeUntil || r.when)}`
       : (alertLabels[r.remindLabel] || r.remindLabel);
     const vnBadge = r.voiceClip ? `<span style="color:var(--accent);margin-left:5px;vertical-align:middle;display:inline-flex;" title="Personal voice note">${I.heart(12)}</span>` : '';
+    const aiBadge = r.aiTimed ? `<span style="color:var(--accent);margin-left:5px;vertical-align:middle;display:inline-flex;" title="${T('aiTimed') || 'AI timed'}">${I.sparkle(12)}</span>` : '';
     return `
       <div class="reminder-row ${r.status === 'upcoming' || r.status === 'snoozed' ? 'pending' : ''}" data-action="open-details" data-id="${r.id}" role="button">
         <span class="time">${fmtTime(r.when)}</span>
-        <span class="main"><span class="task">${esc(r.task)}${vnBadge}</span><span class="sub">${esc(sub)}</span></span>
+        <span class="main"><span class="task">${esc(r.task)}${vnBadge}${aiBadge}</span><span class="sub">${esc(sub)}</span></span>
         <button class="check-btn ${isDone ? 'done' : ''}" data-action="${isDone ? 'open-details' : 'quick-done'}" data-id="${r.id}" aria-label="${isDone ? 'View' : 'Mark done'}" ${isDone ? `style="color:var(--ink-60);border-color:var(--ink-60);"` : ''}>${isDone ? I.check(13) : ''}</button>
       </div>`;
   };
@@ -3755,6 +4259,7 @@ function screenHome() {
           <div class="section-title">${T('upcoming')}</div>
           ${upcoming.length ? upcoming.map(row).join('') : `<div class="assistant-msg">${T('allCaughtUp')}</div>`}
         </div>
+        ${vaultHtml}
         <div class="stack mt-32">
           <div class="section-title">${T('completed')}</div>
           ${completed.length ? completed.map(row).join('') : `<div class="assistant-msg" style="color:var(--ink-40);">${T('nothingCompleted')}</div>`}
@@ -3824,20 +4329,14 @@ function screenFocus() {
         <div class="field-group" style="margin-top:20px;">
           <div class="field-label">${T('focusDuration')}</div>
           <div class="chip-row tight" style="margin-top:12px;">
-            ${durationChip(15)}${durationChip(25)}${durationChip(45)}
-          </div>
-          <div class="chip-row tight" style="margin-top:8px;">
-            ${durationChip(60)}${durationChip(90)}
+            ${durationChip(15)}${durationChip(25)}${durationChip(45)}${durationChip(60)}${durationChip(90)}
           </div>
         </div>
 
         <div class="field-group">
           <div class="field-label">${T('ambientSoundscape')}</div>
           <div class="chip-row tight" style="margin-top:12px;">
-            ${soundChip('mute')}${soundChip('brown')}${soundChip('rain')}
-          </div>
-          <div class="chip-row tight" style="margin-top:8px;">
-            ${soundChip('lofi')}${soundChip('stream')}
+            ${soundChip('mute')}${soundChip('brown')}${soundChip('rain')}${soundChip('lofi')}${soundChip('stream')}
           </div>
           <div class="field-label" style="margin-top:12px;color:var(--ink-40);font-size:13px;line-height:1.4;">${activeSoundObj.desc}</div>
         </div>
@@ -3903,10 +4402,13 @@ function screenCreate() {
       </div>`;
   } else {
     vnHTML = `
-      <div style="margin-top:10px;">
-        <button class="chip" data-action="start-recording-vn" style="font-size:12.5px;padding:7px 14px;border-radius:20px;display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line-soft);">
+      <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;">
+        <button class="chip" data-action="start-recording-vn" style="font-size:12.5px;padding:7px 14px;border-radius:20px;display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line-soft);">
           ${I.heart(14)} <span>${T('attachVoiceNote')}</span>
         </button>
+        ${!c.editId ? `<button class="chip" data-action="save-thought" style="font-size:12.5px;padding:7px 14px;border-radius:20px;display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line-soft);">
+          ${I.bookmark(14)} <span>${T('saveToVault') || 'Save to Vault'}</span>
+        </button>` : ''}
       </div>`;
   }
 
@@ -3945,10 +4447,7 @@ function screenCreate() {
         <div class="field-group">
           <div class="field-label">${T('repeat')}</div>
           <div class="chip-row tight" style="margin-top:12px;">
-            ${repChip('Never')}${repChip('Daily')}${repChip('Weekly')}${repChip('Monthly')}
-          </div>
-          <div class="chip-row tight" style="margin-top:8px;">
-            ${repChip('Yearly')}${repChip('Custom')}
+            ${repChip('Never')}${repChip('Daily')}${repChip('Weekly')}${repChip('Monthly')}${repChip('Yearly')}${repChip('Custom')}
           </div>
           ${typeof c.repeat === 'object' ? `<div class="field-label" style="margin-top:12px;color:var(--ink-40);font-size:13.5px;">${T('custom')}: ${c.repeat.days.map(d => fullDayName(d)).join(', ')}</div>` : ''}
         </div>
@@ -3958,32 +4457,25 @@ function screenCreate() {
 }
 
 function previewWhenTime() {
-  const c = creating;
-  if (c.alert === 'Pick a time' && c.pickedAlert != null) {
-    if (c.whenDay === 'Pick' && c.pickedWhenISO) return fmtWhen(c.pickedWhenISO);
-    const base = c.whenDay === 'Tomorrow' ? Date.now() + DAY_MS : Date.now();
-    const d = new Date(c.pickedAlert); const t = new Date(base);
-    t.setHours(d.getHours(), d.getMinutes(), 0, 0);
-    if (t.getTime() < Date.now() && c.whenDay === 'Today') t.setTime(t.getTime() + (t.getTime() < Date.now() ? DAY_MS : 0));
-    return fmtWhen(t.getTime());
-  }
-  if (c.pickedWhenISO) { // day picked, use default alert offset
-    const off = RANGES[c.alert] || 0;
-    return fmtWhen(new Date(c.pickedWhenISO).getTime() + off);
-  }
-  return fmtWhen(Date.now() + (RANGES[c.alert] || 0));
+  return fmtWhen(computeWhen());
 }
 
 function computeWhen() {
   const c = creating;
   if (c.alert === 'Pick a time' && c.pickedAlert != null) {
-    if (c.whenDay === 'Pick' && c.pickedWhenISO) return new Date(c.pickedWhenISO).setHours(new Date(c.pickedAlert).getHours(), new Date(c.pickedAlert).getMinutes(), 0, 0);
+    const pickedT = new Date(c.pickedAlert);
+    if (c.whenDay === 'Pick' && c.pickedWhenISO) {
+      const target = new Date(c.pickedWhenISO);
+      target.setHours(pickedT.getHours(), pickedT.getMinutes(), 0, 0);
+      return target.getTime();
+    }
     const day = c.pickedWhenISO ? new Date(c.pickedWhenISO) : (c.whenDay === 'Tomorrow' ? new Date(Date.now() + DAY_MS) : new Date());
-    day.setHours(new Date(c.pickedAlert).getHours(), new Date(c.pickedAlert).getMinutes(), 0, 0);
-    if (day.getTime() < Date.now()) day.setTime(day.getTime() + DAY_MS);
+    day.setHours(pickedT.getHours(), pickedT.getMinutes(), 0, 0);
+    if (day.getTime() < Date.now() && c.whenDay === 'Today') day.setTime(day.getTime() + DAY_MS);
     return day.getTime();
   }
-  if (c.pickedWhenISO) return new Date(c.pickedWhenISO).getTime() + (RANGES[c.alert] || 0);
+  if (c.whenDay === 'Pick' && c.pickedWhenISO) return new Date(c.pickedWhenISO).getTime() + (RANGES[c.alert] || 0);
+  if (c.whenDay === 'Tomorrow') return Date.now() + DAY_MS + (RANGES[c.alert] || 0);
   return Date.now() + (RANGES[c.alert] || 0);
 }
 
@@ -4386,6 +4878,14 @@ function refreshNativePermissions() {
       if (res) {
         if (state.settings.perms.overlay !== !!res.overlay) { state.settings.perms.overlay = !!res.overlay; changed = true; }
         if (state.settings.perms.battery !== !!res.battery) { state.settings.perms.battery = !!res.battery; changed = true; }
+        if (typeof res.fullScreenIntent === 'boolean' && state.settings.perms.fullScreenIntent !== !!res.fullScreenIntent) {
+          state.settings.perms.fullScreenIntent = !!res.fullScreenIntent;
+          changed = true;
+        }
+        if (typeof res.voiceWake === 'boolean' && state.settings.perms.voiceWake !== !!res.voiceWake) {
+          state.settings.perms.voiceWake = !!res.voiceWake;
+          changed = true;
+        }
         finishCheck();
       }
     }).catch(() => {});
@@ -4505,6 +5005,52 @@ function togglePermission(type) {
     } else {
       toast(next ? 'Unrestricted background battery enabled.' : 'Battery optimization default.');
     }
+  } else if (type === 'fullScreenIntent') {
+    if (alarmPlugin && typeof alarmPlugin.openFullScreenIntentSettings === 'function') {
+      alarmPlugin.openFullScreenIntentSettings().catch(() => {});
+      toast('Opening Full-screen notifications settings...');
+    } else {
+      toast(next ? 'Full-screen alarm takeover enabled.' : 'Full-screen alarm takeover disabled.');
+    }
+  } else if (type === 'voiceWake') {
+    if (alarmPlugin && typeof alarmPlugin.setVoiceWakeEnabled === 'function') {
+      const applyWake = (enable) => {
+        alarmPlugin.setVoiceWakeEnabled({ enabled: enable }).then(res => {
+          state.settings.perms.voiceWake = !!(res?.enabled ?? enable);
+          save();
+          render();
+          toast(state.settings.perms.voiceWake
+            ? 'Hey Recall voice wake is listening in the background.'
+            : 'Hey Recall voice wake turned off.');
+        }).catch(() => {
+          state.settings.perms.voiceWake = false;
+          save();
+          render();
+          toast('Allow microphone permission first to enable Hey Recall.');
+        });
+      };
+      if (next) {
+        const SRPlugin = window.Capacitor?.Plugins?.SpeechRecognition;
+        if (SRPlugin && typeof SRPlugin.requestPermissions === 'function') {
+          SRPlugin.requestPermissions().then(req => {
+            if (req?.speechRecognition === 'granted') {
+              state.settings.perms.microphone = true;
+              applyWake(true);
+            } else {
+              state.settings.perms.voiceWake = false;
+              save(); render();
+              toast('Microphone permission is needed for Hey Recall.');
+            }
+          }).catch(() => applyWake(true));
+        } else {
+          applyWake(true);
+        }
+      } else {
+        applyWake(false);
+      }
+    } else {
+      toast(next ? 'Hey Recall voice wake is available in the Android app.' : 'Hey Recall voice wake turned off.');
+    }
   }
 
   save();
@@ -4518,6 +5064,8 @@ function screenPermissions() {
   const micActive = !!p.microphone;
   const overlayActive = !!p.overlay;
   const batteryActive = !!p.battery;
+  const fsiActive = p.fullScreenIntent !== undefined ? !!p.fullScreenIntent : true;
+  const wakeActive = !!p.voiceWake;
 
   const permRow = (key, iconSvg, title, subtitle, active) => `
     <div class="settings-row" style="padding:15px 14px;border-radius:14px;background:var(--surface);margin-bottom:12px;border:1px solid var(--line-soft);display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;" data-action="toggle-perm" data-perm="${key}" role="button">
@@ -4550,7 +5098,9 @@ function screenPermissions() {
           ${permRow('notifications', I.bell(20), T('permNotifications'), T('permNotificationsSub'), notifActive)}
           ${permRow('microphone', I.mic(20), T('permMic'), T('permMicSub'), micActive)}
           ${permRow('overlay', I.overlay(20), T('permOverlay'), T('permOverlaySub'), overlayActive)}
+          ${permRow('fullScreenIntent', I.maximize(20), 'Full-screen alarm takeover', 'Allows Recall to wake your screen and appear immediately over the lock screen when a reminder is due.', fsiActive)}
           ${permRow('battery', I.battery(20), T('permBattery'), T('permBatterySub'), batteryActive)}
+          ${permRow('voiceWake', I.radio(20), 'Hands-free "Hey Recall"', 'Listen in the background so you can say "Hey Recall" or "Open Recall" anytime to open quick voice capture.', wakeActive)}
         </div>
 
         <div style="margin-top:16px;">
@@ -4570,14 +5120,51 @@ function voiceBodyHTML() {
   const sel = s.personality || 'warm';
   const cards = VOICE_ORDER.map(k => {
     const p = PERSONALITIES[k];
+    const isDl = !!voicePackManager.downloaded[k];
     return `<button class="vp-card ${sel === k ? 'selected' : ''}" data-action="pick-personality" data-val="${k}" aria-label="Voice ${p.name}">
       <span class="vp-name">${p.name}</span>
-      <span class="vp-voice">${T('voiceDesc_' + k) || p.desc}</span>
+      <span class="vp-voice">${T('voiceDesc_' + k) || p.desc}${isDl ? ' · Studio' : ''}</span>
     </button>`;
   }).join('');
   const dots = VOICE_ORDER.map(k => `<span class="vp-dot ${sel === k ? 'on' : ''}"></span>`).join('');
   const paceLabels = { slow: T('slow'), normal: T('normal'), fast: T('fast') };
   const currentPace = paceLabels[s.pace || 'normal'] || PACES[s.pace || 'normal'];
+
+  const packRows = VOICE_ORDER.map(k => {
+    const pk = VOICE_PACK_CATALOG[k];
+    if (!pk) return '';
+    const isDl = !!voicePackManager.downloaded[k];
+    const prog = voicePackManager.downloading[k];
+    let actionHtml = '';
+    if (prog) {
+      const stageLabel = prog.stage === 'extracting' ? 'Unpacking' : prog.stage === 'warming' ? 'Preparing' : `${prog.percent || 0}%`;
+      actionHtml = `
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:96px;">
+          <span class="vp-pack-meta" data-pack-status="${k}" style="color:var(--accent);font-weight:600;">${stageLabel}</span>
+          <div class="vp-dl-bar" style="width:92px;"><div class="vp-dl-fill" data-pack-bar="${k}" style="width:${prog.percent || 5}%;"></div></div>
+        </div>`;
+    } else if (isDl) {
+      actionHtml = `
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="vp-pack-btn ready">${I.checkCircle(13)}<span>Offline</span></span>
+          <button class="thought-icon-btn" data-action="delete-voice-pack" data-val="${k}" aria-label="Remove ${pk.name} voice pack" title="Remove voice pack">${I.trash(13)}</button>
+        </div>`;
+    } else {
+      actionHtml = `
+        <button class="vp-pack-btn" data-action="download-voice-pack" data-val="${k}" aria-label="Download ${pk.name} voice pack">
+          ${I.download(13)}<span>Download</span>
+        </button>`;
+    }
+    return `
+      <div class="voice-pack-row">
+        <div class="vp-pack-info">
+          <div class="vp-pack-name">${pk.name}</div>
+          <div class="vp-pack-meta">${pk.gender} · ${pk.accent} Neural · ${pk.sizeMB}</div>
+        </div>
+        ${actionHtml}
+      </div>`;
+  }).join('');
+
   return `
     <div class="settings-row" style="border-bottom:none;"><span class="label">${T('voiceReminders')}</span><button class="toggle ${s.voice ? 'on' : ''}" data-action="toggle-setting" data-key="voice" aria-label="${T('voiceReminders')}"><span class="knob"></span></button></div>
     <div class="vp-carousel">${cards}</div>
@@ -4589,6 +5176,16 @@ function voiceBodyHTML() {
     </div>
     <div class="voice-rows">
       <div class="settings-row" data-action="open-pace" role="button"><span class="label">${T('pace')}</span><span class="row-end"><span class="value">${currentPace}</span>${I.arrow(15)}</span></div>
+    </div>
+    <div class="voice-pack-section">
+      <div class="voice-pack-head">
+        <span>Studio Offline Voices</span>
+        <span style="font-size:11.5px;font-weight:500;color:var(--ink-40);">0ms · Works Offline</span>
+      </div>
+      <div style="font-size:12.5px;color:var(--ink-50);line-height:1.45;margin-bottom:12px;">
+        Download Recall's own neural voices once to speak instantaneously offline without relying on phone TTS.
+      </div>
+      ${packRows}
     </div>`;
 }
 /* ---------- Language & Pace, bottom sheets from the Voice page ---------- */
@@ -4757,7 +5354,7 @@ function screenActive(r) {
       </div>
     </div>` };
 }
-function openActive(r) {
+function openActive(r, opts = {}) {
   navStack = [{ name: 'home', data: {} }];
   active = r;
   state.activeId = r.id;
@@ -4775,6 +5372,11 @@ function openActive(r) {
       }
     }, 350);
   };
+
+  if (opts.nativeSpeaking) {
+    // RecallAlarmService is already speaking this reminder natively at 0ms; wait for alarmSpeechDone event
+    return;
+  }
 
   if (r.voiceClip && r.voiceClip.data) {
     playVoiceClip(r.voiceClip.data, () => startListeningAfterSpeech());
@@ -5132,51 +5734,134 @@ function remindAgainSheet(id) {
 /* ---------- voice dictation into the task field ---------- */
 const DICT_LANGS = { en: 'en-US', es: 'es-ES', fr: 'fr-FR', de: 'de-DE', pt: 'pt-BR' };
 let dictation = null;
+
+function finalizeDictationSchedule(rawText) {
+  const text = (rawText || creating.task || '').trim();
+  if (!text) return;
+  const parsed = parseNaturalSchedule(text, state.settings?.lang || 'en');
+  if (parsed) {
+    applyNlpSchedule(parsed, true);
+    toast(`Scheduled: ${parsed.summary}`);
+  } else {
+    const cleaned = cleanTaskPrompt(text);
+    if (cleaned) {
+      creating.task = cleaned;
+      const inp = $('#taskInput');
+      if (inp) inp.value = cleaned;
+    }
+  }
+}
+
 function startDictation() {
   const btn = document.querySelector('.mic-btn');
-  const input = $('#taskInput');
+  const alarmPlugin = window.Capacitor?.Plugins?.RecallAlarm;
+  const pauseWake = () => { try { alarmPlugin?.pauseVoiceWake?.().catch(() => {}); } catch (e) {} };
+  const resumeWake = () => { try { alarmPlugin?.resumeVoiceWake?.().catch(() => {}); } catch (e) {} };
 
   // Support Capacitor native speech recognition on Android
   const SRPlugin = window.Capacitor?.Plugins?.SpeechRecognition;
   if (SRPlugin && typeof SRPlugin.start === 'function') {
     if (dictation) {
+      const capturedText = (dictation.latest || creating.task || '').trim();
+      dictation = null;
+      if (btn) btn.classList.remove('listening');
       try {
         if (typeof SRPlugin.stop === 'function') SRPlugin.stop().catch(() => {});
         SRPlugin.removeAllListeners?.();
       } catch (e) {}
-      if (btn) btn.classList.remove('listening');
-      dictation = null;
+      resumeWake();
+      finalizeDictationSchedule(capturedText);
       return;
     }
 
-    const startNativeDictation = () => {
-      dictation = { base: (creating.task || '').trim() };
+    const startNativeDictation = async () => {
+      pauseWake();
+      const sessionId = Date.now();
+      const base = (creating.task || '').trim();
+      dictation = { id: sessionId, base, latest: base, finalized: false };
       if (btn) btn.classList.add('listening');
-      toast('Listening… tap mic to finish.');
+      toast('Listening... speak your reminder.');
+
+      const finishSession = (finalSpoken) => {
+        if (!dictation || dictation.id !== sessionId || dictation.finalized) return;
+        dictation.finalized = true;
+        const textToApply = (finalSpoken || dictation.latest || creating.task || '').trim();
+        dictation = null;
+        const curBtn = document.querySelector('.mic-btn');
+        if (curBtn) curBtn.classList.remove('listening');
+        resumeWake();
+        if (textToApply) finalizeDictationSchedule(textToApply);
+      };
+
       try {
-        SRPlugin.start({
+        // CRITICAL: Always await removeAllListeners() BEFORE attaching new listeners and starting recognition
+        if (typeof SRPlugin.stop === 'function') {
+          try { await SRPlugin.stop(); } catch (e) {}
+        }
+        if (typeof SRPlugin.removeAllListeners === 'function') {
+          try { await SRPlugin.removeAllListeners(); } catch (e) {}
+        }
+
+        if (typeof SRPlugin.addListener === 'function') {
+          await SRPlugin.addListener('partialResults', data => {
+            if (!dictation || dictation.id !== sessionId) return;
+            if (data && data.matches && data.matches.length) {
+              const spoken = String(data.matches[0] || '').trim();
+              if (!spoken) return;
+              const val = (dictation.base ? dictation.base + ' ' : '') + spoken;
+              dictation.latest = val;
+              creating.task = val;
+              const curInput = $('#taskInput');
+              if (curInput) curInput.value = val;
+              nlpSuggestion = parseNaturalSchedule(val, state.settings?.lang || 'en');
+              const wrap = document.getElementById('nlpChipWrap');
+              if (wrap) {
+                wrap.innerHTML = nlpSuggestion
+                  ? `<div class="nlp-suggestion-chip" data-action="apply-nlp">${I.sparkle(13)}<span>${T('detected') || 'Detected'}: <strong>${esc(nlpSuggestion.summary)}</strong> · ${T('tapToApply') || 'Tap to apply'}</span></div>`
+                  : '';
+              }
+            }
+          });
+
+          await SRPlugin.addListener('listeningState', stateEv => {
+            if (!dictation || dictation.id !== sessionId) return;
+            if (stateEv && stateEv.status === 'stopped') {
+              finishSession(dictation.latest);
+            }
+          });
+        }
+
+        const result = await SRPlugin.start({
           language: DICT_LANGS[state.settings.lang] || 'en-US',
-          maxResults: 1,
+          maxResults: 3,
           partialResults: true,
           popup: false,
-        }).catch(() => {
-          if (btn) btn.classList.remove('listening');
-          dictation = null;
         });
 
-        SRPlugin.removeAllListeners?.();
-        SRPlugin.addListener?.('partialResults', data => {
-          if (!dictation) return;
-          if (data && data.matches && data.matches.length) {
-            const spoken = data.matches[0].trim();
+        // If SRPlugin.start resolved with final matches (when partialResults=false or synchronous finish)
+        if (result && result.matches && result.matches.length && dictation && dictation.id === sessionId) {
+          const spoken = String(result.matches[0] || '').trim();
+          if (spoken) {
             const val = (dictation.base ? dictation.base + ' ' : '') + spoken;
-            if (input) input.value = val;
+            dictation.latest = val;
             creating.task = val;
+            const curInput = $('#taskInput');
+            if (curInput) curInput.value = val;
           }
-        });
+        }
       } catch (e) {
-        if (btn) btn.classList.remove('listening');
-        dictation = null;
+        if (dictation && dictation.id === sessionId) {
+          const captured = dictation.latest;
+          dictation = null;
+          const curBtn = document.querySelector('.mic-btn');
+          if (curBtn) curBtn.classList.remove('listening');
+          resumeWake();
+          if (captured && captured !== base) {
+            finalizeDictationSchedule(captured);
+          } else {
+            toast("Didn't catch that. Tap the mic to try again.");
+          }
+        }
       }
     };
 
@@ -5237,29 +5922,33 @@ function startDictation() {
       }
       if (final) dictation.base = (dictation.base ? dictation.base + ' ' : '') + final.trim();
       const val = (dictation.base + (interim ? (dictation.base ? ' ' : '') + interim : '')).trim();
-      if (input) input.value = val;
+      const curInput = $('#taskInput');
+      if (curInput) curInput.value = val;
       creating.task = val;
-    };
-    rec.onend = () => {
-      if (btn) btn.classList.remove('listening');
-      dictation = null;
-      if (creating.task) {
-        const parsed = parseNaturalSchedule(creating.task);
-        if (parsed) {
-          applyNlpSchedule(parsed);
-          toast(`Auto-scheduled: ${parsed.summary}`);
-        }
+      nlpSuggestion = parseNaturalSchedule(val, state.settings?.lang || 'en');
+      const wrap = document.getElementById('nlpChipWrap');
+      if (wrap) {
+        wrap.innerHTML = nlpSuggestion
+          ? `<div class="nlp-suggestion-chip" data-action="apply-nlp">${I.sparkle(13)}<span>${T('detected') || 'Detected'}: <strong>${esc(nlpSuggestion.summary)}</strong> · ${T('tapToApply') || 'Tap to apply'}</span></div>`
+          : '';
       }
     };
+    rec.onend = () => {
+      const curBtn = document.querySelector('.mic-btn');
+      if (curBtn) curBtn.classList.remove('listening');
+      dictation = null;
+      finalizeDictationSchedule(creating.task);
+    };
     rec.onerror = ev => {
-      if (btn) btn.classList.remove('listening');
+      const curBtn = document.querySelector('.mic-btn');
+      if (curBtn) curBtn.classList.remove('listening');
       dictation = null;
       if (ev.error === 'not-allowed') toast('Allow microphone access to dictate.');
       else if (ev.error === 'no-speech') toast("I didn't catch anything. Please try again.");
       else if (ev.error !== 'aborted') toast('Voice typing stopped.');
     };
     rec.start();
-    toast('Listening… tap the mic to stop.');
+    toast('Listening... tap the mic to stop.');
   } catch (e) {
     toast("Voice typing isn't available right now.");
     dictation = null;
@@ -5402,7 +6091,9 @@ function pickDateSheet() {
       const d = new Date(c.sel); d.setHours(12, 0, 0, 0);
       const langBcp = LANG_BCP[state.settings.lang || 'en'] || undefined;
       creating.pickedWhenISO = d.getTime();
-      creating.pickedWhen = d.toLocaleDateString(langBcp, { month: 'short', day: 'numeric' });
+      const dOpts = { month: 'short', day: 'numeric' };
+      if (d.getFullYear() !== new Date().getFullYear()) dOpts.year = 'numeric';
+      creating.pickedWhen = d.toLocaleDateString(langBcp, dOpts);
       creating.whenDay = 'Pick';
       ov.remove(); dateState = null;
       render();
@@ -5440,8 +6131,10 @@ function applyTypedDate(text) {
   }
   if (!mDay || mi < 0) { toast(T('tryDateLike')); return false; }
   const now = new Date();
-  let d = new Date(now.getFullYear(), mi, +mDay[1]);
-  if (d.getTime() < new Date().setHours(0, 0, 0, 0)) d = new Date(now.getFullYear() + 1, mi, +mDay[1]);
+  const mYear = s.match(/\b(20\d{2})\b/);
+  let yr = mYear ? parseInt(mYear[1], 10) : now.getFullYear();
+  let d = new Date(yr, mi, +mDay[1]);
+  if (!mYear && d.getTime() < new Date().setHours(0, 0, 0, 0)) d = new Date(now.getFullYear() + 1, mi, +mDay[1]);
   c.sel = d.getTime(); c.y = d.getFullYear(); c.m0 = mi;
   return true;
 }
@@ -5650,10 +6343,12 @@ function editReminder(id) {
   const d = new Date(r.when), now = new Date();
   const sameDay = d.toDateString() === now.toDateString();
   const tomorrowDay = d.toDateString() === new Date(now.getTime() + DAY_MS).toDateString();
+  const dOpts = { month: 'short', day: 'numeric' };
+  if (d.getFullYear() !== now.getFullYear()) dOpts.year = 'numeric';
   creating = {
     task: r.task, editId: r.id,
     whenDay: sameDay ? 'Today' : tomorrowDay ? 'Tomorrow' : 'Pick',
-    pickedWhen: sameDay || tomorrowDay ? null : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+    pickedWhen: sameDay || tomorrowDay ? null : d.toLocaleDateString(LANG_BCP[state.settings.lang || 'en'] || undefined, dOpts),
     pickedWhenISO: sameDay || tomorrowDay ? null : d.getTime(),
     alert: r.remindLabel === 'At the time' ? 'Pick a time' : r.remindLabel,
     pickedAlert: r.remindLabel === 'At the time' ? d.getTime() : null,
@@ -5680,7 +6375,7 @@ screensEl.addEventListener('click', e => {
   }
   else if (a === 'open-focus') openFocusSheet();
   else if (a === 'go-settings') go('settings');
-  else if (a === 'go-voice') go('voice');
+  else if (a === 'go-voice') { go('voice'); voicePackManager.refresh(); }
   else if (a === 'go-theme') go('theme');
   else if (a === 'go-timing') go('timing');
   else if (a === 'go-about') go('about');
@@ -5737,11 +6432,11 @@ screensEl.addEventListener('click', e => {
     }
   }
   else if (a === 'perm-test-alert') {
-    speech.say('This is a test reminder from Recall. Everything is set up.');
+    speech.say(T('testAlertSpeech'), true, null, { overrideAudio: true, skipEarcon: true });
     if ('Notification' in window && Notification.permission === 'granted') {
-      const title = 'Recall Test Alert';
+      const title = T('testAlertTitle');
       const options = {
-        body: "Your reminders will alert you like this! Tap to open.",
+        body: T('testAlertBody'),
         icon: 'icons/icon-192.png',
         badge: 'icons/icon-192.png',
         tag: 'recall-test',
@@ -5873,6 +6568,30 @@ screensEl.addEventListener('click', e => {
       save(); render();
       if (!('Notification' in window)) toast('Notifications are not supported here.');
     }
+  }
+  else if (a === 'save-thought') {
+    const inp = $('#taskInput');
+    saveThoughtToVault(inp ? inp.value : creating.task);
+  }
+  else if (a === 'ai-schedule-thought') {
+    scheduleThoughtWithAI(id);
+  }
+  else if (a === 'hear-thought') {
+    const th = (state.thoughts || []).find(x => String(x.id) === String(id));
+    if (th) {
+      const spoken = speech.t('ping', th.text);
+      speech.say(spoken, true, null, { skipEarcon: true });
+      toast(spoken);
+    }
+  }
+  else if (a === 'delete-thought') {
+    deleteThought(id);
+  }
+  else if (a === 'download-voice-pack') {
+    if (el.dataset.val) voicePackManager.download(el.dataset.val);
+  }
+  else if (a === 'delete-voice-pack') {
+    if (el.dataset.val) voicePackManager.remove(el.dataset.val);
   }
   else if (a === 'start-dictation') startDictation();
   else if (a === 'open-language') langSheet();
@@ -6230,6 +6949,7 @@ screensEl.addEventListener('keydown', e => {
 if ('Notification' in window && Notification.permission === 'granted') state.settings.notifications = true;
 applyTheme();
 speech.initNative();
+voicePackManager.init();
 syncAllNativeReminders();
 refreshNativePermissions();
 if (state.activeId) {
@@ -6244,32 +6964,93 @@ if (state.activeId) {
 render();
 syncKeyboard();
 
-// Setup native RecallAlarm full-screen alarm takeover listener (fires immediately even from lockscreen/background)
+function openWakeVoiceCapture() {
+  creating = {
+    task: '',
+    whenDay: 'Today',
+    alert: state.settings.defaultTiming === 'In 1 hour' ? 'In 1 hour' : 'In 30 minutes',
+    pickedWhen: null,
+    pickedWhenISO: null,
+    pickedAlert: null,
+    repeat: 'Never',
+    customDays: [],
+    editId: null,
+    voiceClip: null
+  };
+  nlpSuggestion = null;
+  go('create');
+  setTimeout(() => startDictation(), 380);
+}
+
+// Setup native RecallAlarm full-screen alarm takeover, voice wake, and speech completion listeners
 if (window.Capacitor?.Plugins?.RecallAlarm) {
   try {
     const alarmPlugin = window.Capacitor.Plugins.RecallAlarm;
     if (typeof alarmPlugin.addListener === 'function') {
       alarmPlugin.addListener('alarmFired', data => {
         const reminderId = data?.reminderId;
+        const quickAction = data?.quickAction || '';
+        const nativeSpeaking = !!data?.nativeSpeaking;
         if (reminderId) {
           const r = find(reminderId);
-          if (r && (r.status === 'upcoming' || r.status === 'snoozed')) {
-            if (!active || String(active.id) !== String(r.id)) {
-              openActive(r);
+          if (r) {
+            if (quickAction === 'done') {
+              completeReminder(r.id);
+              return;
             }
-            return;
+            if (quickAction === 'snooze') {
+              snoozeReminder(r.id, 10 * 6e4, '10 minutes');
+              return;
+            }
+            if (r.status === 'upcoming' || r.status === 'snoozed') {
+              if (!active || String(active.id) !== String(r.id)) {
+                openActive(r, { nativeSpeaking });
+              }
+              return;
+            }
           }
         }
         tick();
       });
+
+      alarmPlugin.addListener('alarmSpeechDone', data => {
+        const reminderId = data?.reminderId;
+        if (active && (!reminderId || String(active.id) === String(reminderId))) {
+          setTimeout(() => {
+            if (active && (!reminderId || String(active.id) === String(reminderId))) {
+              startActiveVoiceListener(active);
+            }
+          }, 350);
+        }
+      });
+
+      alarmPlugin.addListener('voiceWakeTriggered', () => {
+        openWakeVoiceCapture();
+      });
     }
     if (typeof alarmPlugin.consumePendingAlarm === 'function') {
       alarmPlugin.consumePendingAlarm().then(res => {
+        if (res?.voiceWake) {
+          openWakeVoiceCapture();
+          return;
+        }
         const reminderId = res?.reminderId;
+        const quickAction = res?.quickAction || '';
+        const nativeSpeaking = !!res?.nativeSpeaking;
         if (reminderId) {
           const r = find(reminderId);
-          if (r && (r.status === 'upcoming' || r.status === 'snoozed')) {
-            openActive(r);
+          if (r) {
+            if (quickAction === 'done') {
+              completeReminder(r.id);
+              return;
+            }
+            if (quickAction === 'snooze') {
+              snoozeReminder(r.id, 10 * 6e4, '10 minutes');
+              return;
+            }
+            if (r.status === 'upcoming' || r.status === 'snoozed') {
+              openActive(r, { nativeSpeaking });
+            }
           }
         }
       }).catch(() => {});
