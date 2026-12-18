@@ -23,7 +23,7 @@
   --r-card:12px;
   --r-pill:56px;
   --kb:0px;                /* on-screen keyboard height, set from JS */
-  font-family:'Lato',system-ui,sans-serif;
+  font-family:'Outfit',system-ui,sans-serif;
 }
 /* all theme values (light/dark/custom palettes) are applied as inline tokens by
    applyTheme() in app.js — this file only holds the light fallbacks above */
@@ -78,7 +78,9 @@ input{font-family:inherit;outline:none;}
 .screen.dark{background:var(--active-bg);color:var(--active-ink);}
 
 /* ---------- typography ---------- */
-.wordmark{font-size:18px;font-weight:700;letter-spacing:.4px;}
+.wordmark{font-family:'Fraunces',Georgia,serif;font-size:16.5px;font-weight:560;letter-spacing:-0.02em;white-space:nowrap;}
+.brand-lockup{display:inline-flex;align-items:center;gap:8px;min-width:0;}
+.brand-seal{display:block;flex-shrink:0;}
 .greeting{font-size:24px;font-weight:700;letter-spacing:-0.2px;margin-top:2px;}
 .date-line{font-size:14px;color:var(--ink-50);font-weight:400;margin-top:4px;}
 .section-title{font-size:15px;font-weight:700;letter-spacing:0;color:var(--ink);}
@@ -906,19 +908,20 @@ input{font-family:inherit;outline:none;}
 .about-app-icon {
   width: 64px;
   height: 64px;
-  border-radius: 18px;
-  background: var(--accent-soft);
-  color: var(--accent);
+  border-radius: 16px;
+  background: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8px 24px -4px var(--accent-ring);
+  overflow: hidden;
+  box-shadow: 0 8px 24px -8px rgba(28, 27, 26, 0.35);
   margin-bottom: 12px;
 }
 .about-app-title {
+  font-family: 'Fraunces', Georgia, serif;
   font-size: 22px;
-  font-weight: 800;
-  letter-spacing: -0.4px;
+  font-weight: 560;
+  letter-spacing: -0.03em;
   color: var(--ink);
   margin-bottom: 3px;
 }

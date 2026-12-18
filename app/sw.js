@@ -1,5 +1,5 @@
-// Recall Service Worker - handles offline caching and mobile notification clicks
-const CACHE_NAME = 'recall-v4';
+// Said Gently service worker. Keeps the app offline and opens notification taps.
+const CACHE_NAME = 'recall-v6';
 const ASSETS = [
   './',
   './index.html',

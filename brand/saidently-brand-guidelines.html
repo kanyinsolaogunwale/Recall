@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Said Gently</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,460;9..144,560;9..144,620&family=Outfit:wght@380;460;560&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --clay: #C4624E;
+    --deep: #8E3F34;
+    --paper: #F7F1EA;
+    --cream: #FBF6F1;
+    --ink: #241C19;
+    --blush: #F3D7CF;
+    --mist: #E7D9D2;
+    --quiet: #8A736C;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #D4C8BE; color: var(--ink); font-family: Outfit, sans-serif; font-weight: 380; }
+  .book { max-width: 880px; margin: 48px auto 72px; }
+  .page {
+    background: var(--paper);
+    min-height: 720px;
+    margin: 0 16px 22px;
+    padding: 72px 76px 64px;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover { background: var(--clay); color: var(--cream); min-height: 820px; }
+  .kicker {
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--deep);
+    margin: 0 0 28px;
+  }
+  .cover .kicker { color: rgba(251,246,241,0.72); }
+  h1, h2, .serif { font-family: Fraunces, Georgia, serif; font-weight: 560; letter-spacing: -0.035em; margin: 0; }
+  h1 { font-size: 92px; line-height: 0.9; font-weight: 460; }
+  h2 { font-size: 64px; line-height: 0.96; max-width: 12ch; }
+  p { font-size: 18px; line-height: 1.55; margin: 0; }
+  .lead { max-width: 36ch; color: #3A2C28; }
+  .foot {
+    position: absolute; left: 76px; right: 76px; bottom: 32px;
+    display: flex; justify-content: space-between;
+    font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--quiet);
+  }
+  .cover .foot { color: rgba(251,246,241,0.7); }
+  .mark { display: block; }
+  .row { display: flex; align-items: flex-end; gap: 28px; margin-top: 48px; }
+  .sizes { display: flex; align-items: center; gap: 22px; margin-top: 56px; }
+  .note { margin-top: 36px; max-width: 42ch; color: #4A3934; }
+  .swatches { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 14px; margin-top: 48px; }
+  .swatch { min-height: 168px; border-radius: 18px; padding: 18px 18px 16px; display: flex; flex-direction: column; justify-content: flex-end; }
+  .swatch strong { font-family: Fraunces, Georgia, serif; font-weight: 560; font-size: 22px; letter-spacing: -0.03em; }
+  .swatch span { font-size: 13px; letter-spacing: 0.04em; margin-top: 4px; opacity: 0.8; }
+  .clay { background: var(--clay); color: var(--cream); }
+  .deep { background: var(--deep); color: var(--cream); }
+  .ink { background: var(--ink); color: var(--cream); }
+  .cream { background: var(--cream); color: var(--ink); border: 1px solid var(--mist); }
+  .blush { background: var(--blush); color: var(--deep); }
+  .mist { background: var(--mist); color: var(--ink); }
+  .type-sample { font-family: Fraunces, Georgia, serif; font-weight: 460; font-size: 84px; line-height: 0.95; letter-spacing: -0.04em; margin: 36px 0 18px; }
+  .ui-sample { font-size: 20px; max-width: 34ch; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 56px; }
+  .pair h3 { font-family: Fraunces, Georgia, serif; font-size: 28px; font-weight: 560; margin: 0 0 16px; letter-spacing: -0.03em; }
+  .pair li { font-size: 17px; line-height: 1.45; margin: 0 0 10px; list-style: none; }
+  ul { margin: 0; padding: 0; }
+  .handles { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+  .handles span {
+    border: 1px solid var(--mist);
+    background: var(--cream);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 14px;
+  }
+  .small { font-size: 14px; line-height: 1.5; color: #5C4842; max-width: 52ch; margin-top: 22px; }
+  .lockup { display: flex; align-items: center; gap: 16px; margin-top: 8px; }
+  .lockup b { font-family: Fraunces, Georgia, serif; font-weight: 560; font-size: 40px; letter-spacing: -0.035em; }
+  @media (max-width: 720px) {
+    .page { padding: 40px 28px 72px; min-height: 0; }
+    h1 { font-size: 64px; }
+    h2 { font-size: 44px; }
+    .type-sample { font-size: 52px; }
+    .swatches, .pair { grid-template-columns: 1fr; }
+    .foot { left: 28px; right: 28px; }
+  }
+  @media print {
+    body { background: white; }
+    .book { margin: 0; max-width: none; }
+    .page { margin: 0; box-shadow: none; page-break-after: always; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="seal" viewBox="0 0 512 512">
+    <rect width="512" height="512" rx="116" fill="#C4624E"/>
+    <g transform="translate(104,116) scale(15.2)">
+      <path fill="#FBF6F1" d="M3.2 1.2h13.2a3 3 0 0 1 3 3v8.2a3 3 0 0 1-3 3H8.4L3.2 19.2V4.2a3 3 0 0 1 3-3z"/>
+    </g>
+  </symbol>
+</svg>
+
+<main class="book">
+
+  <section class="page cover">
+    <p class="kicker">Brand</p>
+    <svg class="mark" width="92" height="92" style="margin: 120px 0 36px"><use href="#seal"/></svg>
+    <h1>Said<br>Gently.</h1>
+    <p style="margin-top:28px; max-width:28ch; font-size:20px; color:rgba(251,246,241,0.92)">A reminder, spoken once, in a voice that does not scold.</p>
+    <div class="foot"><span>saidently.com</span><span>01</span></div>
+  </section>
+
+  <section class="page">
+    <p class="kicker">The name</p>
+    <h2>What the app already does.</h2>
+    <p class="lead" style="margin-top:28px">Todoist, TickTick, Any.do, and Things all lead with a checkmark. Their colors are alarm red, amber, or task blue. Calm is a deep night blue. Headspace is an orange dot. The quieter neighbors step away from red, because red feels like a scolding. None of them look like a voice.</p>
+    <p class="note">Said Gently is the sentence the product already says. One reminder. Spoken. Then it stops. No streak, no score, no badge.</p>
+    <div class="foot"><span>Name</span><span>02</span></div>
+  </section>
+
+  <section class="page">
+    <p class="kicker">The mark</p>
+    <h2>One thing, said.</h2>
+    <div class="row">
+      <svg width="220" height="220"><use href="#seal"/></svg>
+      <div class="lockup">
+        <svg width="64" height="64"><use href="#seal"/></svg>
+        <b>Said Gently</b>
+      </div>
+    </div>
+    <div class="sizes" aria-label="The mark at smaller sizes">
+      <svg width="72" height="72"><use href="#seal"/></svg>
+      <svg width="48" height="48"><use href="#seal"/></svg>
+      <svg width="32" height="32"><use href="#seal"/></svg>
+      <svg width="24" height="24"><use href="#seal"/></svg>
+    </div>
+    <p class="note">A speech bubble, because the app speaks. Leave it alone. Do not add a check, a bell, a second color, or a drop shadow.</p>
+    <div class="foot"><span>Mark</span><span>03</span></div>
+  </section>
+
+  <section class="page">
+    <p class="kicker">Color</p>
+    <h2>Warm, not loud.</h2>
+    <p class="lead" style="margin-top:24px">Clay sits between red and brown. Red is closeness and urgency. Brown is safety. Together, muted, they feel like a person nearby. Not a siren. Not a checkbox.</p>
+    <div class="swatches">
+      <div class="swatch clay"><strong>Voice Clay</strong><span>#C4624E</span></div>
+      <div class="swatch deep"><strong>Deep Clay</strong><span>#8E3F34</span></div>
+      <div class="swatch ink"><strong>Ink</strong><span>#241C19</span></div>
+      <div class="swatch cream"><strong>Cream</strong><span>#FBF6F1</span></div>
+      <div class="swatch blush"><strong>Blush</strong><span>#F3D7CF</span></div>
+      <div class="swatch mist"><strong>Mist</strong><span>#E7D9D2</span></div>
+    </div>
+    <p class="small">Voice Clay is the mark and the icon. Deep Clay is for small text on paper. Ink is for body text. Cream is the mark fill. In the app, personal themes stay personal. The seal stays clay.</p>
+    <div class="foot"><span>Color</span><span>04</span></div>
+  </section>
+
+  <section class="page">
+    <p class="kicker">Type</p>
+    <h2>Soft, then plain.</h2>
+    <p class="type-sample">Said gently.</p>
+    <p class="ui-sample">Fraunces carries the name. Outfit carries everything else: buttons, lists, the sentence under the title.</p>
+    <div class="pair">
+      <div>
+        <h3>Fraunces</h3>
+        <p>Names, titles, the wordmark. Optical serif, weight 460 to 560. Never condensed. Never all caps.</p>
+      </div>
+      <div>
+        <h3>Outfit</h3>
+        <p>Interface and body. Weight 400 to 560. Short lines. One idea at a time.</p>
+      </div>
+    </div>
+    <div class="foot"><span>Type</span><span>05</span></div>
+  </section>
+
+  <section class="page">
+    <p class="kicker">Voice</p>
+    <h2>Kind, and brief.</h2>
+    <div class="pair">
+      <div>
+        <h3>Say</h3>
+        <ul>
+          <li>You wanted to call Maya.</li>
+          <li>Whenever you are ready.</li>
+          <li>Said once.</li>
+          <li>I can remind you later.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Never say</h3>
+        <ul>
+          <li>Overdue. Failed. Missed.</li>
+          <li>Streak broken. You fell behind.</li>
+          <li>Don’t forget. Last chance.</li>
+          <li>Emojis. Exclamation stacks.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">Write the way a friend texts. One sentence. Then stop.</p>
+    <div class="foot"><span>Voice</span><span>06</span></div>
+  </section>
+
+  <section class="page">
+    <p class="kicker">The name is free</p>
+    <h2>Claim it while it is.</h2>
+    <p class="lead" style="margin-top:28px">saidently.com is not registered. Checked with the .com registry on 18 December 2026. Hostinger can register an open .com. Their public checker needs an account, so the registry is the result that counts.</p>
+    <div class="handles">
+      <span>@saidently</span>
+      <span>X</span>
+      <span>YouTube</span>
+      <span>Pinterest</span>
+      <span>Facebook</span>
+      <span>LinkedIn</span>
+      <span>Bluesky</span>
+    </div>
+    <p class="small">Those seven had no account. Instagram and Threads showed no public profile, and Meta blocked a direct check, so claim those two first. TikTok, Snapchat, Reddit, Discord, Twitch, and Slack also showed no profile. Usernames move. Register the domain and the handles before you announce the name.</p>
+    <div class="foot"><span>saidently.com</span><span>07</span></div>
+  </section>
+
+</main>
+</body>
+</html>
