@@ -88,14 +88,32 @@
     .swatches, .pair { grid-template-columns: 1fr; }
     .foot { left: 28px; right: 28px; }
   }
+  .download {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 5;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--cream);
+    font-family: Outfit, sans-serif;
+    font-size: 15px;
+    font-weight: 560;
+    padding: 14px 20px;
+    cursor: pointer;
+    box-shadow: 0 12px 30px -16px rgba(36,28,25,.7);
+  }
   @media print {
     body { background: white; }
     .book { margin: 0; max-width: none; }
     .page { margin: 0; box-shadow: none; page-break-after: always; }
+    .download { display: none; }
   }
 </style>
 </head>
 <body>
+<button class="download" type="button" onclick="window.print()">Download PDF</button>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="seal" viewBox="0 0 512 512">
     <rect width="512" height="512" rx="116" fill="#C4624E"/>

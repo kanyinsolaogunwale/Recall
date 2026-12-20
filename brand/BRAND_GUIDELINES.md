@@ -2,7 +2,7 @@
 
 A reminder, spoken once.
 
-Open `brand/saidently-brand-guidelines.html` for the visual book. This page is the short version.
+Open `brand/saidently-brand-guidelines.html` for the visual book. Use Download PDF on that page, then choose Save as PDF. This page is the short version.
 
 ## Name
 
