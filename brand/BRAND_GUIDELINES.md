@@ -1,32 +1,32 @@
-# Said Gently
+# SaidGently
 
 A reminder, spoken once.
 
-Open `brand/saidently-brand-guidelines.html` for the visual book. Use Download PDF on that page, then choose Save as PDF. This page is the short version.
+Open `brand/saidgently-brand-guidelines.html` for the visual book. Use Download PDF on that page, then choose Save as PDF. This page is the short version.
 
 ## Name
 
-Said Gently. Domain `saidently.com`. Handle `@saidently`.
+SaidGently. Said Gently, written as one word. Domain `saidgently.com`. Handle `@saidgently`.
 
-The product speaks one reminder and stops. The name says that. Most reminder brands use a checkmark and a loud color (Todoist red, TickTick amber, Any.do and Things blue). Said Gently uses a speech mark and a quiet clay, so it reads as a voice, not a score.
+The product speaks one reminder and stops. The name says that. Most reminder brands use a checkmark and a loud color (Todoist red, TickTick amber, Any.do and Things blue). SaidGently uses a sound wave and a quiet clay, so it reads as a voice, not a score.
 
-`saidently.com` was unregistered at the .com registry on 18 December 2026, so Hostinger can register it. Their checker needs an account token. The registry result is the one that counts.
+`saidgently.com` was unregistered at the .com registry on 21 December 2026, so Hostinger can register it. Their checker needs an account token. The registry result is the one that counts.
 
-`@saidently` had no account on X, YouTube, Pinterest, Facebook, LinkedIn, or Bluesky. Instagram and Threads showed no public profile, and Meta blocked a direct check. Claim those two first. TikTok, Snapchat, Reddit, Discord, Twitch, and Slack also showed no profile. Register the name before announcing it.
+`@saidgently` had no account on YouTube, Pinterest, Facebook, LinkedIn, or Bluesky. TikTok already has `@saidgently`. X, Instagram, and Threads could not be confirmed. Register the name before announcing it.
 
 ## Mark
 
-A cream speech bubble on a Voice Clay squircle. It means the app says one thing.
+A cream sound wave on a Voice Clay squircle. It means the app speaks one thing.
 
 Files in `brand/assets/`:
 
-- `saidently-mark.svg` app icon and avatar
-- `saidently-mark-ink.svg` same mark on ink
-- `saidently-mark-maskable.svg` full-bleed icon
-- `saidently-symbol.svg` bubble alone
-- `saidently-lockup.svg` mark plus the name
+- `saidgently-mark.svg` app icon and avatar
+- `saidgently-mark-ink.svg` same mark on ink
+- `saidgently-mark-maskable.svg` full-bleed icon
+- `saidgently-symbol.svg` wave alone
+- `saidgently-lockup.svg` mark plus the name
 
-Do not add a check, a bell, a second color, an outline, or a shadow. Do not redraw the bubble.
+Do not add a check, a bell, a second color, an outline, or a shadow. Do not redraw the wave.
 
 ## Color
 

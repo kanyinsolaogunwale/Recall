@@ -1,5 +1,5 @@
 /* ============================================================
-   Said Gently - working mobile app built from the Figma file "Said Gently"
+   SaidGently - working mobile app built from the Figma file "SaidGently"
    ============================================================ */
 'use strict';
 
@@ -24,9 +24,9 @@ const IL = {
 };
 IL.binoculars = IL.zenBell;
 
-/* App seal: cream speech bubble on Voice Clay. The app says one thing. */
+/* App seal: cream sound wave on Voice Clay. The app speaks one reminder. */
 function brandSeal(size) {
-  return `<svg class="brand-seal" width="${size}" height="${size}" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="116" fill="#C4624E"/><g transform="translate(104,116) scale(15.2)"><path fill="#FBF6F1" d="M3.2 1.2h13.2a3 3 0 0 1 3 3v8.2a3 3 0 0 1-3 3H8.4L3.2 19.2V4.2a3 3 0 0 1 3-3z"/></g></svg>`;
+  return `<svg class="brand-seal" width="${size}" height="${size}" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="116" fill="#C4624E"/><rect x="132" y="214" width="28" height="84" rx="14" fill="#FBF6F1"/><rect x="184" y="176" width="28" height="160" rx="14" fill="#FBF6F1"/><rect x="236" y="132" width="28" height="248" rx="14" fill="#FBF6F1"/><rect x="288" y="176" width="28" height="160" rx="14" fill="#FBF6F1"/><rect x="340" y="214" width="28" height="84" rx="14" fill="#FBF6F1"/></svg>`;
 }
 
 /* ---------- constants ---------- */
@@ -309,7 +309,7 @@ const UI_STRINGS = {
     today: 'Today',
     tomorrow: 'Tomorrow',
     emptyTitle: 'Nothing planned yet.',
-    emptySub: 'Add something you want Said Gently to remember.',
+    emptySub: 'Add something you want SaidGently to remember.',
     addReminder: 'Add reminder',
     addReminderDesc: 'Spoken nudge at the exact moment you need it',
     startFocus: 'Start Focus',
@@ -328,7 +328,7 @@ const UI_STRINGS = {
     language: 'Language',
     notificationAlerts: 'Notification alerts',
     alertsPermissions: 'Alerts & phone permissions',
-    aboutRecall: 'About Said Gently',
+    aboutRecall: 'About SaidGently',
     allowed: 'Allowed',
     howToAllow: 'How to allow',
     notifOffBanner: 'Notifications are off. Tap to view phone setup & permissions.',
@@ -341,7 +341,7 @@ const UI_STRINGS = {
     focusPaused: 'Focus paused',
     focusComplete: 'Focus session complete',
     focusMindfulTitle: 'Mindful Focus',
-    focusMindfulDesc: 'Said Gently protects your concentration with synthesized soothing soundscapes. When you finish, you can return to your tasks refreshed.',
+    focusMindfulDesc: 'SaidGently protects your concentration with synthesized soothing soundscapes. When you finish, you can return to your tasks refreshed.',
     yourWeek: 'Your week',
     remindersCount: 'reminders',
     completedStat: 'COMPLETED',
@@ -352,7 +352,7 @@ const UI_STRINGS = {
     playingReflectionToast: name => `Playing weekly reflection in ${name}’s voice…`,
     reflectionPausedToast: 'Weekly reflection paused.',
     mindfulMomentum: 'Mindful Momentum',
-    mindfulMomentumDesc: 'Said Gently measures presence, not perfection. Whether you completed, snoozed, or rescheduled, you gave conscious attention to what matters in your life.',
+    mindfulMomentumDesc: 'SaidGently measures presence, not perfection. Whether you completed, snoozed, or rescheduled, you gave conscious attention to what matters in your life.',
     newReminder: 'New reminder',
     whatToRemember: 'What do you want to remember?',
     when: 'When',
@@ -380,7 +380,7 @@ const UI_STRINGS = {
     voiceDesc_mellow: 'Soft mellow',
     aboutTagline: 'Quiet reminders & mindful focus',
     philosophy: 'Philosophy',
-    philosophyDesc: 'Said Gently is a calm reminder companion designed to protect your attention. Instead of loud alarms, streak counters, or overwhelming task lists, Said Gently speaks to you in a human voice at the exact moment you planned, nudging you once, cleanly, without guilt or clutter.',
+    philosophyDesc: 'SaidGently is a calm reminder companion designed to protect your attention. Instead of loud alarms, streak counters, or overwhelming task lists, SaidGently speaks to you in a human voice at the exact moment you planned, nudging you once, cleanly, without guilt or clutter.',
     coreFeatures: 'Core Features',
     featVoiceTitle: 'Spoken Reminders & Voice Memos',
     featVoiceDesc: 'Phrased with natural cadence and tone, or recorded in your own voice as personal audio memos.',
@@ -388,7 +388,7 @@ const UI_STRINGS = {
     featSoundDesc: 'Procedurally synthesized audio (Brown Noise, Soft Rain, Lo-Fi Warmth, Forest Stream) to keep you centered while focusing.',
     featReflectTitle: 'Anti-Guilt Reflection',
     featReflectDesc: 'A weekly summary that honors presence rather than perfection, whether you completed, snoozed, or rescheduled.',
-    connectSocial: 'Connect With Said Gently',
+    connectSocial: 'Connect With SaidGently',
     craftedForCalm: 'Crafted with care for calm minds.',
     minutes: 'minutes',
     soundBrownNoise: 'Brown Noise',
@@ -439,10 +439,10 @@ const UI_STRINGS = {
     normal: 'Normal',
     fast: 'Fast',
     defaultTiming: 'Default reminder timing',
-    whatRecallDoes: 'What Said Gently Does',
-    aboutRecallDesc: 'Said Gently is a calm reminder companion designed to protect your attention. Instead of loud alarms, streak counters, or overwhelming task lists, Said Gently speaks to you in a human voice at the exact moment you planned, nudging you once, cleanly, without guilt or clutter.',
+    whatRecallDoes: 'What SaidGently Does',
+    aboutRecallDesc: 'SaidGently is a calm reminder companion designed to protect your attention. Instead of loud alarms, streak counters, or overwhelming task lists, SaidGently speaks to you in a human voice at the exact moment you planned, nudging you once, cleanly, without guilt or clutter.',
     allowReminderAlerts: 'Allow reminder alerts',
-    allowAlertsDesc: "Let Said Gently wake your screen and alert your phone when it's time for what matters in your day.",
+    allowAlertsDesc: "Let SaidGently wake your screen and alert your phone when it's time for what matters in your day.",
     alertOnLockScreen: 'Alerts on lock screen & over other apps',
     spokenAndVoiceMemos: 'Spoken voice reminders & personal voice memos',
     allowAlertsBtn: 'Allow reminder alerts',
@@ -465,8 +465,8 @@ const UI_STRINGS = {
     insightEven: 'Mornings and evenings are about even so far.',
     insightFew: 'Steady steps add up. Every reminder you followed through on counts.',
     insightMany: 'You showed up with real consistency this week. Well done.',
-    testAlertSpeech: 'This is a test reminder from Said Gently. Everything is set up and ready.',
-    testAlertTitle: 'Said Gently Test Alert',
+    testAlertSpeech: 'This is a test reminder from SaidGently. Everything is set up and ready.',
+    testAlertTitle: 'SaidGently Test Alert',
     testAlertBody: 'Your reminders will alert you like this. Tap to open.',
     saveToVault: 'Save to Thought Vault',
     savedThoughts: 'Thought Vault',
@@ -482,15 +482,15 @@ const UI_STRINGS = {
     soundLoFiDesc: 'Warm analog chords for creative flow',
     soundStreamDesc: 'Crisp natural babbling water through woodland',
     soundSilentDesc: 'Peaceful silent countdown without ambient audio',
-    alertsPermissionsDesc: 'Make sure Said Gently has permission to alert you and show reminders on your phone when due.',
+    alertsPermissionsDesc: 'Make sure SaidGently has permission to alert you and show reminders on your phone when due.',
     howToAllowAndDraw: 'How to allow & draw over apps',
     androidPermHeading: 'Android (Display Over Apps & Background)',
     ifPromptMissed: 'If prompt was missed',
     androidStep1: 'Tap the lock icon beside the website address in Chrome > Permissions > Notifications > Allow.',
     displayOverApps: 'Display over other apps',
-    androidStep2: 'Open phone Settings > Apps > Chrome (or Said Gently) > Display over other apps (or Appear on top) > Allow.',
+    androidStep2: 'Open phone Settings > Apps > Chrome (or SaidGently) > Display over other apps (or Appear on top) > Allow.',
     neverMissAlerts: 'Never miss alerts',
-    androidStep3: "In Settings > Apps > Chrome (or Said Gently) > Battery, select Unrestricted so Android doesn't sleep Said Gently when locked.",
+    androidStep3: "In Settings > Apps > Chrome (or SaidGently) > Battery, select Unrestricted so Android doesn't sleep SaidGently when locked.",
     iosPermHeading: 'iPhone (Lock Screen & Banners)',
     iosStep1: 'Go to iPhone Settings > Safari (or Chrome) > Notifications and enable Allow Notifications.',
     iosStep2: 'Ensure Lock Screen, Notification Center, and Banners are all checked.',
@@ -512,7 +512,7 @@ const UI_STRINGS = {
     detected: 'Detected',
     tapToApply: 'Tap to apply',
     permissions: 'Permissions',
-    permDesc: 'Enable permissions to let Said Gently alert you on time, listen hands-free, and stay active in the background.',
+    permDesc: 'Enable permissions to let SaidGently alert you on time, listen hands-free, and stay active in the background.',
     permNotifications: 'Notification alerts',
     permNotificationsSub: 'Rings, chimes, and banners when your reminders are due',
     permMic: 'Microphone & voice commands',
@@ -534,7 +534,7 @@ const UI_STRINGS = {
     today: 'Hoy',
     tomorrow: 'Mañana',
     emptyTitle: 'Nada planeado aún.',
-    emptySub: 'Añade algo que quieras que Said Gently recuerde.',
+    emptySub: 'Añade algo que quieras que SaidGently recuerde.',
     addReminder: 'Añadir recordatorio',
     addReminderDesc: 'Aviso hablado en el momento exacto que lo necesitas',
     startFocus: 'Iniciar Enfoque',
@@ -553,7 +553,7 @@ const UI_STRINGS = {
     language: 'Idioma',
     notificationAlerts: 'Alertas de notificación',
     alertsPermissions: 'Alertas y permisos del teléfono',
-    aboutRecall: 'Acerca de Said Gently',
+    aboutRecall: 'Acerca de SaidGently',
     allowed: 'Permitido',
     howToAllow: 'Cómo activar',
     notifOffBanner: 'Notificaciones desactivadas. Toca para ver permisos.',
@@ -566,7 +566,7 @@ const UI_STRINGS = {
     focusPaused: 'Enfoque en pausa',
     focusComplete: 'Sesión de enfoque completada',
     focusMindfulTitle: 'Enfoque consciente',
-    focusMindfulDesc: 'Said Gently protege tu concentración con paisajes sonoros relajantes. Cuando termines, podrás volver a tus tareas con energía renovada.',
+    focusMindfulDesc: 'SaidGently protege tu concentración con paisajes sonoros relajantes. Cuando termines, podrás volver a tus tareas con energía renovada.',
     yourWeek: 'Tu semana',
     remindersCount: 'recordatorios',
     completedStat: 'COMPLETADOS',
@@ -577,7 +577,7 @@ const UI_STRINGS = {
     playingReflectionToast: name => `Reproduciendo reflexión semanal con la voz de ${name}…`,
     reflectionPausedToast: 'Reflexión semanal pausada.',
     mindfulMomentum: 'Impulso consciente',
-    mindfulMomentumDesc: 'Said Gently valora la presencia, no la perfección. Ya sea completado, pospuesto o reprogramado, prestaste atención a lo que importa.',
+    mindfulMomentumDesc: 'SaidGently valora la presencia, no la perfección. Ya sea completado, pospuesto o reprogramado, prestaste atención a lo que importa.',
     newReminder: 'Nuevo recordatorio',
     whatToRemember: '¿Qué quieres recordar?',
     when: 'Cuándo',
@@ -605,7 +605,7 @@ const UI_STRINGS = {
     voiceDesc_mellow: 'Suave y relajada',
     aboutTagline: 'Recordatorios serenos y enfoque consciente',
     philosophy: 'Filosofía',
-    philosophyDesc: 'Said Gently es un compañero de recordatorios sereno diseñado para proteger tu atención. Sin alarmas estridentes ni listas abrumadoras, te habla con voz humana en el momento exacto.',
+    philosophyDesc: 'SaidGently es un compañero de recordatorios sereno diseñado para proteger tu atención. Sin alarmas estridentes ni listas abrumadoras, te habla con voz humana en el momento exacto.',
     coreFeatures: 'Características principales',
     featVoiceTitle: 'Recordatorios de voz y notas de audio',
     featVoiceDesc: 'Fraseados con ritmo natural o grabados con tu propia voz.',
@@ -613,7 +613,7 @@ const UI_STRINGS = {
     featSoundDesc: 'Sonidos sintetizados para mantenerte centrado.',
     featReflectTitle: 'Reflexión sin culpas',
     featReflectDesc: 'Un resumen semanal que celebra tu presencia sobre la perfección.',
-    connectSocial: 'Conecta con Said Gently',
+    connectSocial: 'Conecta con SaidGently',
     craftedForCalm: 'Hecho con cuidado para mentes tranquilas.',
     minutes: 'minutos',
     soundBrownNoise: 'Ruido marrón',
@@ -664,10 +664,10 @@ const UI_STRINGS = {
     normal: 'Normal',
     fast: 'Rápido',
     defaultTiming: 'Horario predeterminado',
-    whatRecallDoes: 'Qué hace Said Gently',
-    aboutRecallDesc: 'Said Gently es un compañero de recordatorios sereno diseñado para proteger tu atención. Sin alarmas estridentes ni listas abrumadoras, te habla con voz humana en el momento exacto.',
+    whatRecallDoes: 'Qué hace SaidGently',
+    aboutRecallDesc: 'SaidGently es un compañero de recordatorios sereno diseñado para proteger tu atención. Sin alarmas estridentes ni listas abrumadoras, te habla con voz humana en el momento exacto.',
     allowReminderAlerts: 'Permitir alertas de recordatorio',
-    allowAlertsDesc: 'Deja que Said Gently active tu pantalla y te avise en tu teléfono a tiempo.',
+    allowAlertsDesc: 'Deja que SaidGently active tu pantalla y te avise en tu teléfono a tiempo.',
     alertOnLockScreen: 'Alertas en pantalla de bloqueo y sobre otras apps',
     spokenAndVoiceMemos: 'Recordatorios de voz hablados y notas personales',
     allowAlertsBtn: 'Permitir alertas de recordatorio',
@@ -690,8 +690,8 @@ const UI_STRINGS = {
     insightEven: 'Las mañanas y las tardes van bastante parejas hasta ahora.',
     insightFew: 'Los pasos constantes suman. Cada recordatorio que cumpliste cuenta.',
     insightMany: 'Mantuviste una gran constancia esta semana. Muy bien hecho.',
-    testAlertSpeech: 'Este es un recordatorio de prueba de Said Gently. Todo está listo.',
-    testAlertTitle: 'Alerta de prueba de Said Gently',
+    testAlertSpeech: 'Este es un recordatorio de prueba de SaidGently. Todo está listo.',
+    testAlertTitle: 'Alerta de prueba de SaidGently',
     testAlertBody: 'Así te avisarán tus recordatorios. Toca para abrir.',
     saveToVault: 'Guardar en Bóveda de Ideas',
     savedThoughts: 'Bóveda de Ideas',
@@ -707,15 +707,15 @@ const UI_STRINGS = {
     soundLoFiDesc: 'Acordes analógicos cálidos para fluir creativamente',
     soundStreamDesc: 'Agua cristalina que fluye suavemente entre los bosques',
     soundSilentDesc: 'Cuenta regresiva silenciosa y serena sin sonido ambiente',
-    alertsPermissionsDesc: 'Asegúrate de que Said Gently tenga permiso para avisarte y mostrar recordatorios en tu teléfono a tiempo.',
+    alertsPermissionsDesc: 'Asegúrate de que SaidGently tenga permiso para avisarte y mostrar recordatorios en tu teléfono a tiempo.',
     howToAllowAndDraw: 'Cómo permitir y mostrar sobre otras apps',
     androidPermHeading: 'Android (Mostrar sobre otras apps y segundo plano)',
     ifPromptMissed: 'Si no viste el aviso',
     androidStep1: 'Toca el icono del candado junto a la dirección web en Chrome > Permisos > Notificaciones > Permitir.',
     displayOverApps: 'Mostrar sobre otras aplicaciones',
-    androidStep2: 'Abre Ajustes del teléfono > Aplicaciones > Chrome (o Said Gently) > Mostrar sobre otras aplicaciones > Permitir.',
+    androidStep2: 'Abre Ajustes del teléfono > Aplicaciones > Chrome (o SaidGently) > Mostrar sobre otras aplicaciones > Permitir.',
     neverMissAlerts: 'Nunca te pierdas las alertas',
-    androidStep3: 'En Ajustes > Aplicaciones > Chrome (o Said Gently) > Batería, selecciona Sin restricciones para que Android no suspenda Said Gently cuando esté bloqueado.',
+    androidStep3: 'En Ajustes > Aplicaciones > Chrome (o SaidGently) > Batería, selecciona Sin restricciones para que Android no suspenda SaidGently cuando esté bloqueado.',
     iosPermHeading: 'iPhone (Pantalla de bloqueo y tiras)',
     iosStep1: 'Ve a Ajustes de iPhone > Safari (o Chrome) > Notificaciones y activa Permitir notificaciones.',
     iosStep2: 'Asegúrate de que Pantalla bloqueada, Centro de notificaciones y Tiras estén seleccionados.',
@@ -737,7 +737,7 @@ const UI_STRINGS = {
     detected: 'Detectado',
     tapToApply: 'Toca para aplicar',
     permissions: 'Permisos',
-    permDesc: 'Activa los permisos para que Said Gently te avise a tiempo, escuche con manos libres y siga activo en segundo plano.',
+    permDesc: 'Activa los permisos para que SaidGently te avise a tiempo, escuche con manos libres y siga activo en segundo plano.',
     permNotifications: 'Alertas de notificación',
     permNotificationsSub: 'Sonidos, timbres y avisos cuando vencen tus recordatorios',
     permMic: 'Micrófono y comandos de voz',
@@ -759,7 +759,7 @@ const UI_STRINGS = {
     today: "Aujourd'hui",
     tomorrow: 'Demain',
     emptyTitle: 'Rien de prévu pour l’instant.',
-    emptySub: 'Ajoutez ce que vous souhaitez que Said Gently vous rappelle.',
+    emptySub: 'Ajoutez ce que vous souhaitez que SaidGently vous rappelle.',
     addReminder: 'Ajouter un rappel',
     addReminderDesc: 'Rappel vocal au moment précis où vous en avez besoin',
     startFocus: 'Démarrer Concentration',
@@ -778,7 +778,7 @@ const UI_STRINGS = {
     language: 'Langue',
     notificationAlerts: 'Alertes de notification',
     alertsPermissions: 'Alertes et autorisations téléphone',
-    aboutRecall: 'À propos de Said Gently',
+    aboutRecall: 'À propos de SaidGently',
     allowed: 'Autorisé',
     howToAllow: 'Comment activer',
     notifOffBanner: 'Notifications désactivées. Touchez pour configurer.',
@@ -791,7 +791,7 @@ const UI_STRINGS = {
     focusPaused: 'Concentration en pause',
     focusComplete: 'Session de concentration terminée',
     focusMindfulTitle: 'Concentration sereine',
-    focusMindfulDesc: 'Said Gently protège votre attention avec des ambiances sonores apaisantes. À la fin, reprenez vos activités l’esprit serein.',
+    focusMindfulDesc: 'SaidGently protège votre attention avec des ambiances sonores apaisantes. À la fin, reprenez vos activités l’esprit serein.',
     yourWeek: 'Votre semaine',
     remindersCount: 'rappels',
     completedStat: 'TERMINÉS',
@@ -802,7 +802,7 @@ const UI_STRINGS = {
     playingReflectionToast: name => `Lecture de la réflexion hebdomadaire avec la voix de ${name}…`,
     reflectionPausedToast: 'Réflexion hebdomadaire mise en pause.',
     mindfulMomentum: 'Élan bienveillant',
-    mindfulMomentumDesc: 'Said Gently privilégie la présence plutôt que la perfection. Que vous ayez terminé, reporté ou reprogrammé, vous y avez accordé votre attention.',
+    mindfulMomentumDesc: 'SaidGently privilégie la présence plutôt que la perfection. Que vous ayez terminé, reporté ou reprogrammé, vous y avez accordé votre attention.',
     newReminder: 'Nouveau rappel',
     whatToRemember: 'Que souhaitez-vous retenir ?',
     when: 'Quand',
@@ -830,7 +830,7 @@ const UI_STRINGS = {
     voiceDesc_mellow: 'Douce et paisible',
     aboutTagline: 'Rappels sereins & concentration bienveillante',
     philosophy: 'Philosophie',
-    philosophyDesc: 'Said Gently est un compagnon de rappel calme conçu pour préserver votre attention. Sans alarmes agressives ni listes interminables, il vous parle d’une voix humaine au moment opportun.',
+    philosophyDesc: 'SaidGently est un compagnon de rappel calme conçu pour préserver votre attention. Sans alarmes agressives ni listes interminables, il vous parle d’une voix humaine au moment opportun.',
     coreFeatures: 'Fonctionnalités clés',
     featVoiceTitle: 'Rappels parlés & mémos vocaux',
     featVoiceDesc: 'Rythme naturel ou enregistrements avec votre propre voix.',
@@ -838,7 +838,7 @@ const UI_STRINGS = {
     featSoundDesc: 'Sons apaisants pour rester concentré.',
     featReflectTitle: 'Réflexion sans culpabilité',
     featReflectDesc: 'Un résumé qui honore votre présence plutôt que la perfection.',
-    connectSocial: 'Rejoindre Said Gently',
+    connectSocial: 'Rejoindre SaidGently',
     craftedForCalm: 'Conçu avec soin pour les esprits calmes.',
     minutes: 'minutes',
     soundBrownNoise: 'Bruit brun',
@@ -889,10 +889,10 @@ const UI_STRINGS = {
     normal: 'Normal',
     fast: 'Rapide',
     defaultTiming: 'Heure de rappel par défaut',
-    whatRecallDoes: 'Ce que fait Said Gently',
-    aboutRecallDesc: "Said Gently est un compagnon de rappel calme conçu pour préserver votre attention. Sans alarmes agressives ni listes interminables, il vous parle d'une voix humaine au moment opportun.",
+    whatRecallDoes: 'Ce que fait SaidGently',
+    aboutRecallDesc: "SaidGently est un compagnon de rappel calme conçu pour préserver votre attention. Sans alarmes agressives ni listes interminables, il vous parle d'une voix humaine au moment opportun.",
     allowReminderAlerts: 'Autoriser les alertes de rappel',
-    allowAlertsDesc: 'Laissez Said Gently réveiller votre écran et vous alerter au bon moment.',
+    allowAlertsDesc: 'Laissez SaidGently réveiller votre écran et vous alerter au bon moment.',
     alertOnLockScreen: "Alertes sur écran verrouillé et sur d'autres applications",
     spokenAndVoiceMemos: 'Rappels vocaux et mémos personnels',
     allowAlertsBtn: 'Autoriser les alertes',
@@ -915,8 +915,8 @@ const UI_STRINGS = {
     insightEven: 'Matinées et soirées sont à peu près équilibrées jusqu’ici.',
     insightFew: 'Chaque petit pas compte. Bravo pour votre attention cette semaine.',
     insightMany: 'Vous avez fait preuve d’une belle régularité cette semaine. Bravo.',
-    testAlertSpeech: 'Ceci est un rappel de test de Said Gently. Tout est prêt.',
-    testAlertTitle: 'Alerte de test Said Gently',
+    testAlertSpeech: 'Ceci est un rappel de test de SaidGently. Tout est prêt.',
+    testAlertTitle: 'Alerte de test SaidGently',
     testAlertBody: 'Vos rappels vous préviendront ainsi. Appuyez pour ouvrir.',
     saveToVault: 'Enregistrer dans le Coffre d’Idées',
     savedThoughts: 'Coffre d’Idées',
@@ -932,15 +932,15 @@ const UI_STRINGS = {
     soundLoFiDesc: 'Accords analogiques chaleureux pour le flux créatif',
     soundStreamDesc: 'Murmure d’eau cristalline s’écoulant à travers la forêt',
     soundSilentDesc: 'Compte à rebours silencieux et paisible sans son d’ambiance',
-    alertsPermissionsDesc: 'Assurez-vous que Said Gently a la permission de vous alerter et d’afficher des rappels sur votre téléphone au bon moment.',
+    alertsPermissionsDesc: 'Assurez-vous que SaidGently a la permission de vous alerter et d’afficher des rappels sur votre téléphone au bon moment.',
     howToAllowAndDraw: 'Comment autoriser et afficher par-dessus les applications',
     androidPermHeading: 'Android (Afficher sur d’autres applis & arrière-plan)',
     ifPromptMissed: 'Si l’invite a été manquée',
     androidStep1: 'Appuyez sur le cadenas à côté de l’adresse dans Chrome > Autorisations > Notifications > Autoriser.',
     displayOverApps: 'Afficher par-dessus d’autres applications',
-    androidStep2: 'Ouvrez Paramètres du téléphone > Applis > Chrome (ou Said Gently) > Afficher par-dessus d’autres applis > Autoriser.',
+    androidStep2: 'Ouvrez Paramètres du téléphone > Applis > Chrome (ou SaidGently) > Afficher par-dessus d’autres applis > Autoriser.',
     neverMissAlerts: 'Ne manquez aucune alerte',
-    androidStep3: 'Dans Paramètres > Applis > Chrome (ou Said Gently) > Batterie, choisissez Non restreinte pour éviter la mise en veille de Said Gently.',
+    androidStep3: 'Dans Paramètres > Applis > Chrome (ou SaidGently) > Batterie, choisissez Non restreinte pour éviter la mise en veille de SaidGently.',
     iosPermHeading: 'iPhone (Écran verrouillé & bannières)',
     iosStep1: 'Allez dans Réglages iPhone > Safari (ou Chrome) > Notifications et activez Autoriser les notifications.',
     iosStep2: 'Vérifiez que Écran verrouillé, Centre de notifications et Bannières soient cochés.',
@@ -962,7 +962,7 @@ const UI_STRINGS = {
     detected: 'Détecté',
     tapToApply: 'Appuyez pour appliquer',
     permissions: 'Autorisations',
-    permDesc: 'Activez les autorisations pour permettre à Said Gently de vous alerter à temps, d’écouter les commandes et de rester actif.',
+    permDesc: 'Activez les autorisations pour permettre à SaidGently de vous alerter à temps, d’écouter les commandes et de rester actif.',
     permNotifications: 'Alertes de notification',
     permNotificationsSub: 'Sons, carillons et bannières quand vos rappels arrivent à échéance',
     permMic: 'Microphone et commandes vocales',
@@ -984,7 +984,7 @@ const UI_STRINGS = {
     today: 'Heute',
     tomorrow: 'Morgen',
     emptyTitle: 'Noch nichts geplant.',
-    emptySub: 'Füge etwas hinzu, an das Said Gently dich erinnern soll.',
+    emptySub: 'Füge etwas hinzu, an das SaidGently dich erinnern soll.',
     addReminder: 'Erinnerung hinzufügen',
     addReminderDesc: 'Gesprochener Hinweis genau dann, wenn du ihn brauchst',
     startFocus: 'Fokus starten',
@@ -1003,7 +1003,7 @@ const UI_STRINGS = {
     language: 'Sprache',
     notificationAlerts: 'Benachrichtigungsalarme',
     alertsPermissions: 'Alarme & Geräteberechtigungen',
-    aboutRecall: 'Über Said Gently',
+    aboutRecall: 'Über SaidGently',
     allowed: 'Erlaubt',
     howToAllow: 'Wie aktivieren',
     notifOffBanner: 'Benachrichtigungen aus. Tippen für Berechtigungen.',
@@ -1016,7 +1016,7 @@ const UI_STRINGS = {
     focusPaused: 'Fokus pausiert',
     focusComplete: 'Fokus-Sitzung abgeschlossen',
     focusMindfulTitle: 'Achtsamer Fokus',
-    focusMindfulDesc: 'Said Gently schützt deine Konzentration mit sanften Klängen. Danach kannst du erfrischt weitermachen.',
+    focusMindfulDesc: 'SaidGently schützt deine Konzentration mit sanften Klängen. Danach kannst du erfrischt weitermachen.',
     yourWeek: 'Deine Woche',
     remindersCount: 'Erinnerungen',
     completedStat: 'ERLEDIGT',
@@ -1027,7 +1027,7 @@ const UI_STRINGS = {
     playingReflectionToast: name => `Wochenrückblick wird mit der Stimme von ${name} abgespielt…`,
     reflectionPausedToast: 'Wochenrückblick pausiert.',
     mindfulMomentum: 'Achtsame Dynamik',
-    mindfulMomentumDesc: 'Said Gently misst Präsenz, nicht Perfektion. Ob erledigt oder verschoben – du hast Wichtigem Aufmerksamkeit geschenkt.',
+    mindfulMomentumDesc: 'SaidGently misst Präsenz, nicht Perfektion. Ob erledigt oder verschoben – du hast Wichtigem Aufmerksamkeit geschenkt.',
     newReminder: 'Neue Erinnerung',
     whatToRemember: 'Woran möchtest du dich erinnern?',
     when: 'Wann',
@@ -1055,7 +1055,7 @@ const UI_STRINGS = {
     voiceDesc_mellow: 'Sanft und entspannt',
     aboutTagline: 'Ruhige Erinnerungen & achtsamer Fokus',
     philosophy: 'Philosophie',
-    philosophyDesc: 'Said Gently ist ein ruhiger Begleiter gegen Alltagsstress. Statt lauter Wecker spricht Said Gently in menschlicher Stimme zur geplanten Zeit.',
+    philosophyDesc: 'SaidGently ist ein ruhiger Begleiter gegen Alltagsstress. Statt lauter Wecker spricht SaidGently in menschlicher Stimme zur geplanten Zeit.',
     coreFeatures: 'Hauptfunktionen',
     featVoiceTitle: 'Gesprochene Erinnerungen & Audionotizen',
     featVoiceDesc: 'Natürlicher Tonfall oder eigene Sprachaufnahmen.',
@@ -1063,7 +1063,7 @@ const UI_STRINGS = {
     featSoundDesc: 'Sanfte Töne für tiefe Konzentration.',
     featReflectTitle: 'Rückblick ohne Druck',
     featReflectDesc: 'Ein Wochenrückblick, der Präsenz vor Perfektion stellt.',
-    connectSocial: 'Said Gently Community',
+    connectSocial: 'SaidGently Community',
     craftedForCalm: 'Mit Sorgfalt für ruhige Gedanken gestaltet.',
     minutes: 'Minuten',
     soundBrownNoise: 'Braunes Rauschen',
@@ -1114,10 +1114,10 @@ const UI_STRINGS = {
     normal: 'Normal',
     fast: 'Schnell',
     defaultTiming: 'Standard-Erinnerungszeit',
-    whatRecallDoes: 'Was Said Gently macht',
-    aboutRecallDesc: 'Said Gently ist ein ruhiger Begleiter gegen Alltagsstress. Statt lauter Wecker spricht Said Gently in menschlicher Stimme zur geplanten Zeit.',
+    whatRecallDoes: 'Was SaidGently macht',
+    aboutRecallDesc: 'SaidGently ist ein ruhiger Begleiter gegen Alltagsstress. Statt lauter Wecker spricht SaidGently in menschlicher Stimme zur geplanten Zeit.',
     allowReminderAlerts: 'Erinnerungsalarme erlauben',
-    allowAlertsDesc: 'Lass Said Gently deinen Bildschirm aktivieren und dich rechtzeitig erinnern.',
+    allowAlertsDesc: 'Lass SaidGently deinen Bildschirm aktivieren und dich rechtzeitig erinnern.',
     alertOnLockScreen: 'Alarme auf Sperrbildschirm & über anderen Apps',
     spokenAndVoiceMemos: 'Gesprochene Erinnerungen & persönliche Notizen',
     allowAlertsBtn: 'Erinnerungsalarme erlauben',
@@ -1140,8 +1140,8 @@ const UI_STRINGS = {
     insightEven: 'Vormittage und Abende halten sich bisher die Waage.',
     insightFew: 'Kleine Schritte zählen. Jede erledigte Erinnerung ist ein Gewinn.',
     insightMany: 'Du warst diese Woche richtig konsequent. Großartige Arbeit.',
-    testAlertSpeech: 'Dies ist eine Testerinnerung von Said Gently. Alles ist eingerichtet.',
-    testAlertTitle: 'Said Gently Testalarm',
+    testAlertSpeech: 'Dies ist eine Testerinnerung von SaidGently. Alles ist eingerichtet.',
+    testAlertTitle: 'SaidGently Testalarm',
     testAlertBody: 'So werden dich deine Erinnerungen benachrichtigen. Tippen zum Öffnen.',
     saveToVault: 'Im Gedankenspeicher ablegen',
     savedThoughts: 'Gedankenspeicher',
@@ -1157,15 +1157,15 @@ const UI_STRINGS = {
     soundLoFiDesc: 'Warme analoge Akkorde für kreativen Fluss',
     soundStreamDesc: 'Klares, plätscherndes Quellwasser im Wald',
     soundSilentDesc: 'Ruhiger, stiller Countdown ohne Hintergrundklänge',
-    alertsPermissionsDesc: 'Stelle sicher, dass Said Gently die Berechtigung hat, dich zu erinnern und Alarme auf deinem Telefon anzuzeigen.',
+    alertsPermissionsDesc: 'Stelle sicher, dass SaidGently die Berechtigung hat, dich zu erinnern und Alarme auf deinem Telefon anzuzeigen.',
     howToAllowAndDraw: 'So erlaubst du Alarme & das Überlagern anderer Apps',
     androidPermHeading: 'Android (Über anderen Apps anzeigen & Hintergrund)',
     ifPromptMissed: 'Falls Aufforderung verpasst wurde',
     androidStep1: 'Tippe auf das Schlosssymbol neben der Webadresse in Chrome > Berechtigungen > Benachrichtigungen > Zulassen.',
     displayOverApps: 'Über anderen Apps einblenden',
-    androidStep2: 'Öffne Einstellungen > Apps > Chrome (oder Said Gently) > Über anderen Apps anzeigen > Zulassen.',
+    androidStep2: 'Öffne Einstellungen > Apps > Chrome (oder SaidGently) > Über anderen Apps anzeigen > Zulassen.',
     neverMissAlerts: 'Keine Alarme verpassen',
-    androidStep3: 'In Einstellungen > Apps > Chrome (oder Said Gently) > Akku, wähle Uneingeschränkt, damit Android Said Gently im Ruhezustand nicht pausiert.',
+    androidStep3: 'In Einstellungen > Apps > Chrome (oder SaidGently) > Akku, wähle Uneingeschränkt, damit Android SaidGently im Ruhezustand nicht pausiert.',
     iosPermHeading: 'iPhone (Sperrbildschirm & Banner)',
     iosStep1: 'Gehe zu iPhone Einstellungen > Safari (oder Chrome) > Benachrichtigungen und aktiviere Mitteilungen erlauben.',
     iosStep2: 'Stelle sicher, dass Sperrbildschirm, Mitteilungszentrale und Banner aktiviert sind.',
@@ -1187,7 +1187,7 @@ const UI_STRINGS = {
     detected: 'Erkannt',
     tapToApply: 'Tippen zum Anwenden',
     permissions: 'Berechtigungen',
-    permDesc: 'Aktivieren Sie Berechtigungen, damit Said Gently Sie pünktlich erinnert, per Sprache gesteuert werden kann und im Hintergrund aktiv bleibt.',
+    permDesc: 'Aktivieren Sie Berechtigungen, damit SaidGently Sie pünktlich erinnert, per Sprache gesteuert werden kann und im Hintergrund aktiv bleibt.',
     permNotifications: 'Benachrichtigungsalarme',
     permNotificationsSub: 'Töne, Klänge und Banner, wenn Ihre Erinnerungen fällig sind',
     permMic: 'Mikrofon & Sprachbefehle',
@@ -1209,7 +1209,7 @@ const UI_STRINGS = {
     today: 'Hoje',
     tomorrow: 'Amanhã',
     emptyTitle: 'Nada planejado ainda.',
-    emptySub: 'Adicione algo que você queira que o Said Gently lembre.',
+    emptySub: 'Adicione algo que você queira que o SaidGently lembre.',
     addReminder: 'Adicionar lembrete',
     addReminderDesc: 'Aviso falado no momento exato em que você precisa',
     startFocus: 'Iniciar Foco',
@@ -1228,7 +1228,7 @@ const UI_STRINGS = {
     language: 'Idioma',
     notificationAlerts: 'Alertas de notificação',
     alertsPermissions: 'Alertas e permissões',
-    aboutRecall: 'Sobre o Said Gently',
+    aboutRecall: 'Sobre o SaidGently',
     allowed: 'Permitido',
     howToAllow: 'Como ativar',
     notifOffBanner: 'Notificações desativadas. Toque para configurar.',
@@ -1241,7 +1241,7 @@ const UI_STRINGS = {
     focusPaused: 'Foco pausado',
     focusComplete: 'Sessão de foco concluída',
     focusMindfulTitle: 'Foco consciente',
-    focusMindfulDesc: 'Said Gently protege sua concentração com sons calmantes. Ao terminar, volte às suas tarefas renovado.',
+    focusMindfulDesc: 'SaidGently protege sua concentração com sons calmantes. Ao terminar, volte às suas tarefas renovado.',
     yourWeek: 'Sua semana',
     remindersCount: 'lembretes',
     completedStat: 'CONCLUÍDOS',
@@ -1252,7 +1252,7 @@ const UI_STRINGS = {
     playingReflectionToast: name => `A reproduzir reflexão semanal na voz de ${name}…`,
     reflectionPausedToast: 'Reflexão semanal em pausa.',
     mindfulMomentum: 'Momento consciente',
-    mindfulMomentumDesc: 'Said Gently valoriza presença, não perfeição. Quer tenha completado ou adiado, você deu atenção ao que importa.',
+    mindfulMomentumDesc: 'SaidGently valoriza presença, não perfeição. Quer tenha completado ou adiado, você deu atenção ao que importa.',
     newReminder: 'Novo lembrete',
     whatToRemember: 'O que você quer lembrar?',
     when: 'Quando',
@@ -1280,7 +1280,7 @@ const UI_STRINGS = {
     voiceDesc_mellow: 'Suave e tranquila',
     aboutTagline: 'Lembretes serenos & foco consciente',
     philosophy: 'Filosofia',
-    philosophyDesc: 'Said Gently é um companheiro sereno feito para proteger sua atenção. Sem alarmes invasivos, fala com voz humana na hora certa.',
+    philosophyDesc: 'SaidGently é um companheiro sereno feito para proteger sua atenção. Sem alarmes invasivos, fala com voz humana na hora certa.',
     coreFeatures: 'Recursos principais',
     featVoiceTitle: 'Lembretes falados & notas de voz',
     featVoiceDesc: 'Cadência natural ou gravados com sua própria voz.',
@@ -1288,7 +1288,7 @@ const UI_STRINGS = {
     featSoundDesc: 'Áudios calmantes para foco profundo.',
     featReflectTitle: 'Reflexão sem culpa',
     featReflectDesc: 'Um resumo que celebra a presença acima da perfeição.',
-    connectSocial: 'Conecte-se com o Said Gently',
+    connectSocial: 'Conecte-se com o SaidGently',
     craftedForCalm: 'Feito com carinho para mentes calmas.',
     minutes: 'minutos',
     soundBrownNoise: 'Ruído marrom',
@@ -1339,10 +1339,10 @@ const UI_STRINGS = {
     normal: 'Normal',
     fast: 'Rápido',
     defaultTiming: 'Horário padrão de lembrete',
-    whatRecallDoes: 'O que o Said Gently faz',
-    aboutRecallDesc: 'Said Gently é um companheiro sereno feito para proteger sua atenção. Sem alarmes invasivos, fala com voz humana na hora certa.',
+    whatRecallDoes: 'O que o SaidGently faz',
+    aboutRecallDesc: 'SaidGently é um companheiro sereno feito para proteger sua atenção. Sem alarmes invasivos, fala com voz humana na hora certa.',
     allowReminderAlerts: 'Permitir alertas de lembrete',
-    allowAlertsDesc: 'Deixe o Said Gently ativar sua tela e alertá-lo na hora certa.',
+    allowAlertsDesc: 'Deixe o SaidGently ativar sua tela e alertá-lo na hora certa.',
     alertOnLockScreen: 'Alertas na tela de bloqueio e sobre outros apps',
     spokenAndVoiceMemos: 'Lembretes falados e notas pessoais',
     allowAlertsBtn: 'Permitir alertas',
@@ -1365,8 +1365,8 @@ const UI_STRINGS = {
     insightEven: 'Manhãs e noites estão bem equilibradas até agora.',
     insightFew: 'Passos constantes fazem diferença. Cada lembrete concluído importa.',
     insightMany: 'Você manteve uma ótima consistência nesta semana. Parabéns.',
-    testAlertSpeech: 'Este é um lembrete de teste do Said Gently. Tudo está pronto.',
-    testAlertTitle: 'Alerta de teste do Said Gently',
+    testAlertSpeech: 'Este é um lembrete de teste do SaidGently. Tudo está pronto.',
+    testAlertTitle: 'Alerta de teste do SaidGently',
     testAlertBody: 'Seus lembretes vão te avisar assim. Toque para abrir.',
     saveToVault: 'Salvar no Cofre de Ideias',
     savedThoughts: 'Cofre de Ideias',
@@ -1382,15 +1382,15 @@ const UI_STRINGS = {
     soundLoFiDesc: 'Acordes analógicos suaves para fluxo criativo',
     soundStreamDesc: 'Água cristalina correndo suavemente pela floresta',
     soundSilentDesc: 'Contagem regressiva silenciosa e serena sem áudio ambiente',
-    alertsPermissionsDesc: 'Verifique se o Said Gently tem permissão para alertá-lo e exibir lembretes no seu telefone na hora certa.',
+    alertsPermissionsDesc: 'Verifique se o SaidGently tem permissão para alertá-lo e exibir lembretes no seu telefone na hora certa.',
     howToAllowAndDraw: 'Como permitir e exibir sobre outros apps',
     androidPermHeading: 'Android (Exibir sobre outros apps e segundo plano)',
     ifPromptMissed: 'Se perdeu o aviso',
     androidStep1: 'Toque no ícone de cadeado ao lado do endereço no Chrome > Permissões > Notificações > Permitir.',
     displayOverApps: 'Aparecer sobre outros apps',
-    androidStep2: 'Abra Ajustes do celular > Aplicativos > Chrome (ou Said Gently) > Exibir sobre outros aplicativos > Permitir.',
+    androidStep2: 'Abra Ajustes do celular > Aplicativos > Chrome (ou SaidGently) > Exibir sobre outros aplicativos > Permitir.',
     neverMissAlerts: 'Nunca perca os alertas',
-    androidStep3: 'Em Ajustes > Apps > Chrome (ou Said Gently) > Bateria, selecione Irrestrito para que o Android não suspenda o Said Gently.',
+    androidStep3: 'Em Ajustes > Apps > Chrome (ou SaidGently) > Bateria, selecione Irrestrito para que o Android não suspenda o SaidGently.',
     iosPermHeading: 'iPhone (Tela bloqueada e banners)',
     iosStep1: 'Vá em Ajustes do iPhone > Safari (ou Chrome) > Notificações e ative Permitir Notificações.',
     iosStep2: 'Certifique-se de que Tela Bloqueada, Central de Notificações e Banners estejam marcados.',
@@ -1412,7 +1412,7 @@ const UI_STRINGS = {
     detected: 'Detectado',
     tapToApply: 'Toque para aplicar',
     permissions: 'Permissões',
-    permDesc: 'Ative as permissões para que o Said Gently alerte no horário, ouça comandos por voz e continue ativo em segundo plano.',
+    permDesc: 'Ative as permissões para que o SaidGently alerte no horário, ouça comandos por voz e continue ativo em segundo plano.',
     permNotifications: 'Alertas de notificação',
     permNotificationsSub: 'Sons, toques e avisos quando seus lembretes chegarem',
     permMic: 'Microfone e comandos de voz',
@@ -4000,7 +4000,7 @@ function scheduleNativeReminder(r) {
       alarmPlugin.scheduleAlarm({
         id: String(r.id),
         when: due,
-        task: r.task || 'Said Gently Reminder',
+        task: r.task || 'SaidGently Reminder',
         body: buildNotificationBody(r),
         speechText: speech.dueLine(fmtTime(due), r.task),
         lang: (v && v.lang) ? v.lang : langTag,
@@ -4019,7 +4019,7 @@ function scheduleNativeReminder(r) {
       LN.schedule({
         notifications: [{
           id: notifId,
-          title: 'Said Gently',
+          title: 'SaidGently',
           body: buildNotificationBody(r),
           schedule: {
             at: new Date(due),
@@ -4212,7 +4212,7 @@ function screenHome() {
     return { label: 'home', html: `
       <div class="screen is-empty" data-screen="home">
         <div class="app-header">
-          <span class="brand-lockup">${brandSeal(26)}<span class="wordmark">Said Gently</span></span>
+          <span class="brand-lockup">${brandSeal(26)}<span class="wordmark">SaidGently</span></span>
         </div>
         <div class="screen-scroll is-empty" style="padding-bottom:116px;">
           <div class="greeting" style="margin-top:6px;">${greeting()}, ${esc(st.name)}</div>
@@ -4250,7 +4250,7 @@ function screenHome() {
 
   return { label: 'home', html: `
     <div class="screen" data-screen="home">
-      <div class="app-header"><span class="brand-lockup">${brandSeal(26)}<span class="wordmark">Said Gently</span></span></div>
+      <div class="app-header"><span class="brand-lockup">${brandSeal(26)}<span class="wordmark">SaidGently</span></span></div>
       <div class="screen-scroll" style="padding-bottom:110px;">
         <div class="greeting" style="margin-top:6px;">${greeting()}, ${esc(st.name)}</div>
         <div class="date-line">${new Date(now).toLocaleDateString(langBcp, { weekday: 'long', month: 'long', day: 'numeric' })}</div>
@@ -4787,7 +4787,7 @@ function screenAbout() {
           <div class="about-app-icon">
             ${brandSeal(64)}
           </div>
-          <div class="about-app-title">Said Gently</div>
+          <div class="about-app-title">SaidGently</div>
           <div class="about-app-tagline">${T('aboutTagline')}</div>
           <div class="about-badge">
             <span class="about-badge-dot"></span>
@@ -4832,19 +4832,19 @@ function screenAbout() {
         <div class="about-section">
           <div class="about-section-heading">${T('connectSocial')}</div>
           <div class="about-social-grid">
-            <a class="about-social-card" href="https://x.com" target="_blank" rel="noopener" aria-label="Said Gently on X">
+            <a class="about-social-card" href="https://x.com" target="_blank" rel="noopener" aria-label="SaidGently on X">
               ${socIcons.x}
               <span class="about-social-label">X</span>
             </a>
-            <a class="about-social-card" href="https://instagram.com" target="_blank" rel="noopener" aria-label="Said Gently on Instagram">
+            <a class="about-social-card" href="https://instagram.com" target="_blank" rel="noopener" aria-label="SaidGently on Instagram">
               ${socIcons.insta}
               <span class="about-social-label">Instagram</span>
             </a>
-            <a class="about-social-card" href="https://github.com" target="_blank" rel="noopener" aria-label="Said Gently GitHub">
+            <a class="about-social-card" href="https://github.com" target="_blank" rel="noopener" aria-label="SaidGently GitHub">
               ${socIcons.github}
               <span class="about-social-label">GitHub</span>
             </a>
-            <a class="about-social-card" href="https://discord.com" target="_blank" rel="noopener" aria-label="Said Gently Discord Community">
+            <a class="about-social-card" href="https://discord.com" target="_blank" rel="noopener" aria-label="SaidGently Discord Community">
               ${socIcons.discord}
               <span class="about-social-label">Discord</span>
             </a>
@@ -4853,7 +4853,7 @@ function screenAbout() {
 
         <div class="about-footer">
           <div>${T('craftedForCalm')}</div>
-          <div style="margin-top:4px;font-size:11px;">© 2026 Said Gently. All rights reserved.</div>
+          <div style="margin-top:4px;font-size:11px;">© 2026 SaidGently. All rights reserved.</div>
         </div>
       </div>
     </div>` };
@@ -5103,7 +5103,7 @@ function screenPermissions() {
           ${permRow('notifications', I.bell(20), T('permNotifications'), T('permNotificationsSub'), notifActive)}
           ${permRow('microphone', I.mic(20), T('permMic'), T('permMicSub'), micActive)}
           ${permRow('overlay', I.overlay(20), T('permOverlay'), T('permOverlaySub'), overlayActive)}
-          ${permRow('fullScreenIntent', I.maximize(20), 'Full-screen alarm takeover', 'Allows Said Gently to wake your screen and appear immediately over the lock screen when a reminder is due.', fsiActive)}
+          ${permRow('fullScreenIntent', I.maximize(20), 'Full-screen alarm takeover', 'Allows SaidGently to wake your screen and appear immediately over the lock screen when a reminder is due.', fsiActive)}
           ${permRow('battery', I.battery(20), T('permBattery'), T('permBatterySub'), batteryActive)}
           ${permRow('voiceWake', I.radio(20), 'Hands-free "Hey Recall"', 'Listen in the background so you can say "Hey Recall" or "Open Recall" anytime to open quick voice capture.', wakeActive)}
         </div>
@@ -5188,7 +5188,7 @@ function voiceBodyHTML() {
         <span style="font-size:11.5px;font-weight:500;color:var(--ink-40);">0ms · Works Offline</span>
       </div>
       <div style="font-size:12.5px;color:var(--ink-50);line-height:1.45;margin-bottom:12px;">
-        Download Said Gently's own neural voices once to speak instantaneously offline without relying on phone TTS.
+        Download SaidGently's own neural voices once to speak instantaneously offline without relying on phone TTS.
       </div>
       ${packRows}
     </div>`;
@@ -5732,7 +5732,7 @@ function remindAgainSheet(id) {
     scheduleNativeReminder(r);
     el.remove(); save(); scheduleNextInAppAlarm(); render();
     const whenText = t.dataset.again.toLowerCase();
-    toast(`Okay. Said Gently will remind you again ${whenText}.`);
+    toast(`Okay. SaidGently will remind you again ${whenText}.`);
     acknowledgeAction('remindAgain', whenText);
   });
 }
@@ -5960,9 +5960,9 @@ function startDictation() {
   }
 }
 function aboutSheet() {
-  sheet(`<div class="sheet-handle"></div><div class="sheet-title">About Said Gently</div>
+  sheet(`<div class="sheet-handle"></div><div class="sheet-title">About SaidGently</div>
     <p style="font-size:14.5px;line-height:1.6;color:var(--ink-60);margin-top:6px;">
-      Said Gently is a quiet reminder companion. It says things to you in a human voice at the moment you planned, nudging you once, cleanly, without streaks, points or clutter.<br><br>Version 1.0 · Built from the Said Gently design file.</p>`);
+      SaidGently is a quiet reminder companion. It says things to you in a human voice at the moment you planned, nudging you once, cleanly, without streaks, points or clutter.<br><br>Version 1.0 · Built from the SaidGently design file.</p>`);
 }
 
 /* ---------- first-time permission onboarding trigger ---------- */
@@ -6024,7 +6024,7 @@ function openPermissionPromptSheet() {
         render();
         el.remove();
         if (granted) {
-          toast('Alerts enabled! Said Gently is ready.');
+          toast('Alerts enabled! SaidGently is ready.');
         } else {
           toast('Notifications blocked. You can allow them in Settings.');
         }
@@ -6407,7 +6407,7 @@ screensEl.addEventListener('click', e => {
         state.settings.seenPermissionPrompt = true;
         save();
         render();
-        toast(granted ? 'Notifications allowed! Said Gently is ready.' : 'Notifications not granted.');
+        toast(granted ? 'Notifications allowed! SaidGently is ready.' : 'Notifications not granted.');
       }).catch(() => {
         if ('Notification' in window) {
           Notification.requestPermission().then(p => {
@@ -6417,7 +6417,7 @@ screensEl.addEventListener('click', e => {
             state.settings.perms.notifications = granted;
             state.settings.seenBanner = true;
             save(); render();
-            toast(granted ? 'Notifications allowed! Said Gently is ready.' : 'Notifications blocked.');
+            toast(granted ? 'Notifications allowed! SaidGently is ready.' : 'Notifications blocked.');
           });
         }
       });
@@ -6430,7 +6430,7 @@ screensEl.addEventListener('click', e => {
         state.settings.seenBanner = true;
         save();
         render();
-        toast(granted ? 'Notifications allowed! Said Gently is ready.' : 'Notifications blocked.');
+        toast(granted ? 'Notifications allowed! SaidGently is ready.' : 'Notifications blocked.');
       });
     } else {
       toast('Notifications not supported in this browser.');
@@ -6813,7 +6813,7 @@ function notifyIfNeeded(r) {
     return;
   }
 
-  const title = 'Said Gently';
+  const title = 'SaidGently';
   const options = {
     body: buildNotificationBody(r),
     icon: 'icons/icon-192.png',

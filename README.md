@@ -1,6 +1,6 @@
-# Said Gently — Voice-Driven Reminder Companion
+# SaidGently — Voice-Driven Reminder Companion
 
-Said Gently is a calm, voice-first reminder companion designed to provide mindful, human support without the anxiety, streaks, or overwhelming complexity of conventional to-do apps. The brand book is `brand/saidently-brand-guidelines.html`. It features natural spoken reminders with distinct personalities, hands-free voice commands, personal voice memos as alarms, ambient focus soundscapes, and full multi-language support across 5 languages.
+SaidGently is a calm, voice-first reminder companion designed to provide mindful, human support without the anxiety, streaks, or overwhelming complexity of conventional to-do apps. The brand book is `brand/saidgently-brand-guidelines.html`. It features natural spoken reminders with distinct personalities, hands-free voice commands, personal voice memos as alarms, ambient focus soundscapes, and full multi-language support across 5 languages.
 
 ---
 

@@ -1,5 +1,5 @@
-// Said Gently service worker. Keeps the app offline and opens notification taps.
-const CACHE_NAME = 'recall-v6';
+// SaidGently service worker. Keeps the app offline and opens notification taps.
+const CACHE_NAME = 'recall-v7';
 const ASSETS = [
   './',
   './index.html',

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="160" viewBox="0 0 720 160" role="img" aria-label="SaidGently">
+  <title>SaidGently</title>
+  <g transform="translate(0,16) scale(0.25)">
+    <rect width="512" height="512" rx="116" fill="#C4624E"/>
+    <rect x="132" y="214" width="28" height="84" rx="14" fill="#FBF6F1"/>
+    <rect x="184" y="176" width="28" height="160" rx="14" fill="#FBF6F1"/>
+    <rect x="236" y="132" width="28" height="248" rx="14" fill="#FBF6F1"/>
+    <rect x="288" y="176" width="28" height="160" rx="14" fill="#FBF6F1"/>
+    <rect x="340" y="214" width="28" height="84" rx="14" fill="#FBF6F1"/>
+  </g>
+  <text x="156" y="98" fill="#241C19" font-family="Fraunces, Georgia, serif" font-size="48" font-weight="560">SaidGently</text>
+</svg>
