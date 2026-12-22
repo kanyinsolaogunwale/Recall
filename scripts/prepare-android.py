@@ -5,11 +5,13 @@ import subprocess
 from PIL import Image, ImageDraw
 
 PACKAGE_NAME = "com.recall.app"
+APP_NAME = "SaidGently"
 PACKAGE_PATH = os.path.join("android", "app", "src", "main", "java", "com", "recall", "app")
 
 MAIN_ACTIVITY_JAVA = """package com.recall.app;
 
 import android.app.KeyguardManager;
+import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
@@ -38,6 +40,8 @@ public class MainActivity extends BridgeActivity {
         boolean wakeCapture = intent.getBooleanExtra(RecallWakeService.EXTRA_WAKE_CAPTURE, false);
         if (wakeCapture) {
             applyLockScreenWakeFlags();
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) nm.cancel(RecallWakeService.WAKE_LAUNCH_NOTIF_ID);
             RecallAlarmPlugin.dispatchVoiceWakeTriggered();
             return;
         }
@@ -859,6 +863,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.os.PowerManager;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
@@ -868,9 +873,12 @@ import java.util.Locale;
 
 public class RecallWakeService extends Service {
 
+    public static final String APP_NAME = "__APP_NAME__";
     public static final String WAKE_CHANNEL_ID = "recall_wake_channel_v1";
+    public static final String WAKE_LAUNCH_CHANNEL_ID = "recall_wake_launch_v1";
     public static final String EXTRA_WAKE_CAPTURE = "recall_wake_capture";
     public static final int WAKE_NOTIF_ID = 7999;
+    public static final int WAKE_LAUNCH_NOTIF_ID = 8000;
 
     private static volatile boolean running = false;
     private static volatile boolean paused = false;
@@ -879,6 +887,7 @@ public class RecallWakeService extends Service {
     private SpeechRecognizer recognizer = null;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private long lastWakeAt = 0L;
+    private PowerManager.WakeLock wakeLock = null;
 
     public static boolean isRunning() {
         return running;
@@ -921,8 +930,8 @@ public class RecallWakeService extends Service {
 
         Notification notif = new NotificationCompat.Builder(this, WAKE_CHANNEL_ID)
             .setSmallIcon(getApplicationInfo().icon)
-            .setContentTitle("SaidGently Voice Wake Active")
-            .setContentText("Say Hey Recall anytime to open and add a reminder")
+            .setContentTitle(APP_NAME + " Voice Wake Active")
+            .setContentText("Say Hey " + APP_NAME + " anytime to open and add a reminder")
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setOngoing(true)
             .setContentIntent(pi)
@@ -941,11 +950,19 @@ public class RecallWakeService extends Service {
     private void ensureChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-            if (nm == null || nm.getNotificationChannel(WAKE_CHANNEL_ID) != null) return;
-            NotificationChannel ch = new NotificationChannel(WAKE_CHANNEL_ID, "Recall Voice Wake", NotificationManager.IMPORTANCE_LOW);
-            ch.setDescription("Listens for Hey Recall so you can open Recall hands-free");
-            ch.setSound(null, null);
-            nm.createNotificationChannel(ch);
+            if (nm == null) return;
+            if (nm.getNotificationChannel(WAKE_CHANNEL_ID) == null) {
+                NotificationChannel ch = new NotificationChannel(WAKE_CHANNEL_ID, APP_NAME + " Voice Wake", NotificationManager.IMPORTANCE_LOW);
+                ch.setDescription("Listens for Hey " + APP_NAME + " so you can open " + APP_NAME + " hands-free");
+                ch.setSound(null, null);
+                nm.createNotificationChannel(ch);
+            }
+            if (nm.getNotificationChannel(WAKE_LAUNCH_CHANNEL_ID) == null) {
+                NotificationChannel launch = new NotificationChannel(WAKE_LAUNCH_CHANNEL_ID, APP_NAME + " Voice Open", NotificationManager.IMPORTANCE_HIGH);
+                launch.setDescription("Opens " + APP_NAME + " when you say Hey " + APP_NAME + " or Open " + APP_NAME);
+                launch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+                nm.createNotificationChannel(launch);
+            }
         }
     }
 
@@ -990,7 +1007,10 @@ public class RecallWakeService extends Service {
             recIntent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
             recIntent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault().toLanguageTag());
             recIntent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
-            recIntent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3);
+            recIntent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5);
+            recIntent.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
+            recIntent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1800);
+            recIntent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1800);
             recognizer.startListening(recIntent);
         } catch (Exception e) {
             if (running && !paused) {
@@ -1005,8 +1025,7 @@ public class RecallWakeService extends Service {
         if (matches == null) return;
         for (String m : matches) {
             if (m == null) continue;
-            String low = m.toLowerCase(Locale.ROOT);
-            if (low.contains("hey recall") || low.contains("open recall") || low.equals("recall") || low.startsWith("recall ")) {
+            if (matchesWakePhrase(m)) {
                 long now = System.currentTimeMillis();
                 if (now - lastWakeAt < 3500L) return;
                 lastWakeAt = now;
@@ -1016,8 +1035,24 @@ public class RecallWakeService extends Service {
         }
     }
 
-    private void triggerOpenRecall() {
-        pauseTemporarily();
+    private boolean matchesWakePhrase(String raw) {
+        if (raw == null) return false;
+        String low = raw.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ").trim().replaceAll(" +", " ");
+        if (low.isEmpty()) return false;
+        String compact = low.replace(" ", "");
+        String brand = APP_NAME.toLowerCase(Locale.ROOT);
+        String brandSpaced = APP_NAME.replaceAll("([a-z])([A-Z])", "$1 $2").toLowerCase(Locale.ROOT);
+        String brandCompact = brand.replace(" ", "");
+        String brandSpacedCompact = brandSpaced.replace(" ", "");
+        boolean named = compact.contains(brandCompact) || compact.contains(brandSpacedCompact) || low.contains(brandSpaced);
+        boolean recall = compact.contains("recall");
+        if (!named && !recall) return false;
+        if (low.contains("hey") || low.contains("open") || low.contains("okay") || low.contains("ok")) return true;
+        return low.equals(brand) || low.equals(brandSpaced) || compact.equals(brandCompact) || compact.equals("recall")
+            || low.startsWith(brand + " ") || low.startsWith(brandSpaced + " ") || low.startsWith("recall ");
+    }
+
+    private Intent wakeLaunchIntent() {
         Intent launch = new Intent(this, MainActivity.class);
         launch.putExtra(EXTRA_WAKE_CAPTURE, true);
         launch.addFlags(
@@ -1026,8 +1061,54 @@ public class RecallWakeService extends Service {
             Intent.FLAG_ACTIVITY_CLEAR_TOP |
             Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
         );
+        return launch;
+    }
+
+    private void acquireScreenWakeLock() {
+        try {
+            PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+            if (pm == null) return;
+            if (wakeLock != null && wakeLock.isHeld()) return;
+            wakeLock = pm.newWakeLock(
+                PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP | PowerManager.ON_AFTER_RELEASE,
+                "Recall:VoiceWakeOpen"
+            );
+            wakeLock.acquire(8000);
+        } catch (Exception ignored) {}
+    }
+
+    private void showWakeLaunchNotification(Intent launch) {
+        try {
+            ensureChannel();
+            int piFlags = PendingIntent.FLAG_UPDATE_CURRENT;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) piFlags |= PendingIntent.FLAG_IMMUTABLE;
+            PendingIntent pi = PendingIntent.getActivity(this, WAKE_LAUNCH_NOTIF_ID, launch, piFlags);
+            Notification notif = new NotificationCompat.Builder(this, WAKE_LAUNCH_CHANNEL_ID)
+                .setSmallIcon(getApplicationInfo().icon)
+                .setContentTitle(APP_NAME)
+                .setContentText("Opening voice capture")
+                .setPriority(NotificationCompat.PRIORITY_MAX)
+                .setCategory(NotificationCompat.CATEGORY_ALARM)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setAutoCancel(true)
+                .setContentIntent(pi)
+                .setFullScreenIntent(pi, true)
+                .build();
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) nm.notify(WAKE_LAUNCH_NOTIF_ID, notif);
+        } catch (Exception ignored) {}
+    }
+
+    private void triggerOpenRecall() {
+        pauseTemporarily();
+        acquireScreenWakeLock();
+        Intent launch = wakeLaunchIntent();
+        showWakeLaunchNotification(launch);
         try { startActivity(launch); } catch (Exception ignored) {}
         RecallAlarmPlugin.dispatchVoiceWakeTriggered();
+        mainHandler.postDelayed(() -> {
+            if (running && paused && RecallAlarmPlugin.isVoiceWakePending()) resumeIfEnabled();
+        }, 4500);
     }
 
     private void stopListeningInternal() {
@@ -1130,6 +1211,10 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
             data.put("reminderId", reminderId != null ? reminderId : "");
             inst.notifyListeners("alarmSpeechDone", data, true);
         }
+    }
+
+    public static boolean isVoiceWakePending() {
+        return pendingVoiceWake;
     }
 
     public static void dispatchVoiceWakeTriggered() {
@@ -1352,6 +1437,12 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
         if (nm != null) {
             try { nm.cancel(reqCode); } catch (Exception ignored) {}
         }
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void ackVoiceWake(PluginCall call) {
+        pendingVoiceWake = false;
         call.resolve();
     }
 
@@ -1588,7 +1679,7 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
         call.resolve(res);
     }
 
-    /* ---------- Hey Recall Voice Wake Service ---------- */
+    /* ---------- Brand voice wake service ---------- */
     @PluginMethod
     public void setVoiceWakeEnabled(PluginCall call) {
         boolean enabled = Boolean.TRUE.equals(call.getBoolean("enabled", false));
@@ -1806,7 +1897,7 @@ def write_native_java_plugins():
     for fname, code in files.items():
         target = os.path.join(PACKAGE_PATH, fname)
         with open(target, 'w', encoding='utf-8') as f:
-            f.write(code)
+            f.write(code.replace('__APP_NAME__', APP_NAME))
         print(f"Wrote native Android class: {target}")
 
     xml_dir = os.path.join('android', 'app', 'src', 'main', 'res', 'xml')

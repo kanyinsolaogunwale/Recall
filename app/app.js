@@ -3,6 +3,10 @@
    ============================================================ */
 'use strict';
 
+const APP_NAME = 'SaidGently';
+const WAKE_HEY = 'Hey ' + APP_NAME;
+const WAKE_OPEN = 'Open ' + APP_NAME;
+
 /* ---------- icons ---------- */
 /* I.* comes from reicon-icons.js, real Reicon artwork (https://reicon.dev, MIT).
    The empty-state seeker is a custom illustration, kept here. */
@@ -142,6 +146,17 @@ function fmtDay(ts, now) {
   const opts = { weekday: 'long', month: 'long', day: 'numeric' };
   if (d.getFullYear() !== t.getFullYear()) opts.year = 'numeric';
   return d.toLocaleDateString(LANG_BCP[state.settings.lang || 'en'] || undefined, opts);
+}
+function listingScheduleLabel(r) {
+  if (r && r.repeat && typeof r.repeat === 'object' && Array.isArray(r.repeat.days) && r.repeat.days.length) {
+    const days = r.repeat.days.slice().sort((a, b) => a - b).map(d => fullDayName(d)).filter(Boolean);
+    return `${T('custom')}: ${days.join(', ')}`;
+  }
+  if (r && r.repeat === 'Daily') return T('daily');
+  if (r && r.repeat === 'Weekly') return T('everyWeekday', fullDayName(new Date(r.when).getDay()));
+  if (r && r.repeat === 'Monthly') return T('monthly');
+  if (r && r.repeat === 'Yearly') return T('yearly');
+  return fmtDay(r.when, Date.now());
 }
 function fmtWhen(ts) {
   const now = Date.now();
@@ -404,6 +419,7 @@ const UI_STRINGS = {
     monthly: 'Monthly',
     yearly: 'Yearly',
     custom: 'Custom',
+    everyWeekday: day => `Every ${day}`,
     customRepeat: 'Custom repeat',
     tryDateLike: 'Try a date like "Mon, Aug 17".',
     atTheTime: 'At the time',
@@ -632,6 +648,7 @@ const UI_STRINGS = {
     monthly: 'Mensual',
     yearly: 'Anual',
     custom: 'Personalizado',
+    everyWeekday: day => `Cada ${day}`,
     customRepeat: 'Repetición personalizada',
     tryDateLike: 'Prueba una fecha como "Lun, 17 ago".',
     atTheTime: 'A la hora',
@@ -860,6 +877,7 @@ const UI_STRINGS = {
     monthly: 'Chaque mois',
     yearly: 'Chaque année',
     custom: 'Personnalisé',
+    everyWeekday: day => `Chaque ${day}`,
     customRepeat: 'Répétition personnalisée',
     tryDateLike: 'Essayez une date comme « Lun, 17 août ».',
     atTheTime: 'À l’heure',
@@ -1088,6 +1106,7 @@ const UI_STRINGS = {
     monthly: 'Monatlich',
     yearly: 'Jährlich',
     custom: 'Benutzerdefiniert',
+    everyWeekday: day => `Jeden ${day}`,
     customRepeat: 'Benutzerdefinierte Wiederholung',
     tryDateLike: 'Versuche ein Datum wie „Mo., 17. Aug.“.',
     atTheTime: 'Zur Zeit',
@@ -1316,6 +1335,7 @@ const UI_STRINGS = {
     monthly: 'Mensal',
     yearly: 'Anual',
     custom: 'Personalizado',
+    everyWeekday: day => `Cada ${day}`,
     customRepeat: 'Repetição personalizada',
     tryDateLike: 'Tente uma data como "Seg, 17 ago".',
     atTheTime: 'Na hora',
@@ -4227,12 +4247,11 @@ function screenHome() {
     .sort((a, b) => (a.status === 'missed' ? 0 : 1) - (b.status === 'missed' ? 0 : 1) || a.when - b.when);
   const completed = state.reminders.filter(r => r.status === 'completed');
 
-  const alertLabels = { 'In 1 hour': T('in1Hour'), 'In 30 minutes': T('in30Min'), 'Pick a time': T('pickTime'), 'At the time': T('atTheTime') };
   const row = r => {
     const isMissed = r.status === 'missed', isDone = r.status === 'completed';
     const sub = isMissed ? T('missedTap')
       : r.status === 'snoozed' ? `${T('snoozed')} · ${fmtTime(r.snoozeUntil || r.when)}`
-      : (alertLabels[r.remindLabel] || r.remindLabel);
+      : listingScheduleLabel(r);
     const vnBadge = r.voiceClip ? `<span style="color:var(--accent);margin-left:5px;vertical-align:middle;display:inline-flex;" title="Personal voice note">${I.heart(12)}</span>` : '';
     const aiBadge = r.aiTimed ? `<span style="color:var(--accent);margin-left:5px;vertical-align:middle;display:inline-flex;" title="${T('aiTimed') || 'AI timed'}">${I.sparkle(12)}</span>` : '';
     return `
@@ -5029,13 +5048,13 @@ function togglePermission(type) {
           save();
           render();
           toast(state.settings.perms.voiceWake
-            ? 'Hey Recall voice wake is listening in the background.'
-            : 'Hey Recall voice wake turned off.');
+            ? `${WAKE_HEY} voice wake is listening in the background.`
+            : `${WAKE_HEY} voice wake turned off.`);
         }).catch(() => {
           state.settings.perms.voiceWake = false;
           save();
           render();
-          toast('Allow microphone permission first to enable Hey Recall.');
+          toast(`Allow microphone permission first to enable ${WAKE_HEY}.`);
         });
       };
       if (next) {
@@ -5048,7 +5067,7 @@ function togglePermission(type) {
             } else {
               state.settings.perms.voiceWake = false;
               save(); render();
-              toast('Microphone permission is needed for Hey Recall.');
+              toast(`Microphone permission is needed for ${WAKE_HEY}.`);
             }
           }).catch(() => applyWake(true));
         } else {
@@ -5058,7 +5077,7 @@ function togglePermission(type) {
         applyWake(false);
       }
     } else {
-      toast(next ? 'Hey Recall voice wake is available in the Android app.' : 'Hey Recall voice wake turned off.');
+      toast(next ? `${WAKE_HEY} voice wake is available in the Android app.` : `${WAKE_HEY} voice wake turned off.`);
     }
   }
 
@@ -5109,7 +5128,7 @@ function screenPermissions() {
           ${permRow('overlay', I.overlay(20), T('permOverlay'), T('permOverlaySub'), overlayActive)}
           ${permRow('fullScreenIntent', I.maximize(20), 'Full-screen alarm takeover', 'Allows SaidGently to wake your screen and appear immediately over the lock screen when a reminder is due.', fsiActive)}
           ${permRow('battery', I.battery(20), T('permBattery'), T('permBatterySub'), batteryActive)}
-          ${permRow('voiceWake', I.radio(20), 'Hands-free "Hey Recall"', 'Listen in the background so you can say "Hey Recall" or "Open Recall" anytime to open quick voice capture.', wakeActive)}
+          ${permRow('voiceWake', I.radio(20), `Hands-free "${WAKE_HEY}"`, `Listen in the background so you can say "${WAKE_HEY}" or "${WAKE_OPEN}" anytime to open quick voice capture.`, wakeActive)}
         </div>
 
         <div style="margin-top:16px;">
@@ -6955,6 +6974,7 @@ render();
 syncKeyboard();
 
 function openWakeVoiceCapture() {
+  try { window.Capacitor?.Plugins?.RecallAlarm?.ackVoiceWake?.(); } catch (e) {}
   creating = {
     task: '',
     whenDay: 'Today',

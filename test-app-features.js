@@ -867,6 +867,21 @@ if (!preparePy.includes('recall-debug.keystore') || !fs.existsSync(path.join(__d
 if (!appJs.includes('openWakeVoiceCapture') || !appJs.includes('voiceWakeTriggered') || !appJs.includes('alarmSpeechDone')) {
   throw new Error('app.js missing voiceWakeTriggered or alarmSpeechDone handlers');
 }
+if (!appJs.includes("const APP_NAME = 'SaidGently'") || !appJs.includes('WAKE_HEY') || !appJs.includes('WAKE_OPEN')) {
+  throw new Error('Voice wake phrases should follow the app brand name');
+}
+if (appJs.includes('Hey Recall') || appJs.includes('Open Recall')) {
+  throw new Error('User-facing wake copy should use the brand name');
+}
+if (!appJs.includes('function listingScheduleLabel') || !appJs.includes('listingScheduleLabel(r)')) {
+  throw new Error('Reminder listings should show the start or repeat schedule');
+}
+if (!preparePy.includes('matchesWakePhrase') || !preparePy.includes('setFullScreenIntent(pi, true)') || !preparePy.includes('__APP_NAME__')) {
+  throw new Error('Wake service should match the brand phrase and open the app with a full-screen intent');
+}
+if (!preparePy.includes('hey recall') && !preparePy.includes('compact.contains("recall")')) {
+  throw new Error('Wake matcher should still accept the previous Recall phrase');
+}
 if (!appJs.includes('await SRPlugin.removeAllListeners()')) {
   throw new Error('startDictation must await SRPlugin.removeAllListeners() before attaching listeners');
 }
@@ -879,6 +894,6 @@ if (!preparePy.includes('patch_speech_recognition_plugin') || !preparePy.include
 ['download', 'radio', 'bookmark', 'checkCircle', 'maximize'].forEach(name => {
   if (typeof I[name] !== 'function') throw new Error(`Missing new SVG icon I.${name} in reicon-icons.js`);
 });
-console.log('  ✓ RecallAlarmService, RecallWakeService ("Hey Recall"), persistent APK signing keystore, reliable dictation, and Thought Vault verified');
+console.log('  ✓ RecallAlarmService, brand voice wake, persistent APK signing keystore, reliable dictation, and Thought Vault verified');
 
 console.log('\n--- ALL ASSERTIONS PASSED SUCCESSFULLY! ---');

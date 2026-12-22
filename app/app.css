@@ -149,7 +149,7 @@ html[data-font="system"] .detail-head h1{
 }
 .reminder-row .main{flex:1;min-width:0;display:flex;flex-direction:column;}
 .reminder-row .task{font-size:17px;font-weight:700;line-height:1.25;display:block;}
-.reminder-row .sub{font-size:13.5px;color:var(--ink-40);margin-top:3px;display:block;}
+.reminder-row .sub{font-size:13.5px;color:var(--ink-40);margin-top:3px;display:block;line-height:1.35;}
 .check-btn{
   width:26px;height:26px;border-radius:28px;flex-shrink:0;
   border:1px solid var(--ink);background:var(--bg);
