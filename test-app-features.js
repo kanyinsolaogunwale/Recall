@@ -913,6 +913,9 @@ if (!preparePy.includes('FOREGROUND_SERVICE_TYPE_MICROPHONE') || preparePy.inclu
 if (!preparePy.includes('ensureVoiceFiles') || !preparePy.includes('new OfflineTts(null, config)') || !preparePy.includes('keepAliveOnBackgroundFailure')) {
   throw new Error('Packed voices should load from app storage, and a background voice failure should not close the app');
 }
+if (!preparePy.includes('isEngineReady') || preparePy.includes('fg_size * 0.70')) {
+  throw new Error('Listening should speak immediately, and the launcher should use the full brand mark');
+}
 if (!preparePy.includes('hey recall') && !preparePy.includes('compact.contains("recall")')) {
   throw new Error('Wake matcher should still accept the previous Recall phrase');
 }

@@ -589,17 +589,20 @@ public class RecallAlarmService extends Service {
         isSpeakingNativeAlarm = true;
         requestAlarmFocus();
 
-        // Prefer the packed offline neural voice for English.
+        // Speak the packed voice only when it is already in memory. Loading it
+        // now would hold the reminder silent for several seconds.
+        RecallNeuralTts neural = RecallNeuralTts.getInstance(this);
         if (personalityKey != null && !personalityKey.isEmpty()
                 && lang != null && lang.toLowerCase().startsWith("en")
-                && RecallNeuralTts.getInstance(this).isVoiceReady(personalityKey)) {
-            RecallNeuralTts.getInstance(this).speakAsync(personalityKey, text, rate, true, () -> {
+                && neural.isEngineReady(personalityKey)) {
+            neural.speakAsync(personalityKey, text, rate, true, () -> {
                 isSpeakingNativeAlarm = false;
                 abandonAlarmFocus();
                 RecallAlarmPlugin.dispatchAlarmSpeechDone(currentAlarmReminderId);
             });
             return;
         }
+        if (personalityKey != null && !personalityKey.isEmpty()) neural.warmAsync(personalityKey);
 
         // Otherwise speak via Android native TextToSpeech on USAGE_ALARM
         serviceTts = new TextToSpeech(getApplicationContext(), status -> {
@@ -805,6 +808,17 @@ public class RecallNeuralTts {
         });
     }
 
+    public boolean isEngineReady(String voiceKey) {
+        if (voiceKey == null || voiceKey.isEmpty()) return false;
+        synchronized (loadedEngines) {
+            return loadedEngines.get(voiceKey) != null;
+        }
+    }
+
+    private File loadMarker(String voiceKey) {
+        return new File(appContext.getFilesDir(), "tts-loading-" + voiceKey);
+    }
+
     private OfflineTts getOrLoadEngine(String voiceKey) {
         synchronized (loadedEngines) {
             OfflineTts cached = loadedEngines.get(voiceKey);
@@ -825,7 +839,7 @@ public class RecallNeuralTts {
 
         OfflineTtsModelConfig modelConfig = new OfflineTtsModelConfig();
         modelConfig.setVits(vits);
-        modelConfig.setNumThreads(2);
+        modelConfig.setNumThreads(4);
         modelConfig.setDebug(false);
         modelConfig.setProvider("cpu");
 
@@ -834,12 +848,17 @@ public class RecallNeuralTts {
         config.setRuleFsts("");
         config.setRuleFars("");
 
+        File marker = loadMarker(voiceKey);
+        if (marker.exists()) return null;
         OfflineTts engine;
         try {
+            try { marker.createNewFile(); } catch (Exception ignored) {}
             engine = new OfflineTts(null, config);
         } catch (Throwable t) {
+            try { marker.delete(); } catch (Exception ignored) {}
             return null;
         }
+        try { marker.delete(); } catch (Exception ignored) {}
         synchronized (loadedEngines) {
             OfflineTts raced = loadedEngines.get(voiceKey);
             if (raced != null) {
@@ -876,7 +895,7 @@ public class RecallNeuralTts {
 
     private AudioTrack openTrack(int sampleRate, boolean overrideAudio) {
         int minBuf = AudioTrack.getMinBufferSize(sampleRate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT);
-        int bufSize = Math.max(minBuf, sampleRate);
+        int bufSize = Math.max(minBuf, sampleRate / 5);
         AudioAttributes attrs = new AudioAttributes.Builder()
             .setUsage(overrideAudio ? AudioAttributes.USAGE_ALARM : AudioAttributes.USAGE_MEDIA)
             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
@@ -1620,13 +1639,15 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
         float safePitch = pitch != null ? pitch : 1.0f;
         boolean safeOverride = Boolean.TRUE.equals(overrideAudio);
 
-        // 1. Prefer the packed offline neural voice for this character (English)
+        // 1. Packed voice when it is already loaded. Otherwise speak with the
+        // device voice immediately and warm the packed voice for the next tap.
+        RecallNeuralTts neural = RecallNeuralTts.getInstance(getContext());
         if (personalityKey != null && !personalityKey.isEmpty()
                 && lang != null && lang.toLowerCase().startsWith("en")
-                && RecallNeuralTts.getInstance(getContext()).isVoiceReady(personalityKey)) {
+                && neural.isEngineReady(personalityKey)) {
             try { if (tts != null) tts.stop(); } catch (Exception ignored) {}
             requestAudioFocus(safeOverride);
-            RecallNeuralTts.getInstance(getContext()).speakAsync(personalityKey, text, safeRate, safeOverride, () -> {
+            neural.speakAsync(personalityKey, text, safeRate, safeOverride, () -> {
                 abandonAudioFocus();
                 JSObject res = new JSObject();
                 res.put("completed", true);
@@ -1635,6 +1656,7 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
             });
             return;
         }
+        if (personalityKey != null && !personalityKey.isEmpty()) neural.warmAsync(personalityKey);
 
         // 2. Fallback to pre-warmed local Android TextToSpeech
         if (tts == null) initTtsEngine();
@@ -1993,11 +2015,11 @@ def generate_icons():
         round_icon.paste(std_icon, (0, 0), mask=mask)
         round_icon.save(os.path.join(target_dir, 'ic_launcher_round.png'), 'PNG')
 
+        # Fill the adaptive canvas with the brand mark. A smaller inset made the
+        # launcher show a second clay shape around the real logo.
         fg_canvas = Image.new('RGBA', (fg_size, fg_size), (0, 0, 0, 0))
-        inner_size = int(fg_size * 0.70)
-        offset = (fg_size - inner_size) // 2
-        scaled_inner = im.resize((inner_size, inner_size), Image.Resampling.LANCZOS)
-        fg_canvas.paste(scaled_inner, (offset, offset), mask=scaled_inner)
+        scaled_mark = im.resize((fg_size, fg_size), Image.Resampling.LANCZOS)
+        fg_canvas.paste(scaled_mark, (0, 0), mask=scaled_mark)
         fg_canvas.save(os.path.join(target_dir, 'ic_launcher_foreground.png'), 'PNG')
 
         print(f"Generated icons for {folder}")
