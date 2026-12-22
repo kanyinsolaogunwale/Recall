@@ -254,9 +254,7 @@ const requiredKeys = [
   'alertOnLockScreen', 'spokenAndVoiceMemos', 'allowAlertsBtn', 'maybeLater', 'phoneStatus',
   'allowedActive', 'blockedByBrowser', 'notEnabled', 'allowAlertsNow', 'sendTestReminder',
   'testSoundVoice', 'doneBtn', 'tonight',
-  'theme_light', 'theme_dark', 'theme_peach', 'theme_ogshine', 'theme_lilac',
-  'theme_midnight', 'theme_seafoam', 'theme_dusk', 'theme_daybreak', 'theme_graphite',
-  'theme_sherbet', 'theme_carbon', 'theme_paper'
+  'theme_light', 'theme_dark', 'appearance', 'themeSystem', 'fontStyle', 'fontDefault', 'fontSystem', 'textSize', 'textSmallest'
 ];
 ['en', 'es', 'fr', 'de', 'pt'].forEach(lang => {
   requiredKeys.forEach(k => {
@@ -408,6 +406,16 @@ if (!appJs.includes('display:flex;gap:12px;align-items:center;margin-top:6px;'))
   throw new Error('confirmDelete buttons should be aligned horizontally side-by-side');
 }
 console.log('  ✓ Auto theme is the default and dynamically tracks device theme');
+if (Object.keys(THEMES).sort().join(',') !== 'dark,light') {
+  throw new Error('Appearance should keep only the light and dark colour themes');
+}
+if (!appJs.includes("T('appearance')") || !appJs.includes("'pick-font'") || !appJs.includes('data-action="font-larger"')) {
+  throw new Error('Appearance page is missing theme, font style, or text size controls');
+}
+if (!appJs.includes('FONT_SCALES = [0.9, 1, 1.1, 1.2]')) {
+  throw new Error('Text size needs a minimum and maximum scale');
+}
+console.log('  ✓ Appearance keeps light, dark, and system, plus font style and bounded text size');
 console.log('  ✓ Red delete icon illustration and primary danger button with horizontal side-by-side buttons verified');
 
 // 30. Test Conversational Perspective Shift (1st person -> 2nd person)

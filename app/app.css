@@ -24,6 +24,7 @@
   --r-pill:56px;
   --kb:0px;                /* on-screen keyboard height, set from JS */
   font-family:'Outfit',system-ui,sans-serif;
+  --font-scale:1;
 }
 /* all theme values (light/dark/custom palettes) are applied as inline tokens by
    applyTheme() in app.js — this file only holds the light fallbacks above */
@@ -37,22 +38,34 @@ input{font-family:inherit;outline:none;}
 
 /* every tappable div gets the hand cursor, like the buttons */
 .settings-row[data-action], .reminder-row, .week-card, .wd-circle,
-.theme-card, .vp-card, [role="button"], .sheet-option, .dlg-toggle, .dlg-btn, .cal-day, .cal-arrow, .cal-year{cursor:pointer;}
+.vp-card, [role="button"], .sheet-option, .dlg-toggle, .dlg-btn, .cal-day, .cal-arrow, .cal-year{cursor:pointer;}
 
 .stage{height:100%;width:100%;display:flex;align-items:center;justify-content:center;}
 .device{
   position:relative;
-  width:100%;
-  max-width:100%;
-  height:100%;
-  height:100dvh;
+  width:calc(100% / var(--font-scale, 1));
+  max-width:calc(100% / var(--font-scale, 1));
+  height:calc(100% / var(--font-scale, 1));
+  height:calc(100dvh / var(--font-scale, 1));
   background:var(--bg);
   color:var(--ink);
   overflow:hidden;
+  transform:scale(var(--font-scale, 1));
+  transform-origin:center center;
+}
+html[data-font="system"],
+html[data-font="system"] body,
+html[data-font="system"] button,
+html[data-font="system"] input,
+html[data-font="system"] textarea,
+html[data-font="system"] .wordmark,
+html[data-font="system"] .about-app-title,
+html[data-font="system"] .greeting{
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 @media(min-width:680px) and (min-height:700px) and (hover:hover){
   body{background:#E9E7E1;}
-  .device{max-width:420px;height:874px;border-radius:36px;box-shadow:0 40px 80px -30px rgba(0,0,0,.35);}
+  .device{max-width:calc(420px / var(--font-scale, 1));height:calc(874px / var(--font-scale, 1));border-radius:36px;box-shadow:0 40px 80px -30px rgba(0,0,0,.35);}
 }
 
 /* ---------- screens ---------- */
@@ -164,6 +177,36 @@ input{font-family:inherit;outline:none;}
   margin:auto 0;
   color:var(--ink);
 }
+.appearance-block{margin-top:18px;}
+.appearance-choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.appearance-choice{
+  border:1px solid var(--line-soft);
+  background:var(--surface);
+  color:var(--ink);
+  border-radius:999px;
+  padding:10px 16px;
+  font-size:14px;
+  font-weight:650;
+}
+.appearance-choice.selected{background:var(--accent);border-color:var(--accent);color:var(--on-accent);}
+.text-size-row{
+  margin-top:10px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  background:var(--surface);
+  border:1px solid var(--line-soft);
+  border-radius:16px;
+  padding:8px;
+}
+.text-size-btn{
+  width:44px;height:44px;border-radius:12px;
+  background:var(--bg);color:var(--ink);
+  font-size:22px;font-weight:600;
+}
+.text-size-btn:disabled{opacity:.35;}
+.text-size-value{font-size:15px;font-weight:700;color:var(--ink);}
 .empty-state .empty-ic{display:flex;align-items:center;justify-content:center;}
 .empty-state .empty-ic svg{width:80px;height:80px;display:block;}
 .empty-state .empty-ic .empty-seeker{width:128px;height:128px;}
@@ -426,28 +469,6 @@ input{font-family:inherit;outline:none;}
 }
 @keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 
-/* ---------- appearance (theme picker) ---------- */
-.theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 10px;}
-.theme-card{display:flex;flex-direction:column;gap:8px;align-items:stretch;position:relative;border:none;background:none;padding:0;}
-.tc-preview{position:relative;display:block;height:64px;border-radius:10px;border:1px solid var(--line-soft);overflow:hidden;}
-.theme-card.selected .tc-preview{outline:2px solid var(--tc-accent,var(--ink));outline-offset:2px;}
-.tc-bar{position:absolute;bottom:22px;left:12px;width:46%;height:5px;border-radius:3px;}
-.tc-bar.short{bottom:10px;width:74%;}
-.tc-square{position:absolute;top:8px;left:10px;width:14px;height:14px;border-radius:5px;}
-.tc-label{font-size:13px;color:var(--ink);text-align:left;}
-.theme-card.selected .tc-label{font-weight:700;}
-.tc-check{position:absolute;top:6px;right:6px;color:var(--accent);display:flex;}
-.theme-note{font-size:12.5px;color:var(--ink-30);margin-top:18px;}
-/* Auto card: light and Dark split diagonally, sun / moon halves */
-.tc-auto{background:#FAFAF7;}
-.tc-auto .tc-split{
-  position:absolute;inset:0;
-  background:linear-gradient(112deg, #FAFAF7 49.4%, #1C1B1A 50.6%);
-}
-.tc-auto .tc-strong{position:absolute;top:50%;transform:translateY(-50%);color:#1C1B1A;z-index:1;display:flex;}
-.tc-auto .tc-th{left:16px;}
-.tc-auto .tc-mo{right:16px;color:#FAFAF7;}
-
 /* ---------- voice settings ---------- */
 .vp-carousel{
   display:flex;gap:14px;overflow-x:auto;
@@ -584,14 +605,13 @@ input{font-family:inherit;outline:none;}
 
 /* ---------- mobile feel ---------- */
 /* every control reacts the instant it is pressed, never on release */
-.reminder-row, .week-card, .settings-row[data-action], .theme-card, .chip,
+.reminder-row, .week-card, .settings-row[data-action], .chip,
 .vp-card, .btn, .fab, .round-btn, .check-btn, .cal-day, .sheet-option, .wd-circle{
   transition:transform .12s ease, background-color .12s ease, opacity .12s ease;
   touch-action:manipulation;
 }
 .reminder-row:active, .week-card:active{background:var(--press);transform:scale(.995);}
 .settings-row[data-action]:active{opacity:.55;}
-.theme-card:active{transform:scale(.96);}
 .btn:active{opacity:.72;transform:scale(.99);}
 .round-btn:active, .check-btn:active, .cal-day:active, .wd-circle:active{transform:scale(.93);}
 /* leave room to scroll past the save dock / keyboard */
@@ -601,7 +621,7 @@ input{font-family:inherit;outline:none;}
 /* opened from the home screen: fill the phone edge to edge, no desktop frame */
 @media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui){
   body{background:var(--bg);}
-  .device{max-width:none;height:100dvh;border-radius:0;box-shadow:none;}
+  .device{max-width:none;height:calc(100dvh / var(--font-scale, 1));border-radius:0;box-shadow:none;}
 }
 
 @media (prefers-reduced-motion: reduce){

@@ -93,7 +93,7 @@ const RANGES = { 'In 30 minutes': 30 * 6e4, 'In 1 hour': 60 * 6e4 };
 
 /* ---------- state ---------- */
 const defaults = () => ({
-  settings: { name: 'Kanyinsola', voice: true, personality: 'warm', lang: 'en', pace: 'normal', theme: 'system', themeExplicit: false, defaultTiming: 'At the time', notifications: false, seenBanner: false, seenPermissionPrompt: false },
+  settings: { name: 'Kanyinsola', voice: true, personality: 'warm', lang: 'en', pace: 'normal', theme: 'system', themeExplicit: false, fontStyle: 'default', fontStep: 1, defaultTiming: 'At the time', notifications: false, seenBanner: false, seenPermissionPrompt: false },
   reminders: [],
   thoughts: [],
   log: [],
@@ -111,6 +111,14 @@ try {
   }
 } catch (e) {}
 state.settings = Object.assign(defaults().settings, state.settings);
+if (state.settings.theme !== 'light' && state.settings.theme !== 'dark' && state.settings.theme !== 'system') {
+  state.settings.theme = 'system';
+}
+if (state.settings.fontStyle !== 'system') state.settings.fontStyle = 'default';
+{
+  const savedStep = Number(state.settings.fontStep);
+  state.settings.fontStep = Number.isFinite(savedStep) ? Math.max(0, Math.min(3, Math.round(savedStep))) : 1;
+}
 const save = () => { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} };
 
 /* ---------- helpers ---------- */
@@ -343,6 +351,17 @@ const UI_STRINGS = {
     snoozed: 'Snoozed',
     voice: 'Voice',
     theme: 'Theme',
+    appearance: 'Appearance',
+    themeSystem: 'System',
+    fontStyle: 'Font style',
+    fontDefault: 'Default',
+    fontSystem: 'System',
+    textSize: 'Text size',
+    textSmaller: 'Smaller',
+    textSmallest: 'Smallest',
+    textSizeDefault: 'Default',
+    textLarger: 'Larger',
+    textLargest: 'Largest',
     language: 'Language',
     notificationAlerts: 'Notification alerts',
     alertsPermissions: 'Alerts & phone permissions',
@@ -519,17 +538,6 @@ const UI_STRINGS = {
     iosStep3: 'In Safari, tap the Share button > Add to Home Screen for the best standalone experience.',
     theme_light: 'Light',
     theme_dark: 'Dark',
-    theme_ogshine: 'Aurora',
-    theme_peach: 'Apricot',
-    theme_midnight: 'Harbor',
-    theme_lilac: 'Iris',
-    theme_dusk: 'Ember',
-    theme_seafoam: 'Fern',
-    theme_graphite: 'Slate',
-    theme_daybreak: 'Cobalt',
-    theme_sherbet: 'Blossom',
-    theme_paper: 'Linen',
-    theme_carbon: 'Onyx',
     detected: 'Detected',
     tapToApply: 'Tap to apply',
     permissions: 'Permissions',
@@ -571,6 +579,17 @@ const UI_STRINGS = {
     snoozed: 'Pospuesto',
     voice: 'Voz',
     theme: 'Tema',
+    appearance: 'Apariencia',
+    themeSystem: 'Sistema',
+    fontStyle: 'Estilo de letra',
+    fontDefault: 'Predeterminada',
+    fontSystem: 'Sistema',
+    textSize: 'Tamaño del texto',
+    textSmaller: 'Más pequeño',
+    textSmallest: 'El más pequeño',
+    textSizeDefault: 'Predeterminado',
+    textLarger: 'Más grande',
+    textLargest: 'El más grande',
     language: 'Idioma',
     notificationAlerts: 'Alertas de notificación',
     alertsPermissions: 'Alertas y permisos del teléfono',
@@ -747,17 +766,6 @@ const UI_STRINGS = {
     iosStep3: 'En Safari, toca el botón Compartir > Añadir a la pantalla de inicio para la mejor experiencia independiente.',
     theme_light: 'Claro',
     theme_dark: 'Oscuro',
-    theme_ogshine: 'Aurora',
-    theme_peach: 'Albaricoque',
-    theme_midnight: 'Puerto',
-    theme_lilac: 'Iris',
-    theme_dusk: 'Brasa',
-    theme_seafoam: 'Helecho',
-    theme_graphite: 'Pizarra',
-    theme_daybreak: 'Cobalto',
-    theme_sherbet: 'Flor',
-    theme_paper: 'Lino',
-    theme_carbon: 'Ónix',
     detected: 'Detectado',
     tapToApply: 'Toca para aplicar',
     permissions: 'Permisos',
@@ -799,6 +807,17 @@ const UI_STRINGS = {
     snoozed: 'Reporté',
     voice: 'Voix',
     theme: 'Thème',
+    appearance: 'Apparence',
+    themeSystem: 'Système',
+    fontStyle: 'Style de police',
+    fontDefault: 'Par défaut',
+    fontSystem: 'Système',
+    textSize: 'Taille du texte',
+    textSmaller: 'Plus petit',
+    textSmallest: 'Le plus petit',
+    textSizeDefault: 'Par défaut',
+    textLarger: 'Plus grand',
+    textLargest: 'Le plus grand',
     language: 'Langue',
     notificationAlerts: 'Alertes de notification',
     alertsPermissions: 'Alertes et autorisations téléphone',
@@ -975,17 +994,6 @@ const UI_STRINGS = {
     iosStep3: 'Dans Safari, appuyez sur Partager > Sur l’écran d’accueil pour la meilleure expérience.',
     theme_light: 'Clair',
     theme_dark: 'Sombre',
-    theme_ogshine: 'Aurore',
-    theme_peach: 'Abricot',
-    theme_midnight: 'Port',
-    theme_lilac: 'Iris',
-    theme_dusk: 'Braise',
-    theme_seafoam: 'Fougère',
-    theme_graphite: 'Ardoise',
-    theme_daybreak: 'Cobalt',
-    theme_sherbet: 'Fleur',
-    theme_paper: 'Lin',
-    theme_carbon: 'Onyx',
     detected: 'Détecté',
     tapToApply: 'Appuyez pour appliquer',
     permissions: 'Autorisations',
@@ -1027,6 +1035,17 @@ const UI_STRINGS = {
     snoozed: 'Verschoben',
     voice: 'Stimme',
     theme: 'Design',
+    appearance: 'Darstellung',
+    themeSystem: 'System',
+    fontStyle: 'Schriftstil',
+    fontDefault: 'Standard',
+    fontSystem: 'System',
+    textSize: 'Textgröße',
+    textSmaller: 'Kleiner',
+    textSmallest: 'Am kleinsten',
+    textSizeDefault: 'Standard',
+    textLarger: 'Größer',
+    textLargest: 'Am größten',
     language: 'Sprache',
     notificationAlerts: 'Benachrichtigungsalarme',
     alertsPermissions: 'Alarme & Geräteberechtigungen',
@@ -1203,17 +1222,6 @@ const UI_STRINGS = {
     iosStep3: 'In Safari auf Teilen tippen > Zum Home-Bildschirm für das beste App-Erlebnis.',
     theme_light: 'Hell',
     theme_dark: 'Dunkel',
-    theme_ogshine: 'Aurora',
-    theme_peach: 'Aprikose',
-    theme_midnight: 'Hafen',
-    theme_lilac: 'Iris',
-    theme_dusk: 'Glut',
-    theme_seafoam: 'Farn',
-    theme_graphite: 'Schiefer',
-    theme_daybreak: 'Kobalt',
-    theme_sherbet: 'Blüte',
-    theme_paper: 'Leinen',
-    theme_carbon: 'Onyx',
     detected: 'Erkannt',
     tapToApply: 'Tippen zum Anwenden',
     permissions: 'Berechtigungen',
@@ -1255,6 +1263,17 @@ const UI_STRINGS = {
     snoozed: 'Adiado',
     voice: 'Voz',
     theme: 'Tema',
+    appearance: 'Aparência',
+    themeSystem: 'Sistema',
+    fontStyle: 'Estilo da fonte',
+    fontDefault: 'Padrão',
+    fontSystem: 'Sistema',
+    textSize: 'Tamanho do texto',
+    textSmaller: 'Menor',
+    textSmallest: 'O menor',
+    textSizeDefault: 'Padrão',
+    textLarger: 'Maior',
+    textLargest: 'O maior',
     language: 'Idioma',
     notificationAlerts: 'Alertas de notificação',
     alertsPermissions: 'Alertas e permissões',
@@ -1431,17 +1450,6 @@ const UI_STRINGS = {
     iosStep3: 'No Safari, toque no botão Compartilhar > Adicionar à Tela de Início para ter a melhor experiência.',
     theme_light: 'Claro',
     theme_dark: 'Escuro',
-    theme_ogshine: 'Aurora',
-    theme_peach: 'Damasco',
-    theme_midnight: 'Porto',
-    theme_lilac: 'Íris',
-    theme_dusk: 'Brasa',
-    theme_seafoam: 'Samambaia',
-    theme_graphite: 'Ardósia',
-    theme_daybreak: 'Cobalto',
-    theme_sherbet: 'Flor',
-    theme_paper: 'Linho',
-    theme_carbon: 'Ônix',
     detected: 'Detectado',
     tapToApply: 'Toque para aplicar',
     permissions: 'Permissões',
@@ -2480,20 +2488,8 @@ if ('speechSynthesis' in window) {
 const THEMES = {
   light:    { name: 'Light',   bg: '#FAFAF7', surface: '#FFFFFF', ink: '#1C1B1A', accent: '#3D6C42' },
   dark:     { name: 'Dark',    bg: '#1C1B1A', surface: '#262523', ink: '#EDEBE7', accent: '#A8C790', dark: true },
-  ogshine:  { name: 'Aurora',  bg: '#0A0A0A', surface: '#141414', ink: '#F2F2F2', accent: '#2EE6A8', dark: true },
-  peach:    { name: 'Apricot', bg: '#FBEAE3', surface: '#FFF8F5', ink: '#3A2A24', accent: '#BC4E2B' },
-  midnight: { name: 'Harbor',  bg: '#121A33', surface: '#1B2547', ink: '#E8EAF2', accent: '#8B9CFF', dark: true },
-  lilac:    { name: 'Iris',    bg: '#EDEAFB', surface: '#F8F6FE', ink: '#2A2440', accent: '#7356EC' },
-  dusk:     { name: 'Ember',   bg: '#1B1222', surface: '#271931', ink: '#F2E9F4', accent: '#F09A6C', dark: true },
-  seafoam:  { name: 'Fern',    bg: '#E4F0E9', surface: '#F6FBF8', ink: '#1E3A30', accent: '#198058' },
-  graphite: { name: 'Slate',   bg: '#17181A', surface: '#212226', ink: '#E8E9EB', accent: '#AEB7C4', dark: true },
-  daybreak: { name: 'Cobalt',  bg: '#EEF1FA', surface: '#FBFCFE', ink: '#232A3F', accent: '#3865D8' },
-  sherbet:  { name: 'Blossom', bg: '#FBECEF', surface: '#FEF7F9', ink: '#42222E', accent: '#CB3060' },
-  paper:    { name: 'Linen',   bg: '#F3EDE2', surface: '#FBF8F2', ink: '#3D3428', accent: '#8E5A35' },
-  carbon:   { name: 'Onyx',    bg: '#101314', surface: '#181C1E', ink: '#E9EDEC', accent: '#7FA3D9', dark: true },
 };
-/* theme grid order (Auto is prepended by the UI): light/dark alternating */
-const THEME_ORDER = ['light', 'dark', 'peach', 'ogshine', 'lilac', 'midnight', 'seafoam', 'dusk', 'daybreak', 'graphite', 'sherbet', 'carbon', 'paper'];
+const FONT_SCALES = [0.9, 1, 1.1, 1.2];
 function hexToRgb(hex) {
   const h = hex.replace('#', '');
   return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -2535,8 +2531,19 @@ function themeDef() {
 }
 function themeLabel(key) {
   const k = key || state.settings.theme || 'system';
-  if (k === 'system') return T('autoTheme');
+  if (k === 'system') return T('themeSystem') || 'System';
   return T('theme_' + k) || (THEMES[k] ? THEMES[k].name : k);
+}
+function fontStep() {
+  const n = Math.round(Number(state.settings.fontStep));
+  if (!Number.isFinite(n)) return 1;
+  return Math.max(0, Math.min(FONT_SCALES.length - 1, n));
+}
+function applyAppearance() {
+  applyTheme();
+  const root = document.documentElement;
+  root.setAttribute('data-font', state.settings.fontStyle === 'system' ? 'system' : 'default');
+  root.style.setProperty('--font-scale', String(FONT_SCALES[fontStep()]));
 }
 function applyTheme() {
   const el = document.documentElement;
@@ -2582,7 +2589,7 @@ function applyTheme() {
 
 function handleSystemThemeChange() {
   if ((state.settings.theme || 'system') === 'system') {
-    applyTheme();
+    applyAppearance();
     const cur = navStack[navStack.length - 1];
     if (cur && (cur.name === 'theme' || cur.name === 'settings' || cur.name === 'home')) render();
   }
@@ -4742,7 +4749,7 @@ function screenSettings() {
       <div class="screen-scroll" style="padding-bottom:40px;padding-top:8px;">
         ${banner}
         <div class="settings-row" data-action="go-voice" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.volume(18)}</span><span>${T('voice')}</span></span><span class="row-end"><span class="value">${esc(speech.voiceLabel())}</span>${I.arrow(15)}</span></div>
-        <div class="settings-row" data-action="go-theme" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.palette(18)}</span><span>${T('theme')}</span></span><span class="row-end"><span class="value">${themeLabel(s.theme || 'system')}</span>${I.arrow(15)}</span></div>
+        <div class="settings-row" data-action="go-theme" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.palette(18)}</span><span>${T('appearance') || 'Appearance'}</span></span><span class="row-end"><span class="value">${themeLabel(s.theme || 'system')}</span>${I.arrow(15)}</span></div>
         <div class="settings-row" data-action="open-language" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.globe(18)}</span><span>${T('language')}</span></span><span class="row-end"><span class="value">${LANGUAGES[s.lang || 'en'] || 'English'}</span>${I.arrow(15)}</span></div>
         <div class="settings-row" data-action="go-permissions" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.shield(18)}</span><span>${T('permissions')}</span></span><span class="row-end"><span class="value">${T('manage')}</span>${I.arrow(15)}</span></div>
         <div class="settings-row" data-action="go-about" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.info(18)}</span><span>${T('aboutRecall')}</span></span><span class="row-end"><span class="value">${I.arrow(15)}</span></span></div>
@@ -4755,32 +4762,34 @@ function screenSettings() {
    ============================================================ */
 function themeBodyHTML() {
   const cur = state.settings.theme || 'system';
-  const card = k => {
-    const t = THEMES[k];
-    const [ir, ig, ib] = hexToRgb(t.ink);
-    const label = themeLabel(k);
-    return `<button class="theme-card ${cur === k ? 'selected' : ''}" data-action="pick-theme" data-val="${k}" style="--tc-accent:${t.accent}" aria-label="Theme ${label}">
-      <span class="tc-preview" style="background:${t.bg}">
-        <span class="tc-bar" style="background:rgba(${ir}, ${ig}, ${ib}, .92)"></span>
-        <span class="tc-bar short" style="background:rgba(${ir}, ${ig}, ${ib}, .35)"></span>
-        <span class="tc-square" style="background:${t.accent}"></span>
-      </span>
-      <span class="tc-label">${label}</span>
-      ${cur === k ? `<span class="tc-check">${I.check(12)}</span>` : ''}
-    </button>`;
-  };
-  /* Auto (device theme) first, then every theme */
-  const autoCard = `<button class="theme-card ${cur === 'system' ? 'selected' : ''}" data-action="pick-theme" data-val="system" aria-label="Theme ${T('autoTheme')}">
-    <span class="tc-preview tc-auto">
-      <span class="tc-split"></span>
-      <span class="tc-strong tc-th">${I.sun(16)}</span>
-      <span class="tc-strong tc-mo">${I.moon(16)}</span>
-    </span>
-    <span class="tc-label">${T('autoTheme')}</span>
-    ${cur === 'system' ? `<span class="tc-check">${I.check(12)}</span>` : ''}
-  </button>`;
+  const font = state.settings.fontStyle === 'system' ? 'system' : 'default';
+  const step = fontStep();
+  const sizeLabels = [T('textSmallest'), T('textSizeDefault'), T('textLarger'), T('textLargest')];
+  const choice = (action, val, label, selected) => `<button class="appearance-choice ${selected ? 'selected' : ''}" data-action="${action}" data-val="${val}">${esc(label)}</button>`;
   return `
-    <div class="theme-grid">${autoCard}${THEME_ORDER.map(card).join('')}</div>`;
+    <div class="appearance-block">
+      <div class="field-label">${esc(T('theme'))}</div>
+      <div class="appearance-choices">
+        ${choice('pick-theme', 'system', themeLabel('system'), cur === 'system')}
+        ${choice('pick-theme', 'light', themeLabel('light'), cur === 'light')}
+        ${choice('pick-theme', 'dark', themeLabel('dark'), cur === 'dark')}
+      </div>
+    </div>
+    <div class="appearance-block">
+      <div class="field-label">${esc(T('fontStyle') || 'Font style')}</div>
+      <div class="appearance-choices">
+        ${choice('pick-font', 'default', T('fontDefault') || 'Default', font === 'default')}
+        ${choice('pick-font', 'system', T('fontSystem') || 'System', font === 'system')}
+      </div>
+    </div>
+    <div class="appearance-block">
+      <div class="field-label">${esc(T('textSize') || 'Text size')}</div>
+      <div class="text-size-row">
+        <button class="text-size-btn" data-action="font-smaller" aria-label="${esc(T('textSmaller') || 'Smaller')}" ${step === 0 ? 'disabled' : ''}>−</button>
+        <span class="text-size-value">${esc(sizeLabels[step] || '')}</span>
+        <button class="text-size-btn" data-action="font-larger" aria-label="${esc(T('textLarger') || 'Larger')}" ${step === FONT_SCALES.length - 1 ? 'disabled' : ''}>+</button>
+      </div>
+    </div>`;
 }
 
 /* ============================================================
@@ -4791,7 +4800,7 @@ function screenTheme() {
     <div class="screen" data-screen="theme">
       <div class="app-header">
         <button class="round-btn" data-action="back" aria-label="Back">${I.back(18)}</button>
-        <span class="screen-title">${T('theme')}</span>
+        <span class="screen-title">${T('appearance') || 'Appearance'}</span>
         <span class="header-spacer"></span>
       </div>
       <div class="screen-scroll" style="padding-top:8px;padding-bottom:40px;">${themeBodyHTML()}</div>
@@ -6693,10 +6702,24 @@ screensEl.addEventListener('click', e => {
   if (!el) return;
   const a = el.dataset.action;
   if (a === 'pick-theme') {
-    state.settings.theme = el.dataset.val || 'system';
+    const nextTheme = el.dataset.val || 'system';
+    state.settings.theme = (nextTheme === 'light' || nextTheme === 'dark') ? nextTheme : 'system';
     state.settings.themeExplicit = true;
     save();
-    applyTheme();
+    applyAppearance();
+    render();
+  }
+  else if (a === 'pick-font') {
+    state.settings.fontStyle = el.dataset.val === 'system' ? 'system' : 'default';
+    save();
+    applyAppearance();
+    render();
+  }
+  else if (a === 'font-smaller' || a === 'font-larger') {
+    const delta = a === 'font-larger' ? 1 : -1;
+    state.settings.fontStep = Math.max(0, Math.min(FONT_SCALES.length - 1, fontStep() + delta));
+    save();
+    applyAppearance();
     render();
   }
   else if (a === 'pick-personality') {
@@ -7034,7 +7057,7 @@ screensEl.addEventListener('keydown', e => {
 
 /* ---------- boot ---------- */
 if ('Notification' in window && Notification.permission === 'granted') state.settings.notifications = true;
-applyTheme();
+applyAppearance();
 speech.initNative();
 voicePackManager.init();
 syncAllNativeReminders();
