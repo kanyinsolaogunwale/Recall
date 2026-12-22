@@ -8,7 +8,7 @@ Open `brand/saidgently-brand-guidelines.html` for the visual book. Use Download 
 
 SaidGently. Said Gently, written as one word. Domain `saidgently.com`. Handle `@saidgently` everywhere except TikTok. TikTok handle `@saidgentlyapp`.
 
-The product speaks one reminder and stops. The name says that. Most reminder brands use a checkmark and a loud color (Todoist red, TickTick amber, Any.do and Things blue). SaidGently uses a reminder card written in sound waves, and a quiet clay, so it reads as a spoken reminder, not a score.
+The product speaks one reminder and stops. The name says that. Most reminder brands use a checkmark and a loud color (Todoist red, TickTick amber, Any.do and Things blue). SaidGently uses a reminder card drawn by a sound wave, and a quiet clay, so it reads as a spoken reminder, not a score.
 
 `saidgently.com` was unregistered at the .com registry on 21 December 2026, so Hostinger can register it. Their checker needs an account token. The registry result is the one that counts.
 
@@ -16,7 +16,7 @@ The product speaks one reminder and stops. The name says that. Most reminder bra
 
 ## Mark
 
-A cream reminder card on a Voice Clay squircle. The writing on the card is drawn as sound waves. It means the app speaks one reminder.
+A cream sound wave on a Voice Clay squircle. The wave draws a reminder card. It means the app speaks one reminder.
 
 Files in `brand/assets/`:
 
@@ -26,7 +26,7 @@ Files in `brand/assets/`:
 - `saidgently-symbol.svg` card alone
 - `saidgently-lockup.svg` mark plus the name
 
-Do not add a check, a bell, a second color, an outline, or a shadow. Do not redraw the card or the waves.
+Do not add a check, a bell, a second color, or a shadow. Do not redraw the wave.
 
 ## Color
 

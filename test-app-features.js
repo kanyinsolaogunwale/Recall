@@ -387,7 +387,7 @@ if (!appJs.includes('task = cleanTaskPrompt(task)')) {
 }
 
 // 29. Test Auto Theme (Device Default)
-const defaultsMatch = appJs.match(/const defaults = \(\) => \(([\s\S]*?)\);\nlet state/);
+const defaultsMatch = appJs.match(/const defaults = \(\) => \(([\s\S]*?)\);\r?\nlet state/);
 if (!defaultsMatch) throw new Error('Could not extract defaults() from app.js');
 const testDefaults = new Function(`return (${defaultsMatch[1]});`)();
 if (testDefaults.settings.theme !== 'system') {
@@ -418,8 +418,11 @@ if (THEMES.dark.bg !== '#241C19' || THEMES.dark.ink !== '#FBF6F1') {
 if (!appCss.includes("font-family:'Fraunces',Georgia,serif") || !appCss.includes('.greeting{font-family:') || !appCss.includes('.screen-title{font-family:')) {
   throw new Error('Titles are not set in Fraunces');
 }
-if (!appJs.includes('fill="#C4624E"') || !appJs.includes('fill="#FBF6F1"')) {
-  throw new Error('App seal is not the SaidGently clay mark');
+if (!appJs.includes('fill="#C4624E"') || !appJs.includes('stroke="#FBF6F1"') || !appJs.includes('M196.0 104.0')) {
+  throw new Error('App seal is not the SaidGently sound-wave reminder card');
+}
+if (appJs.includes('M156 92h148l80 80v220')) {
+  throw new Error('App seal still uses the folded note mark');
 }
 if (!appJs.includes("T('appearance')") || !appJs.includes("'pick-font'") || !appJs.includes('data-action="font-larger"')) {
   throw new Error('Appearance page is missing theme, font style, or text size controls');
