@@ -786,6 +786,13 @@ console.log('  ✓ Multilingual test audio, weekly reflection insights, and Thou
 if (!appJs.includes('function screenVault(') || !appJs.includes("cur.name === 'vault'") || !appJs.includes("a === 'go-vault'")) {
   throw new Error('Thought Vault is missing its own page');
 }
+if (!appJs.includes('data-action="nav-vault"') || !appJs.includes("a === 'nav-vault'")) {
+  throw new Error('Thought Vault is missing from the bottom nav');
+}
+const vaultFn = appJs.slice(appJs.indexOf('function screenVault('), appJs.indexOf('function screenHome('));
+if (vaultFn.includes('data-action="back"')) {
+  throw new Error('Thought Vault should stay a main tab, without a back button');
+}
 if (appJs.includes('renderThoughtVaultHTML(') || /screenHome[\s\S]*thought-item/.test(appJs.slice(appJs.indexOf('function screenHome('), appJs.indexOf('function screenVault(')))) {
   throw new Error('Thought Vault list is still rendered on the home screen');
 }

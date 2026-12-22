@@ -230,7 +230,9 @@ const I = {
     <path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/>
   </svg>`,
 
-  bookmark: (s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  bookmark: (s = 16, filled = false) => filled ? `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">
+    <path d="M6 3.5h12A1.5 1.5 0 0 1 19.5 5v15.2a.8.8 0 0 1-1.28.64L12 16.1l-6.22 4.74A.8.8 0 0 1 4.5 20.2V5A1.5 1.5 0 0 1 6 3.5z"/>
+  </svg>` : `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
   </svg>`,
 

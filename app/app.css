@@ -222,43 +222,43 @@ html[data-font="system"] .detail-head h1{
   transform-box:fill-box;
   transform-origin:center;
 }
-.empty-seeker .seeker-head{transform-origin:center 78%;}
-.empty-seeker .seeker-glass{transform-origin:18% 82%;}
-.empty-seeker .seeker-body{animation:seekerBody 10s ease-in-out infinite;}
-.empty-seeker .seeker-head{animation:seekerLook 10s ease-in-out infinite;}
-.empty-seeker .seeker-eyes{animation:seekerEyes 10s ease-in-out infinite;}
-.empty-seeker .seeker-glass{animation:seekerGlass 10s ease-in-out infinite;}
-.empty-seeker .seeker-brow-r{animation:seekerBrow 10s ease-in-out infinite;}
+.empty-seeker .seeker-head{transform-origin:76px 78px;transform-box:view-box;}
+.empty-seeker .seeker-glass{transform-origin:94px 100px;transform-box:view-box;}
+.empty-seeker .seeker-eyes{transform-box:fill-box;}
+.empty-seeker .seeker-body{animation:seekerBody 8s ease-in-out infinite;}
+.empty-seeker .seeker-head{animation:seekerLook 8s ease-in-out infinite;}
+.empty-seeker .seeker-eyes{animation:seekerEyes 8s ease-in-out infinite;}
+.empty-seeker .seeker-glass{animation:seekerGlass 8s ease-in-out infinite;}
+.empty-seeker .seeker-brow-r{animation:seekerBrow 8s ease-in-out infinite;}
 @keyframes seekerBody{
-  0%, 100%{transform:translateY(0) rotate(0deg);}
-  22%{transform:translateY(0) rotate(-1.5deg);}
-  48%{transform:translateY(0) rotate(0deg);}
-  70%{transform:translateY(-2px) rotate(1.6deg);}
-  86%{transform:translateY(0) rotate(0deg);}
+  0%, 100%{transform:translateY(0);}
+  28%{transform:translateY(-1.5px);}
+  56%{transform:translateY(0);}
+  78%{transform:translateY(-1px);}
 }
 @keyframes seekerLook{
-  0%, 100%{transform:rotate(0deg);}
-  16%{transform:rotate(-9deg);}
-  34%{transform:rotate(-9deg);}
-  52%{transform:rotate(8deg);}
-  68%{transform:rotate(8deg);}
-  84%{transform:rotate(-2deg);}
+  0%, 100%{transform:rotate(8deg);}
+  16%{transform:rotate(12deg);}
+  34%{transform:rotate(4deg);}
+  52%{transform:rotate(-6deg);}
+  70%{transform:rotate(-10deg);}
+  86%{transform:rotate(2deg);}
 }
 @keyframes seekerEyes{
-  0%, 100%{transform:translateX(0);}
-  16%{transform:translateX(-2.4px);}
-  34%{transform:translateX(-2.4px);}
-  52%{transform:translateX(2.2px);}
-  68%{transform:translateX(2.2px);}
-  84%{transform:translateX(0);}
+  0%, 100%{transform:translate(1.8px, -1px);}
+  16%{transform:translate(2.4px, -1.8px);}
+  34%{transform:translate(1.2px, -2.2px);}
+  52%{transform:translate(-1.4px, 0.2px);}
+  70%{transform:translate(-2.2px, 0.8px);}
+  86%{transform:translate(0.4px, 0);}
 }
 @keyframes seekerGlass{
-  0%, 100%{transform:rotate(-6deg) translate(0, 0);}
-  18%{transform:rotate(-16deg) translate(-3px, 2px);}
-  36%{transform:rotate(-10deg) translate(-1px, 1px);}
-  54%{transform:rotate(12deg) translate(4px, -3px);}
-  70%{transform:rotate(6deg) translate(2px, -1px);}
-  86%{transform:rotate(-4deg) translate(0, 0);}
+  0%, 100%{transform:rotate(-4deg) translate(0, 0);}
+  16%{transform:rotate(-18deg) translate(-2px, -6px);}
+  34%{transform:rotate(-28deg) translate(-8px, -10px);}
+  52%{transform:rotate(8deg) translate(2px, 2px);}
+  70%{transform:rotate(24deg) translate(4px, 8px);}
+  86%{transform:rotate(6deg) translate(1px, 2px);}
 }
 @keyframes seekerBrow{
   0%, 100%{transform:translateY(0);}
@@ -939,7 +939,7 @@ html[data-font="system"] .detail-head h1{
   padding:0 14px 0 12px;
 }
 .bnav-tab.active .bnav-label{
-  max-width:85px;
+  max-width:112px;
   opacity:1;
   margin-left:7px;
   color:var(--accent);

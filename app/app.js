@@ -8,30 +8,30 @@
    The empty-state seeker is a custom illustration, kept here. */
 const IL = {
   seeker: `<svg class="empty-seeker" width="128" height="128" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <ellipse cx="74" cy="148" rx="34" ry="5" fill="var(--accent-soft)"/>
+    <ellipse cx="78" cy="149" rx="32" ry="4.5" fill="var(--accent-soft)"/>
     <g class="seeker-body">
-      <ellipse cx="60" cy="136" rx="9" ry="5" fill="var(--accent)"/>
-      <ellipse cx="84" cy="136" rx="9" ry="5" fill="var(--accent)"/>
-      <path d="M50 98c0-9 10-16 24-16s24 7 24 16v20c0 11-10 17-24 17s-24-6-24-17V98z" fill="var(--accent)"/>
-      <path d="M52 106c-8 4-12 11-10 17" stroke="var(--accent)" stroke-width="8" stroke-linecap="round"/>
+      <ellipse cx="64" cy="138" rx="8" ry="4.5" fill="var(--accent)"/>
+      <ellipse cx="86" cy="138" rx="8" ry="4.5" fill="var(--accent)"/>
+      <path d="M54 96c0-8 8-14 22-14s22 6 22 14v22c0 10-9 16-22 16s-22-6-22-16V96z" fill="var(--accent)"/>
+      <path d="M56 104c-7 3-11 9-9 15" stroke="var(--accent)" stroke-width="7.5" stroke-linecap="round"/>
       <g class="seeker-head">
-        <circle cx="74" cy="60" r="27" fill="var(--accent)"/>
-        <path class="seeker-brow" d="M60 49c3.5-3.2 9-3 12.5.4" stroke="var(--on-accent)" stroke-width="2.3" stroke-linecap="round"/>
-        <path class="seeker-brow seeker-brow-r" d="M78 47.5c4-2.4 9.2-1.2 12 2.2" stroke="var(--on-accent)" stroke-width="2.3" stroke-linecap="round"/>
+        <circle cx="76" cy="58" r="24" fill="var(--accent)"/>
+        <path class="seeker-brow" d="M63 48c3-2.6 7.6-2.4 10.4.4" stroke="var(--on-accent)" stroke-width="2.2" stroke-linecap="round"/>
+        <path class="seeker-brow seeker-brow-r" d="M80 47c3.4-2 7.8-1 10.2 2" stroke="var(--on-accent)" stroke-width="2.2" stroke-linecap="round"/>
         <g class="seeker-eyes">
-          <ellipse cx="65" cy="60" rx="4" ry="4.8" fill="var(--on-accent)"/>
-          <ellipse cx="84" cy="60" rx="4" ry="4.8" fill="var(--on-accent)"/>
-          <circle cx="66.6" cy="58.8" r="1.5" fill="var(--accent)"/>
-          <circle cx="85.6" cy="58.8" r="1.5" fill="var(--accent)"/>
+          <ellipse cx="68" cy="58" rx="3.6" ry="4.4" fill="var(--on-accent)"/>
+          <ellipse cx="85" cy="58" rx="3.6" ry="4.4" fill="var(--on-accent)"/>
+          <circle cx="69.3" cy="56.8" r="1.35" fill="var(--accent)"/>
+          <circle cx="86.3" cy="56.8" r="1.35" fill="var(--accent)"/>
         </g>
-        <path d="M68 73.5c2.2-.2 5.2.8 7.4.2" stroke="var(--on-accent)" stroke-width="2.3" stroke-linecap="round"/>
+        <path d="M70 70c2.4.8 6.2.8 8.6 0" stroke="var(--on-accent)" stroke-width="2.2" stroke-linecap="round"/>
       </g>
       <g class="seeker-glass">
-        <path d="M94 102c12-4 24-2 32 8" stroke="var(--accent)" stroke-width="8" stroke-linecap="round"/>
-        <circle cx="128" cy="112" r="5.2" fill="var(--accent)"/>
-        <circle cx="128" cy="78" r="15" fill="var(--accent-soft)" stroke="var(--ink)" stroke-width="3.2"/>
-        <path d="M128 93v16" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>
-        <path d="M121 71c3-2.6 7.4-3.2 11-1.6" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" opacity=".45"/>
+        <path d="M94 100c8-2 16-8 22-16" stroke="var(--accent)" stroke-width="7.5" stroke-linecap="round"/>
+        <circle cx="118" cy="82" r="5" fill="var(--accent)"/>
+        <circle cx="128" cy="62" r="14" fill="var(--surface)" stroke="var(--ink)" stroke-width="3"/>
+        <path d="M128 76v12" stroke="var(--ink)" stroke-width="3.6" stroke-linecap="round"/>
+        <path d="M121.5 56c2.6-2.2 6.4-2.8 9.6-1.4" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round" opacity=".4"/>
       </g>
     </g>
   </svg>`,
@@ -4274,11 +4274,9 @@ function screenVault() {
   return { label: 'vault', html: `
     <div class="screen" data-screen="vault">
       <div class="app-header">
-        <button class="round-btn" data-action="back" aria-label="Back">${I.back(18)}</button>
         <span class="screen-title">${esc(T('savedThoughts') || 'Thought Vault')}</span>
-        <span class="header-spacer" style="background:none;border:none;"></span>
       </div>
-      <div class="screen-scroll" style="padding-bottom:40px;">
+      <div class="screen-scroll" style="padding-bottom:116px;padding-top:8px;">
         ${body}
       </div>
     </div>` };
@@ -5542,6 +5540,11 @@ function renderBottomNav() {
         <span class="bnav-ic bnav-ic-filled">${I.home(20, true)}</span>
         <span class="bnav-label">${T('home')}</span>
       </button>
+      <button class="bnav-tab" data-tab="vault" data-action="nav-vault" aria-label="${T('savedThoughts') || 'Thought Vault'}">
+        <span class="bnav-ic bnav-ic-outline">${I.bookmark(20, false)}</span>
+        <span class="bnav-ic bnav-ic-filled">${I.bookmark(20, true)}</span>
+        <span class="bnav-label">${T('savedThoughts') || 'Thought Vault'}</span>
+      </button>
       <button class="bnav-tab" data-tab="week" data-action="nav-week" aria-label="${T('reflect')}">
         <span class="bnav-ic bnav-ic-outline">${I.sparkle(20, false)}</span>
         <span class="bnav-ic bnav-ic-filled">${I.sparkle(20, true)}</span>
@@ -5578,7 +5581,6 @@ function updateBottomNav() {
                             curName === 'timing' ||
                             curName === 'about' ||
                             curName === 'permissions' ||
-                            curName === 'vault' ||
                             curName === 'active' ||
                             !!active;
 
@@ -5591,6 +5593,7 @@ function updateBottomNav() {
   navEl.querySelectorAll('.bnav-tab').forEach(tab => {
     const tabName = tab.dataset.tab;
     const isActive = (tabName === 'home' && curName === 'home') ||
+                     (tabName === 'vault' && curName === 'vault') ||
                      (tabName === 'focus' && curName === 'focus') ||
                      (tabName === 'week' && curName === 'week') ||
                      (tabName === 'settings' && curName === 'settings');
@@ -5620,6 +5623,11 @@ if (bNavEl) {
     }
     else if (a === 'nav-create') {
       openCreateMenuSheet();
+    }
+    else if (a === 'nav-vault') {
+      const cur = navStack[navStack.length - 1];
+      if (cur && cur.name === 'vault') return;
+      go('vault');
     }
     else if (a === 'nav-week') {
       const cur = navStack[navStack.length - 1];
