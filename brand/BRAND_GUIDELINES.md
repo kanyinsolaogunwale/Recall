@@ -6,27 +6,27 @@ Open `brand/saidgently-brand-guidelines.html` for the visual book. Use Download 
 
 ## Name
 
-SaidGently. Said Gently, written as one word. Domain `saidgently.com`. Handle `@saidgently`.
+SaidGently. Said Gently, written as one word. Domain `saidgently.com`. Handle `@saidgently` everywhere except TikTok. TikTok handle `@saidgentlyapp`.
 
-The product speaks one reminder and stops. The name says that. Most reminder brands use a checkmark and a loud color (Todoist red, TickTick amber, Any.do and Things blue). SaidGently uses a sound wave and a quiet clay, so it reads as a voice, not a score.
+The product speaks one reminder and stops. The name says that. Most reminder brands use a checkmark and a loud color (Todoist red, TickTick amber, Any.do and Things blue). SaidGently uses a reminder card written in sound waves, and a quiet clay, so it reads as a spoken reminder, not a score.
 
 `saidgently.com` was unregistered at the .com registry on 21 December 2026, so Hostinger can register it. Their checker needs an account token. The registry result is the one that counts.
 
-`@saidgently` had no account on YouTube, Pinterest, Facebook, LinkedIn, or Bluesky. TikTok already has `@saidgently`. X, Instagram, and Threads could not be confirmed. Register the name before announcing it.
+`@saidgently` had no account on YouTube, Pinterest, Facebook, LinkedIn, or Bluesky. TikTok already has `@saidgently`, so TikTok uses `@saidgentlyapp`. X, Instagram, and Threads could not be confirmed. Register the name before announcing it.
 
 ## Mark
 
-A cream sound wave on a Voice Clay squircle. It means the app speaks one thing.
+A cream reminder card on a Voice Clay squircle. The writing on the card is drawn as sound waves. It means the app speaks one reminder.
 
 Files in `brand/assets/`:
 
 - `saidgently-mark.svg` app icon and avatar
 - `saidgently-mark-ink.svg` same mark on ink
 - `saidgently-mark-maskable.svg` full-bleed icon
-- `saidgently-symbol.svg` wave alone
+- `saidgently-symbol.svg` card alone
 - `saidgently-lockup.svg` mark plus the name
 
-Do not add a check, a bell, a second color, an outline, or a shadow. Do not redraw the wave.
+Do not add a check, a bell, a second color, an outline, or a shadow. Do not redraw the card or the waves.
 
 ## Color
 

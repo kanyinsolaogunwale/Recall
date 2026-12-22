@@ -274,7 +274,7 @@ public class RecallAlarmService extends Service {
         String voiceURI = intent.getStringExtra(RecallAlarmReceiver.EXTRA_REMINDER_VOICE_URI);
         String personalityKey = intent.getStringExtra(RecallAlarmReceiver.EXTRA_REMINDER_PERSONALITY);
 
-        if (task == null || task.isEmpty()) task = "Recall Reminder";
+        if (task == null || task.isEmpty()) task = "SaidGently Reminder";
         if (body == null || body.isEmpty()) body = task;
         if (speechText == null || speechText.isEmpty()) speechText = body;
         if (lang == null || lang.isEmpty()) lang = "en-US";
@@ -300,7 +300,7 @@ public class RecallAlarmService extends Service {
 
         Notification notification = new NotificationCompat.Builder(this, RecallAlarmReceiver.CHANNEL_ID)
             .setSmallIcon(getApplicationInfo().icon)
-            .setContentTitle("Recall")
+            .setContentTitle("SaidGently")
             .setContentText(body)
             .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
             .setPriority(NotificationCompat.PRIORITY_MAX)
@@ -1097,7 +1097,7 @@ public class RecallWakeService extends Service {
 
         Notification notif = new NotificationCompat.Builder(this, WAKE_CHANNEL_ID)
             .setSmallIcon(getApplicationInfo().icon)
-            .setContentTitle("Recall Voice Wake Active")
+            .setContentTitle("SaidGently Voice Wake Active")
             .setContentText("Say Hey Recall anytime to open and add a reminder")
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setOngoing(true)
@@ -1429,7 +1429,7 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
     public void scheduleAlarm(PluginCall call) {
         String id = call.getString("id", "");
         Long when = call.getLong("when", 0L);
-        String task = call.getString("task", "Recall Reminder");
+        String task = call.getString("task", "SaidGently Reminder");
         String body = call.getString("body", task);
         String speechText = call.getString("speechText", body);
         String lang = call.getString("lang", "en-US");
