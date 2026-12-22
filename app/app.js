@@ -4128,10 +4128,13 @@ const histD = () => (history.state && typeof history.state.d === 'number' ? hist
 function pushHist() {
   try { history.pushState({ d: navStack.length - 1 }, ''); } catch (e) {}
 }
-/* collapse every entry the app pushed, back to the root entry */
+/* collapse every entry the app pushed, back to the root entry.
+   history.go past the first entry closes the Android activity, so only walk
+   back when this WebView actually has that many entries. */
 function historyRoot() {
   const d = histD();
-  if (d > 0) { try { history.go(-d); } catch (e) {} }
+  if (d > 0 && window.history.length > d) { try { history.go(-d); } catch (e) {} return; }
+  try { history.replaceState({ d: 0 }, ''); } catch (e) {}
 }
 
 let lastNavAt = 0, lastBackAt = 0;
@@ -4156,8 +4159,8 @@ function backTo(name) {
    relabel the current entry so the browser stays in step */
 function stepHist(steps) {
   const n = Math.min(steps, histD());
-  if (n > 0) { try { history.go(-n); } catch (e) {} return; }
-  try { history.replaceState({ d: navStack.length - 1 }, ''); } catch (e) {}
+  if (n > 0 && window.history.length > n) { try { history.go(-n); } catch (e) {} return; }
+  try { history.replaceState({ d: Math.max(0, navStack.length - 1) }, ''); } catch (e) {}
 }
 function back() {
   const t = Date.now();
@@ -4176,19 +4179,6 @@ function resetTo(name, data = {}) {
 /* ============================================================
    SCREEN: HOME
    ============================================================ */
-function thoughtVaultCardHTML() {
-  const thoughts = Array.isArray(state.thoughts) ? state.thoughts : [];
-  const count = thoughts.length;
-  const sub = count
-    ? (T('vaultCount', count) || `${count} saved thoughts`)
-    : (T('vaultEmpty') || 'Nothing saved here yet.');
-  return `
-    <div class="week-card mt-32 thought-vault-card" data-action="go-vault" role="button">
-      <span><h3>${esc(T('savedThoughts') || 'Thought Vault')}</h3><p>${esc(sub)}</p></span>
-      <span class="view-pill">${T('view')} ${I.arrow(15)}</span>
-    </div>`;
-}
-
 function screenVault() {
   const thoughts = Array.isArray(state.thoughts) ? state.thoughts : [];
   const items = thoughts.map(th => `
@@ -4222,7 +4212,6 @@ function screenHome() {
   const now = Date.now();
   const st = state.settings;
   const langBcp = LANG_BCP[st.lang || 'en'] || undefined;
-  const vaultHtml = thoughtVaultCardHTML();
   if (!state.reminders.length) {
     return { label: 'home', html: `
       <div class="screen is-empty" data-screen="home">
@@ -4238,7 +4227,6 @@ function screenHome() {
             <div class="small">${T('emptySub')}</div>
             <button class="btn primary empty-btn" data-action="go-new">${IL.plus(16)}<span>${T('addReminder')}</span></button>
           </div>
-          ${vaultHtml}
         </div>
       </div>` };
   }
@@ -4278,7 +4266,6 @@ function screenHome() {
           <div class="section-title">${T('upcoming')}</div>
           ${upcoming.length ? upcoming.map(row).join('') : `<div class="assistant-msg">${T('allCaughtUp')}</div>`}
         </div>
-        ${vaultHtml}
         <div class="stack mt-32">
           <div class="section-title">${T('completed')}</div>
           ${completed.length ? completed.map(row).join('') : `<div class="assistant-msg" style="color:var(--ink-40);">${T('nothingCompleted')}</div>`}
@@ -6852,9 +6839,18 @@ function fallbackNotif(title, options, r) {
 }
 
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  });
+  const nativeShell = !!(window.Capacitor && (typeof window.Capacitor.isNativePlatform !== 'function' || window.Capacitor.isNativePlatform()));
+  if (nativeShell) {
+    /* A stale worker inside the Android WebView can keep serving an old shell
+       and make a fresh install look like it never opened. */
+    navigator.serviceWorker.getRegistrations().then(regs => {
+      regs.forEach(reg => { try { reg.unregister(); } catch (e) {} });
+    }).catch(() => {});
+  } else {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
   navigator.serviceWorker.addEventListener('message', e => {
     if (e.data && e.data.type === 'OPEN_REMINDER' && e.data.id) {
       const r = find(e.data.id);
@@ -6956,23 +6952,31 @@ screensEl.addEventListener('keydown', e => {
 });
 
 /* ---------- boot ---------- */
-if ('Notification' in window && Notification.permission === 'granted') state.settings.notifications = true;
-applyAppearance();
-speech.initNative();
-warmPackedVoice(state.settings.personality || 'warm');
-syncAllNativeReminders();
-refreshNativePermissions();
-if (state.activeId) {
-  const savedActive = find(state.activeId);
-  if (savedActive && (savedActive.status === 'upcoming' || savedActive.status === 'snoozed')) {
-    active = savedActive;
-  } else {
-    state.activeId = null;
-    active = null;
+try {
+  if ('Notification' in window && Notification.permission === 'granted') state.settings.notifications = true;
+  applyAppearance();
+  speech.initNative();
+  syncAllNativeReminders();
+  refreshNativePermissions();
+  if (state.activeId) {
+    const savedActive = find(state.activeId);
+    if (savedActive && (savedActive.status === 'upcoming' || savedActive.status === 'snoozed')) {
+      active = savedActive;
+    } else {
+      state.activeId = null;
+      active = null;
+    }
   }
+  render();
+  syncKeyboard();
+} catch (e) {
+  try { render(); } catch (e2) {}
 }
-render();
-syncKeyboard();
+/* Warm the packed voice after the first screen is up, so a native voice load
+   cannot close the app before the user sees anything. */
+setTimeout(() => {
+  try { warmPackedVoice(state.settings.personality || 'warm'); } catch (e) {}
+}, 1600);
 
 function openWakeVoiceCapture() {
   try { window.Capacitor?.Plugins?.RecallAlarm?.ackVoiceWake?.(); } catch (e) {}

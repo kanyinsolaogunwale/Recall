@@ -25,7 +25,9 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(RecallAlarmPlugin.class);
         super.onCreate(savedInstanceState);
-        handleIncomingIntent(getIntent());
+        try {
+            handleIncomingIntent(getIntent());
+        } catch (Throwable ignored) {}
     }
 
     @Override
@@ -320,10 +322,16 @@ public class RecallAlarmService extends Service {
             .addAction(0, "Snooze 10m", snoozePi)
             .build();
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(currentNotifId, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
-        } else {
-            startForeground(currentNotifId, notification);
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(currentNotifId, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+            } else {
+                startForeground(currentNotifId, notification);
+            }
+        } catch (Throwable t) {
+            try { startActivity(launchIntent); } catch (Exception ignored) {}
+            stopSelf();
+            return START_NOT_STICKY;
         }
 
         // 1. Immediately wake / show MainActivity full-screen
@@ -721,7 +729,7 @@ public class RecallNeuralTts {
     public void warmAsync(String voiceKey) {
         final String key = (voiceKey == null || voiceKey.isEmpty()) ? "warm" : voiceKey;
         synthExecutor.execute(() -> {
-            try { getOrLoadEngine(key); } catch (Exception ignored) {}
+            try { getOrLoadEngine(key); } catch (Throwable ignored) {}
         });
     }
 
@@ -734,8 +742,10 @@ public class RecallNeuralTts {
 
         OfflineTtsVitsModelConfig vits = new OfflineTtsVitsModelConfig();
         vits.setModel("voices/" + voiceKey + "/model.onnx");
+        vits.setLexicon("");
         vits.setTokens("voices/" + voiceKey + "/tokens.txt");
         vits.setDataDir("voices/espeak-ng-data");
+        vits.setDictDir("");
         vits.setNoiseScale(0.667f);
         vits.setNoiseScaleW(0.8f);
         vits.setLengthScale(1.0f);
@@ -748,9 +758,16 @@ public class RecallNeuralTts {
 
         OfflineTtsConfig config = new OfflineTtsConfig();
         config.setModel(modelConfig);
+        config.setRuleFsts("");
+        config.setRuleFars("");
 
         AssetManager assets = appContext.getAssets();
-        OfflineTts engine = new OfflineTts(assets, config);
+        OfflineTts engine;
+        try {
+            engine = new OfflineTts(assets, config);
+        } catch (Throwable t) {
+            return null;
+        }
         synchronized (loadedEngines) {
             OfflineTts raced = loadedEngines.get(voiceKey);
             if (raced != null) {
@@ -857,7 +874,7 @@ public class RecallNeuralTts {
                 while (gen == playGeneration.get() && started[0] && playing.getPlaybackHeadPosition() < written[0]) {
                     try { Thread.sleep(20); } catch (InterruptedException ignored) { break; }
                 }
-            } catch (Exception ignored) {
+            } catch (Throwable ignored) {
             } finally {
                 if (track != null && currentTrack == track) {
                     currentTrack = null;
@@ -961,10 +978,17 @@ public class RecallWakeService extends Service {
             .setContentIntent(pi)
             .build();
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            startForeground(WAKE_NOTIF_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
-        } else {
-            startForeground(WAKE_NOTIF_ID, notif);
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                startForeground(WAKE_NOTIF_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
+            } else {
+                startForeground(WAKE_NOTIF_ID, notif);
+            }
+        } catch (Throwable t) {
+            running = false;
+            paused = true;
+            stopSelf();
+            return START_NOT_STICKY;
         }
 
         mainHandler.post(this::startListeningInternal);
@@ -1255,9 +1279,10 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
     public void load() {
         activeInstance = this;
         audioManager = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
-        RecallAlarmService.ensureAlarmChannel(getContext());
-        initTtsEngine();
-        RecallNeuralTts.getInstance(getContext()).warmAsync("warm");
+        try {
+            RecallAlarmService.ensureAlarmChannel(getContext());
+            initTtsEngine();
+        } catch (Throwable ignored) {}
     }
 
     private void initTtsEngine() {

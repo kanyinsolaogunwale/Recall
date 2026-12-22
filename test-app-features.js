@@ -808,13 +808,20 @@ const vaultFn = appJs.slice(appJs.indexOf('function screenVault('), appJs.indexO
 if (vaultFn.includes('data-action="back"')) {
   throw new Error('Thought Vault should stay a main tab, without a back button');
 }
-if (appJs.includes('renderThoughtVaultHTML(') || /screenHome[\s\S]*thought-item/.test(appJs.slice(appJs.indexOf('function screenHome('), appJs.indexOf('function screenVault(')))) {
-  throw new Error('Thought Vault list is still rendered on the home screen');
+const homeFn = appJs.slice(appJs.indexOf('function screenHome('), appJs.indexOf('function screenFocus('));
+if (homeFn.includes('thought-vault-card') || homeFn.includes('thoughtVaultCardHTML') || homeFn.includes('go-vault') || homeFn.includes('thought-item')) {
+  throw new Error('Thought Vault card is still rendered on the home screen');
+}
+if (appJs.includes('function thoughtVaultCardHTML(') || appJs.includes('renderThoughtVaultHTML(')) {
+  throw new Error('Home still builds the Thought Vault preview card');
 }
 if (!appJs.includes("name: 'vault'")) {
   throw new Error('Saving a thought does not open the Thought Vault page');
 }
-console.log('  ✓ Thought Vault has its own page, and home only links to it');
+if (!appJs.includes('window.history.length > d') || !appJs.includes('nativeShell')) {
+  throw new Error('Launch should keep the Android activity open and skip a stale native service worker');
+}
+console.log('  ✓ Thought Vault has its own page, and home no longer shows the vault card');
 
 if (!appJs.includes('data-create-action="reminder"') || !appJs.includes('<div class="co-icon">${I.bell(22)}</div>')) {
   throw new Error('Add reminder option should use the reminder bell icon');
@@ -887,6 +894,12 @@ if (preparePy.includes('#A3C585') || preparePy.includes('#F5141413')) {
 }
 if (!preparePy.includes('matchesWakePhrase') || !preparePy.includes('setFullScreenIntent(pi, true)') || !preparePy.includes('__APP_NAME__')) {
   throw new Error('Wake service should match the brand phrase and open the app with a full-screen intent');
+}
+if (!preparePy.includes('vits.setLexicon("")') || !preparePy.includes('vits.setDictDir("")') || !preparePy.includes('catch (Throwable')) {
+  throw new Error('Packed voice load should keep empty Sherpa strings and survive a native voice failure');
+}
+if (!preparePy.includes('FOREGROUND_SERVICE_TYPE_MICROPHONE') || preparePy.includes('warmAsync("warm")')) {
+  throw new Error('App launch should not warm the packed voice before the first screen, and wake start failures must be caught');
 }
 if (!preparePy.includes('hey recall') && !preparePy.includes('compact.contains("recall")')) {
   throw new Error('Wake matcher should still accept the previous Recall phrase');
