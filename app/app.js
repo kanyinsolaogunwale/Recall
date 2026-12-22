@@ -432,7 +432,7 @@ const UI_STRINGS = {
     soundSoftRain: 'Soft Rain',
     soundLoFi: 'Lo-Fi Warmth',
     soundStream: 'Forest Stream',
-    soundSilent: 'Silent Timer',
+    soundSilent: 'Silent',
     editReminder: 'Edit reminder',
     reminder: 'Reminder',
     startsWhen: 'Starts when?',
@@ -660,7 +660,7 @@ const UI_STRINGS = {
     soundSoftRain: 'Lluvia suave',
     soundLoFi: 'Calidez Lo-Fi',
     soundStream: 'Arroyo del bosque',
-    soundSilent: 'Temporizador silencioso',
+    soundSilent: 'Silencioso',
     editReminder: 'Editar recordatorio',
     reminder: 'Recordatorio',
     startsWhen: '¿Cuándo empieza?',
@@ -888,7 +888,7 @@ const UI_STRINGS = {
     soundSoftRain: 'Pluie douce',
     soundLoFi: 'Douceur Lo-Fi',
     soundStream: 'Ruisseau en forêt',
-    soundSilent: 'Minuteur silencieux',
+    soundSilent: 'Silencieux',
     editReminder: 'Modifier le rappel',
     reminder: 'Rappel',
     startsWhen: 'Ça commence quand ?',
@@ -1116,7 +1116,7 @@ const UI_STRINGS = {
     soundSoftRain: 'Sanfter Regen',
     soundLoFi: 'Lo-Fi-Wärme',
     soundStream: 'Waldquelle',
-    soundSilent: 'Stiller Timer',
+    soundSilent: 'Still',
     editReminder: 'Erinnerung bearbeiten',
     reminder: 'Erinnerung',
     startsWhen: 'Wann beginnt es?',
@@ -1344,7 +1344,7 @@ const UI_STRINGS = {
     soundSoftRain: 'Chuva suave',
     soundLoFi: 'Calor Lo-Fi',
     soundStream: 'Riacho na floresta',
-    soundSilent: 'Temporizador silencioso',
+    soundSilent: 'Silencioso',
     editReminder: 'Editar lembrete',
     reminder: 'Lembrete',
     startsWhen: 'Quando começa?',
@@ -4335,16 +4335,8 @@ function screenFocus() {
 
         <div class="field-group">
           <div class="field-label">${T('ambientSoundscape')}</div>
-          <div class="chip-row tight" style="margin-top:12px;">
+          <div class="chip-row tight sound-chips" style="margin-top:12px;">
             ${soundChip('mute')}${soundChip('brown')}${soundChip('rain')}${soundChip('lofi')}${soundChip('stream')}
-          </div>
-          <div class="field-label" style="margin-top:12px;color:var(--ink-40);font-size:13px;line-height:1.4;">${activeSoundObj.desc}</div>
-        </div>
-
-        <div class="field-group" style="margin-top:20px;">
-          <div class="anti-guilt-card" style="margin-top:0;">
-            <strong>${T('focusMindfulTitle')}</strong><br>
-            ${T('focusMindfulDesc')}
           </div>
         </div>
       </div>
@@ -4615,7 +4607,7 @@ function screenWeek() {
   return { label: 'week', html: `
     <div class="screen" data-screen="week">
       <div class="app-header">
-        <span class="screen-title">${T('yourWeek')}</span>
+        <span class="screen-title">${T('reflect')}</span>
       </div>
       <div class="screen-scroll" style="padding-bottom:40px;padding-top:8px;">
         <div class="greeting" style="font-size:24px;">${created} ${T('remindersCount')}</div>
@@ -4631,13 +4623,6 @@ function screenWeek() {
         <div class="assistant-msg mt-32">
           ${summaryMsg}<br><br>
           ${insight}
-        </div>
-        <div class="anti-guilt-card">
-          <div style="display:flex;align-items:center;gap:7px;margin-bottom:6px;font-weight:700;color:var(--ink);">
-            <span style="color:var(--accent);display:inline-flex;align-items:center;">${I.sprout(17)}</span>
-            <span>${T('mindfulMomentum')}</span>
-          </div>
-          ${T('mindfulMomentumDesc')}
         </div>
         <button class="btn primary mt-24" data-action="hear-week-reflection" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;">
           ${isPlayingWeekReflection ? I.pause(16) : I.play(16)}<span>${isPlayingWeekReflection ? T('pauseReflection') : T('hearReflection')}</span>
@@ -5419,8 +5404,8 @@ function renderBottomNav() {
         <span class="bnav-label">${T('savedThoughts') || 'Thought Vault'}</span>
       </button>
       <button class="bnav-tab" data-tab="week" data-action="nav-week" aria-label="${T('reflect')}">
-        <span class="bnav-ic bnav-ic-outline">${I.sparkle(20, false)}</span>
-        <span class="bnav-ic bnav-ic-filled">${I.sparkle(20, true)}</span>
+        <span class="bnav-ic bnav-ic-outline">${I.reflect(20, false)}</span>
+        <span class="bnav-ic bnav-ic-filled">${I.reflect(20, true)}</span>
         <span class="bnav-label">${T('reflect')}</span>
       </button>
       <button class="bnav-tab" data-tab="settings" data-action="nav-settings" aria-label="${T('settings')}">

@@ -283,6 +283,8 @@ html[data-font="system"] .detail-head h1{
 .chip:active{background:var(--press);}
 .chip.selected{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700;}
 .chip-row.tight .chip{padding:11px 16px;font-size:14px;}
+.chip-row.sound-chips{gap:8px;}
+.chip-row.sound-chips .chip{padding:10px 12px;font-size:13.5px;}
 .chip.big{font-size:15px;padding:13px 22px;}
 .field-group{margin-top:24px;}
 .text-input{

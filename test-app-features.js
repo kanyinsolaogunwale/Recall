@@ -6,7 +6,7 @@ console.log('--- TEST SUITE: RECALL NAVBAR & THEME CONTRASTS ---');
 // 1. Test icons
 const I = require('./app/reicon-icons.js');
 console.log('Testing icons in app/reicon-icons.js...');
-['home', 'focus', 'sparkle', 'gear'].forEach(name => {
+['home', 'focus', 'sparkle', 'gear', 'reflect'].forEach(name => {
   const outline = I[name](21, false);
   const filled = I[name](21, true);
   if (!outline.includes('<svg') || !outline.includes('viewBox="0 0 24 24"')) {
@@ -656,7 +656,16 @@ const focusSheetMatch = appJs.match(/function openFocusSheet\(\) \{[\s\S]*?\n\}/
 if (!focusSheetMatch || focusSheetMatch[0].indexOf("id: 'mute'") > focusSheetMatch[0].indexOf("id: 'brown'")) {
   throw new Error('Silent Timer (mute) must be the very first Ambient Sound option in openFocusSheet');
 }
-console.log('  ✓ Focus page back icon, bottom action dock, hidden navbar, and Silent Timer first verified');
+if (focusFn.includes('focusMindfulTitle') || appJs.includes("T('mindfulMomentum')")) {
+  throw new Error('Mindful Focus and Mindful Momentum notes should be removed');
+}
+if (!appJs.includes("screen-title\">${T('reflect')}")) {
+  throw new Error('Reflect page title should match the Reflect nav label');
+}
+if (!appJs.includes("soundSilent: 'Silent'")) {
+  throw new Error('Silent Timer should be labeled Silent');
+}
+console.log('  ✓ Focus page back icon, bottom action dock, hidden navbar, and Silent first verified');
 
 // 44. Test Spoken Action Acknowledgments across 5 languages
 ['en', 'es', 'fr', 'de', 'pt'].forEach(lang => {

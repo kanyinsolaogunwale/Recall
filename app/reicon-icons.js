@@ -82,6 +82,16 @@ const I = {
     <rect x="5" y="5" width="14" height="14" rx="2"/>
   </svg>`,
 
+  reflect: (s = 20, filled = false) => filled ? `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">
+    <path fill-rule="evenodd" d="M8 2.5a1 1 0 0 1 1 1V5h6V3.5a1 1 0 1 1 2 0V5h1.5A2.5 2.5 0 0 1 21 7.5v11A2.5 2.5 0 0 1 18.5 21h-13A2.5 2.5 0 0 1 3 18.5v-11A2.5 2.5 0 0 1 5.5 5H7V3.5a1 1 0 0 1 1-1zM5 10v8.5c0 .28.22.5.5.5h13a.5.5 0 0 0 .5-.5V10H5zm4.1 5.1 1.5 1.5 3.8-3.8 1.2 1.2-5 5-2.7-2.7 1.2-1.2z"/>
+  </svg>` : `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/>
+    <path d="M8 3.5V7"/>
+    <path d="M16 3.5V7"/>
+    <path d="M3.5 10h17"/>
+    <path d="m8.2 15.2 2.1 2.1 4.6-4.6"/>
+  </svg>`,
+
   sparkle: (s = 16, filled = false) => filled ? `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">
     <path d="m12 1.8-2.5 7.1a2.2 2.2 0 0 1-1.4 1.4L1 12.8l7.1 2.5a2.2 2.2 0 0 1 1.4 1.4l2.5 7.1 2.5-7.1a2.2 2.2 0 0 1 1.4-1.4l7.1-2.5-7.1-2.5a2.2 2.2 0 0 1-1.4-1.4L12 1.8z"/>
   </svg>` : `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
