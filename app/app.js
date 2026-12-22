@@ -470,6 +470,9 @@ const UI_STRINGS = {
     testAlertBody: 'Your reminders will alert you like this. Tap to open.',
     saveToVault: 'Save to Thought Vault',
     savedThoughts: 'Thought Vault',
+    vaultEmpty: 'Nothing saved here yet.',
+    vaultHint: 'Save a thought from a new reminder and it will wait here.',
+    vaultCount: n => n === 1 ? '1 saved thought' : `${n} saved thoughts`,
     aiTimed: 'AI timed',
     inSession: 'In session',
     tapTimeToEdit: 'Tap time to edit duration',
@@ -695,6 +698,9 @@ const UI_STRINGS = {
     testAlertBody: 'Así te avisarán tus recordatorios. Toca para abrir.',
     saveToVault: 'Guardar en Bóveda de Ideas',
     savedThoughts: 'Bóveda de Ideas',
+    vaultEmpty: 'Aún no hay nada guardado aquí.',
+    vaultHint: 'Guarda una idea desde un recordatorio nuevo y quedará aquí.',
+    vaultCount: n => n === 1 ? '1 idea guardada' : `${n} ideas guardadas`,
     aiTimed: 'Programado por IA',
     inSession: 'En sesión',
     tapTimeToEdit: 'Toca la hora para editar la duración',
@@ -920,6 +926,9 @@ const UI_STRINGS = {
     testAlertBody: 'Vos rappels vous préviendront ainsi. Appuyez pour ouvrir.',
     saveToVault: 'Enregistrer dans le Coffre d’Idées',
     savedThoughts: 'Coffre d’Idées',
+    vaultEmpty: 'Rien n’est encore enregistré ici.',
+    vaultHint: 'Enregistrez une idée depuis un nouveau rappel et elle restera ici.',
+    vaultCount: n => n === 1 ? '1 idée enregistrée' : `${n} idées enregistrées`,
     aiTimed: 'Planifié par IA',
     inSession: 'En session',
     tapTimeToEdit: 'Touchez l’heure pour modifier la durée',
@@ -1145,6 +1154,9 @@ const UI_STRINGS = {
     testAlertBody: 'So werden dich deine Erinnerungen benachrichtigen. Tippen zum Öffnen.',
     saveToVault: 'Im Gedankenspeicher ablegen',
     savedThoughts: 'Gedankenspeicher',
+    vaultEmpty: 'Hier ist noch nichts gespeichert.',
+    vaultHint: 'Speichere einen Gedanken bei einer neuen Erinnerung, dann bleibt er hier.',
+    vaultCount: n => n === 1 ? '1 gespeicherter Gedanke' : `${n} gespeicherte Gedanken`,
     aiTimed: 'KI-geplant',
     inSession: 'In Sitzung',
     tapTimeToEdit: 'Tippe auf die Zeit, um die Dauer anzupassen',
@@ -1370,6 +1382,9 @@ const UI_STRINGS = {
     testAlertBody: 'Seus lembretes vão te avisar assim. Toque para abrir.',
     saveToVault: 'Salvar no Cofre de Ideias',
     savedThoughts: 'Cofre de Ideias',
+    vaultEmpty: 'Nada salvo aqui ainda.',
+    vaultHint: 'Salve um pensamento em um lembrete novo e ele fica aqui.',
+    vaultCount: n => n === 1 ? '1 pensamento salvo' : `${n} pensamentos salvos`,
     aiTimed: 'Agendado por IA',
     inSession: 'Em sessão',
     tapTimeToEdit: 'Toque no tempo para editar a duração',
@@ -3879,7 +3894,9 @@ function saveThoughtToVault(rawText) {
   if (!Array.isArray(state.thoughts)) state.thoughts = [];
   state.thoughts.unshift({ id: uid(), text: clean, created: Date.now() });
   save();
-  resetTo('home');
+  navStack = [{ name: 'home', data: {} }, { name: 'vault', data: {} }];
+  render('push');
+  try { history.replaceState({ d: 1 }, ''); } catch (e) {}
   toast(`Saved to ${T('savedThoughts')}.`);
   if (state.settings.voice) {
     speech.say(`Saved to your thought vault: ${clean}.`, false, null, { skipEarcon: true });
@@ -4198,9 +4215,21 @@ function resetTo(name, data = {}) {
 /* ============================================================
    SCREEN: HOME
    ============================================================ */
-function renderThoughtVaultHTML() {
+function thoughtVaultCardHTML() {
   const thoughts = Array.isArray(state.thoughts) ? state.thoughts : [];
-  if (!thoughts.length) return '';
+  const count = thoughts.length;
+  const sub = count
+    ? (T('vaultCount', count) || `${count} saved thoughts`)
+    : (T('vaultEmpty') || 'Nothing saved here yet.');
+  return `
+    <div class="week-card mt-32 thought-vault-card" data-action="go-vault" role="button">
+      <span><h3>${esc(T('savedThoughts') || 'Thought Vault')}</h3><p>${esc(sub)}</p></span>
+      <span class="view-pill">${T('view')} ${I.arrow(15)}</span>
+    </div>`;
+}
+
+function screenVault() {
+  const thoughts = Array.isArray(state.thoughts) ? state.thoughts : [];
   const items = thoughts.map(th => `
     <div class="thought-item">
       <div class="thought-item-text">${esc(th.text)}</div>
@@ -4210,21 +4239,31 @@ function renderThoughtVaultHTML() {
         <button class="thought-icon-btn" data-action="delete-thought" data-id="${th.id}" title="Delete thought" aria-label="Delete thought">${I.trash(14)}</button>
       </div>
     </div>`).join('');
-  return `
-    <div class="thought-vault-section">
-      <div class="thought-vault-head">
-        <span>${I.bookmark(14)}<span>${T('savedThoughts') || 'Thought Vault'}</span></span>
-        <span style="font-weight:500;opacity:0.7;">${thoughts.length}</span>
+  const body = thoughts.length
+    ? `<div class="thought-vault-section">${items}</div>`
+    : `<div class="empty-state vault-empty">
+        <span class="empty-ic">${I.bookmark(28)}</span>
+        <div class="big">${esc(T('vaultEmpty') || 'Nothing saved here yet.')}</div>
+        <div class="small">${esc(T('vaultHint') || 'Save a thought from a new reminder and it will wait here.')}</div>
+      </div>`;
+  return { label: 'vault', html: `
+    <div class="screen" data-screen="vault">
+      <div class="app-header">
+        <button class="round-btn" data-action="back" aria-label="Back">${I.back(18)}</button>
+        <span class="screen-title">${esc(T('savedThoughts') || 'Thought Vault')}</span>
+        <span class="header-spacer" style="background:none;border:none;"></span>
       </div>
-      ${items}
-    </div>`;
+      <div class="screen-scroll" style="padding-bottom:40px;">
+        ${body}
+      </div>
+    </div>` };
 }
 
 function screenHome() {
   const now = Date.now();
   const st = state.settings;
   const langBcp = LANG_BCP[st.lang || 'en'] || undefined;
-  const vaultHtml = renderThoughtVaultHTML();
+  const vaultHtml = thoughtVaultCardHTML();
   if (!state.reminders.length) {
     return { label: 'home', html: `
       <div class="screen is-empty" data-screen="home">
@@ -5512,6 +5551,7 @@ function updateBottomNav() {
                             curName === 'timing' ||
                             curName === 'about' ||
                             curName === 'permissions' ||
+                            curName === 'vault' ||
                             curName === 'active' ||
                             !!active;
 
@@ -5600,6 +5640,7 @@ function render(dir = 'push') {
   else if (cur.name === 'focus') body = screenFocus();
   else if (cur.name === 'details') body = screenDetails(cur.data.id);
   else if (cur.name === 'week') body = screenWeek();
+  else if (cur.name === 'vault') body = screenVault();
   else if (cur.name === 'settings') body = screenSettings();
   else if (cur.name === 'theme') body = screenTheme();
   else if (cur.name === 'voice') body = screenVoice();
@@ -6482,6 +6523,7 @@ screensEl.addEventListener('click', e => {
     }
   }
   else if (a === 'go-week') go('week');
+  else if (a === 'go-vault') go('vault');
   else if (a === 'open-details') { if (el.classList.contains('check-btn')) return; go('details', { id }); }
   else if (a === 'quick-done') quickDone(id);
   else if (a === 'back') { stopVoiceClip(); back(); }

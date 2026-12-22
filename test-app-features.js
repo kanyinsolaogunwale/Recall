@@ -739,7 +739,7 @@ console.log('  ✓ Advanced NLP parser verified: 2027 year, "by 6pm", speech "p.
 
 // 48. Test Multilingual Test Audio & Weekly Reflection Keys across all 5 languages
 ['en', 'es', 'fr', 'de', 'pt'].forEach(lang => {
-  ['insightFew', 'insightMany', 'testAlertSpeech', 'testAlertTitle', 'testAlertBody', 'saveToVault', 'savedThoughts', 'aiTimed'].forEach(k => {
+  ['insightFew', 'insightMany', 'testAlertSpeech', 'testAlertTitle', 'testAlertBody', 'saveToVault', 'savedThoughts', 'vaultEmpty', 'vaultHint', 'vaultCount', 'aiTimed'].forEach(k => {
     const langBlockStart = appJs.indexOf(`\n  ${lang}: {`);
     const nextLangIdx = appJs.indexOf('\n  },', langBlockStart);
     const block = appJs.slice(langBlockStart, nextLangIdx);
@@ -752,6 +752,17 @@ if (appJs.includes("speech.say('This is a test reminder from Recall")) {
   throw new Error('perm-test-alert still uses hardcoded English instead of T("testAlertSpeech")');
 }
 console.log('  ✓ Multilingual test audio, weekly reflection insights, and Thought Vault copy verified across all 5 languages');
+
+if (!appJs.includes('function screenVault(') || !appJs.includes("cur.name === 'vault'") || !appJs.includes("a === 'go-vault'")) {
+  throw new Error('Thought Vault is missing its own page');
+}
+if (appJs.includes('renderThoughtVaultHTML(') || /screenHome[\s\S]*thought-item/.test(appJs.slice(appJs.indexOf('function screenHome('), appJs.indexOf('function screenVault(')))) {
+  throw new Error('Thought Vault list is still rendered on the home screen');
+}
+if (!appJs.includes("name: 'vault'")) {
+  throw new Error('Saving a thought does not open the Thought Vault page');
+}
+console.log('  ✓ Thought Vault has its own page, and home only links to it');
 
 // 49. Test Flexible Single-Row Wrapping for Focus Duration, Ambient Soundscape, and Repeat Chips
 if (!focusFn.includes("${durationChip(15)}${durationChip(25)}${durationChip(45)}${durationChip(60)}${durationChip(90)}")) {
