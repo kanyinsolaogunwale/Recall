@@ -707,7 +707,35 @@ if (rYearly.cleanTask !== 'Pay rent') throw new Error(`Expected cleanTask "Pay r
 const rAi = runNlp('Remind me to do laundry tonight', 'en');
 if (!rAi || !rAi.aiTimed || !rAi.pickedAlert) throw new Error(`Expected AI timed fuzzy schedule, got ${JSON.stringify(rAi)}`);
 if (rAi.cleanTask !== 'Do laundry') throw new Error(`Expected cleanTask "Do laundry", got "${rAi.cleanTask}"`);
-console.log('  ✓ Advanced NLP parser verified: 2027 year, "by 6pm", non-consecutive custom days, yearly, clean task titles, and AI fuzzy idle-window timing');
+
+// 47e: Speech meridiem. Mic text often arrives as "4 p.m." or "4:00 p.m."
+const speechTimes = [
+  { in: 'Call mom by 4pm', hour: 16, minute: 0, task: 'Call mom' },
+  { in: 'Call mom by 4 p.m.', hour: 16, minute: 0, task: 'Call mom' },
+  { in: 'Call mom at 4:00 p.m.', hour: 16, minute: 0, task: 'Call mom' },
+  { in: 'Call mom at 4:30 p.m.', hour: 16, minute: 30, task: 'Call mom' },
+  { in: 'Call mom at 4 a.m.', hour: 4, minute: 0, task: 'Call mom' },
+  { in: 'Call mom at 4 am', hour: 4, minute: 0, task: 'Call mom' },
+  { in: 'Call mom by four pm', hour: 16, minute: 0, task: 'Call mom' },
+  { in: 'Call mom by 12 p.m.', hour: 12, minute: 0, task: 'Call mom' },
+  { in: 'Call mom by 12 a.m.', hour: 0, minute: 0, task: 'Call mom' },
+  { in: 'Call mom by 4pm.', hour: 16, minute: 0, task: 'Call mom' }
+];
+speechTimes.forEach(sample => {
+  const parsed = runNlp(sample.in, 'en');
+  if (!parsed || parsed.pickedAlert == null) throw new Error(`Speech time failed to parse: ${sample.in}`);
+  const when = new Date(parsed.pickedAlert);
+  if (when.getHours() !== sample.hour || when.getMinutes() !== sample.minute) {
+    throw new Error(`"${sample.in}" scheduled ${when.getHours()}:${when.getMinutes()}, expected ${sample.hour}:${sample.minute}`);
+  }
+  if (parsed.cleanTask !== sample.task) {
+    throw new Error(`"${sample.in}" left task "${parsed.cleanTask}", expected "${sample.task}"`);
+  }
+  if (/\b(?:a\.?m\.?|p\.?m\.?)\b/i.test(parsed.cleanTask)) {
+    throw new Error(`"${sample.in}" left am/pm in the task: "${parsed.cleanTask}"`);
+  }
+});
+console.log('  ✓ Advanced NLP parser verified: 2027 year, "by 6pm", speech "p.m.", non-consecutive custom days, yearly, clean task titles, and AI fuzzy idle-window timing');
 
 // 48. Test Multilingual Test Audio & Weekly Reflection Keys across all 5 languages
 ['en', 'es', 'fr', 'de', 'pt'].forEach(lang => {

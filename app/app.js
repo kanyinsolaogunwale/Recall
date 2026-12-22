@@ -3390,13 +3390,28 @@ function cleanTaskPrompt(raw) {
   let prev = '';
   while (s !== prev) {
     prev = s;
-    s = s.replace(/[,;:\-\s]+$/, '').trim();
-    s = s.replace(/\b(?:at|on|for|in|by|to|of|the|and|every|each|around|about|from|a|al|à|de|del|en|para|um|am|zu|daran|por|em|no|na|y|et|und|e)$/i, '').trim();
+    s = s.replace(/[,;:.!?\-\s]+$/, '').trim();
+    s = s.replace(/\b(?:at|on|for|in|by|to|of|the|and|every|each|around|about|from|a|al|à|de|del|en|para|um|zu|daran|por|em|no|na|y|et|und|e)$/i, '').trim();
     s = s.replace(/^[,;:\-\s]+/, '').trim();
   }
 
   if (!s) return '';
   return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/* Speech engines often write "4 p.m." or "4:00 p.m.". Fold those into "4 pm"
+   so the schedule parser can read the half of the day and drop it from the task. */
+function normalizeScheduleSpeech(raw) {
+  if (!raw || typeof raw !== 'string') return '';
+  let s = raw;
+  s = s.replace(/(\d)\s*([ap])\s*\.?\s*m\b\.?/gi, '$1 $2m');
+  const hourWords = {
+    one: '1', two: '2', three: '3', four: '4', five: '5', six: '6',
+    seven: '7', eight: '8', nine: '9', ten: '10', eleven: '11', twelve: '12'
+  };
+  s = s.replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(am|pm)\b/gi,
+    (_, word, ap) => hourWords[word.toLowerCase()] + ' ' + ap.toLowerCase());
+  return s;
 }
 
 /* ---------- Smart AI Idle-Window Time Picker ---------- */
@@ -3462,8 +3477,9 @@ function pickSmartIdleTime(windowType) {
 
 function parseNaturalSchedule(raw, lang = (state.settings?.lang || 'en')) {
   if (!raw || typeof raw !== 'string' || raw.trim().length < 3) return null;
-  let cleanTask = cleanTaskPrompt(raw);
-  const s = raw.toLowerCase().trim();
+  const spoken = normalizeScheduleSpeech(raw);
+  let cleanTask = cleanTaskPrompt(spoken);
+  const s = spoken.toLowerCase().trim();
 
   let whenDay = null;
   let pickedWhenISO = null;
@@ -3698,9 +3714,10 @@ function parseNaturalSchedule(raw, lang = (state.settings?.lang || 'en')) {
   }
 
   // 4. Time: 12-hour or 24-hour (including "by 6pm", "around 6pm", "at 6:30 pm", "18:00")
+  const meridiem = '([ap]\\.?\\s*m\\.?)';
   const timeRegexes = [
-    /(?:^|\s)(?:(?:at|by|around|for)\s+|a\s+las\s+|[aà]s\s+)?([0-1]?[0-9]|2[0-3])(?::([0-5][0-9]))?\s*(am|pm|a\.m\.|p\.m\.)\b/i,
-    /(?:^|\s)(?:(?:at|by|around)\s+|a\s+las\s+|[aà]\s+|[aà]s\s+|um\s+)?([0-1]?[0-9]|2[0-3])(?:[:h]([0-5][0-9]))\s*(?:uhr)?\b/i,
+    new RegExp('(?:^|\\s)(?:(?:at|by|around|for)\\s+|a\\s+las\\s+|[aà]s\\s+)?([0-1]?[0-9]|2[0-3])(?::([0-5][0-9]))?\\s*' + meridiem + '(?![a-z])', 'i'),
+    new RegExp('(?:^|\\s)(?:(?:at|by|around)\\s+|a\\s+las\\s+|[aà]\\s+|[aà]s\\s+|um\\s+)?([0-1]?[0-9]|2[0-3])(?:[:h]([0-5][0-9]))\\s*(?:uhr)?(?:\\s*' + meridiem + ')?(?![a-z])', 'i'),
     /(?:^|\s)(?:(?:at|by)\s+|[aà]\s+|[aà]s\s+|um\s+|a\s+las\s+)([0-1]?[0-9]|2[0-3])\s*(?:h|uhr|o'?clock)\b/i
   ];
 
@@ -3710,7 +3727,7 @@ function parseNaturalSchedule(raw, lang = (state.settings?.lang || 'en')) {
     if (m) {
       let hours = parseInt(m[1], 10);
       const mins = parseInt(m[2] || '0', 10);
-      const ampm = (m[3] || '').replace(/\./g, '').toLowerCase();
+      const ampm = (m[3] || '').replace(/[^apm]/gi, '').toLowerCase();
       if (ampm === 'pm' && hours < 12) hours += 12;
       if (ampm === 'am' && hours === 12) hours = 0;
 
