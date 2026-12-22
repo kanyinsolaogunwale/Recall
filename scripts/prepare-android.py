@@ -2152,6 +2152,62 @@ def patch_colors():
         print("Patched launcher background to Voice Clay.")
 
 
+def patch_speech_recognition_plugin():
+    path = os.path.join(
+        'node_modules', '@capacitor-community', 'speech-recognition', 'android', 'src', 'main', 'java',
+        'com', 'getcapacitor', 'community', 'speechrecognition', 'SpeechRecognition.java'
+    )
+    if not os.path.exists(path):
+        print('SpeechRecognition plugin source missing; skipping stop() patch.')
+        return
+    with open(path, 'r', encoding='utf-8') as f:
+        content = f.read()
+    old_stop = '''    public void stop(final PluginCall call) {
+        try {
+            stopListening();
+        } catch (Exception ex) {
+            call.reject(ex.getLocalizedMessage());
+        }
+    }'''
+    new_stop = '''    public void stop(final PluginCall call) {
+        try {
+            stopListening();
+            call.resolve();
+        } catch (Exception ex) {
+            call.reject(ex.getLocalizedMessage());
+        }
+    }'''
+    if old_stop in content:
+        content = content.replace(old_stop, new_stop, 1)
+    elif 'stopListening();\n            call.resolve();' not in content:
+        print('Could not patch SpeechRecognition.stop().')
+        return
+    old_error = '''        public void onError(int error) {
+            SpeechRecognition.this.stopListening();
+            String errorMssg = getErrorText(error);
+
+            if (this.call != null) {
+                call.reject(errorMssg);
+            }
+        }'''
+    new_error = '''        public void onError(int error) {
+            SpeechRecognition.this.stopListening();
+            String errorMssg = getErrorText(error);
+            JSObject ret = new JSObject();
+            ret.put("status", "stopped");
+            SpeechRecognition.this.notifyListeners(LISTENING_EVENT, ret);
+
+            if (this.call != null) {
+                call.reject(errorMssg);
+            }
+        }'''
+    if old_error in content:
+        content = content.replace(old_error, new_error, 1)
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(content)
+    print('Patched SpeechRecognition.stop() so field dictation can start.')
+
+
 def patch_gradle():
     gradle_path = os.path.join('android', 'app', 'build.gradle')
     if not os.path.exists(gradle_path):
@@ -2209,4 +2265,5 @@ if __name__ == '__main__':
     write_native_java_plugins()
     patch_manifest()
     patch_colors()
+    patch_speech_recognition_plugin()
     patch_gradle()

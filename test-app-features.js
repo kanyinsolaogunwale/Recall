@@ -839,6 +839,12 @@ if (!appJs.includes('openWakeVoiceCapture') || !appJs.includes('voiceWakeTrigger
 if (!appJs.includes('await SRPlugin.removeAllListeners()')) {
   throw new Error('startDictation must await SRPlugin.removeAllListeners() before attaching listeners');
 }
+if (!appJs.includes('function stopSpeechPlugin') || !appJs.includes('await stopSpeechPlugin(SRPlugin)') || !appJs.includes('await pauseWake()')) {
+  throw new Error('Field dictation must stop the speech plugin without hanging and pause Hey Recall first');
+}
+if (!preparePy.includes('patch_speech_recognition_plugin') || !preparePy.includes('call.resolve();')) {
+  throw new Error('prepare-android.py must patch SpeechRecognition.stop() so it resolves');
+}
 ['download', 'radio', 'bookmark', 'checkCircle', 'maximize'].forEach(name => {
   if (typeof I[name] !== 'function') throw new Error(`Missing new SVG icon I.${name} in reicon-icons.js`);
 });

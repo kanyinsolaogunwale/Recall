@@ -5847,10 +5847,20 @@ function finalizeDictationSchedule(rawText) {
   }
 }
 
+function stopSpeechPlugin(SRPlugin) {
+  if (!SRPlugin || typeof SRPlugin.stop !== 'function') return Promise.resolve();
+  return Promise.race([
+    Promise.resolve().then(() => SRPlugin.stop()).catch(() => {}),
+    new Promise(resolve => setTimeout(resolve, 450))
+  ]);
+}
+
 function startDictation() {
   const btn = document.querySelector('.mic-btn');
   const alarmPlugin = window.Capacitor?.Plugins?.RecallAlarm;
-  const pauseWake = () => { try { alarmPlugin?.pauseVoiceWake?.().catch(() => {}); } catch (e) {} };
+  const pauseWake = async () => {
+    try { await alarmPlugin?.pauseVoiceWake?.(); } catch (e) {}
+  };
   const resumeWake = () => { try { alarmPlugin?.resumeVoiceWake?.().catch(() => {}); } catch (e) {} };
 
   // Support Capacitor native speech recognition on Android
@@ -5861,7 +5871,7 @@ function startDictation() {
       dictation = null;
       if (btn) btn.classList.remove('listening');
       try {
-        if (typeof SRPlugin.stop === 'function') SRPlugin.stop().catch(() => {});
+        stopSpeechPlugin(SRPlugin);
         SRPlugin.removeAllListeners?.();
       } catch (e) {}
       resumeWake();
@@ -5870,7 +5880,8 @@ function startDictation() {
     }
 
     const startNativeDictation = async () => {
-      pauseWake();
+      await pauseWake();
+      await new Promise(resolve => setTimeout(resolve, 280));
       const sessionId = Date.now();
       const base = (creating.task || '').trim();
       dictation = { id: sessionId, base, latest: base, finalized: false };
@@ -5890,9 +5901,7 @@ function startDictation() {
 
       try {
         // CRITICAL: Always await removeAllListeners() BEFORE attaching new listeners and starting recognition
-        if (typeof SRPlugin.stop === 'function') {
-          try { await SRPlugin.stop(); } catch (e) {}
-        }
+        await stopSpeechPlugin(SRPlugin);
         if (typeof SRPlugin.removeAllListeners === 'function') {
           try { await SRPlugin.removeAllListeners(); } catch (e) {}
         }
