@@ -4664,7 +4664,7 @@ function screenSettings() {
         ${banner}
         <div class="settings-row" data-action="go-voice" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.volume(18)}</span><span>${T('voice')}</span></span><span class="row-end"><span class="value">${esc(speech.voiceLabel())}</span>${I.arrow(15)}</span></div>
         <div class="settings-row" data-action="go-theme" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.palette(18)}</span><span>${T('appearance') || 'Appearance'}</span></span><span class="row-end"><span class="value">${themeLabel(s.theme || 'system')}</span>${I.arrow(15)}</span></div>
-        <div class="settings-row" data-action="open-language" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.globe(18)}</span><span>${T('language')}</span></span><span class="row-end"><span class="value">${LANGUAGES[s.lang || 'en'] || 'English'}</span>${I.arrow(15)}</span></div>
+        <div class="settings-row" data-action="go-language" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.globe(18)}</span><span>${T('language')}</span></span><span class="row-end"><span class="value">${LANGUAGES[s.lang || 'en'] || 'English'}</span>${I.arrow(15)}</span></div>
         <div class="settings-row" data-action="go-permissions" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.shield(18)}</span><span>${T('permissions')}</span></span><span class="row-end"><span class="value">${T('manage')}</span>${I.arrow(15)}</span></div>
         <div class="settings-row" data-action="go-about" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.info(18)}</span><span>${T('aboutRecall')}</span></span><span class="row-end"><span class="value">${I.arrow(15)}</span></span></div>
       </div>
@@ -4739,6 +4739,23 @@ function screenVoice() {
 /* ============================================================
    SCREEN: DEFAULT REMINDER TIMING (dedicated page)
    ============================================================ */
+function screenLanguage() {
+  const cur = state.settings.lang || 'en';
+  const opts = Object.entries(LANGUAGES).map(([k, label]) =>
+    `<button class="sheet-option" data-action="pick-lang" data-lang="${k}"><span>${label}</span>${cur === k ? I.check(14) : ''}</button>`).join('');
+  return { label: 'language', html: `
+    <div class="screen" data-screen="language">
+      <div class="app-header">
+        <button class="round-btn" data-action="back" aria-label="Back">${I.back(18)}</button>
+        <span class="screen-title">${T('language')}</span>
+        <span class="header-spacer"></span>
+      </div>
+      <div class="screen-scroll" style="padding-top:8px;padding-bottom:40px;">
+        <div class="sheet-page">${opts}</div>
+      </div>
+    </div>` };
+}
+
 function screenTiming() {
   const s = state.settings;
   const timingLabels = {
@@ -5149,14 +5166,7 @@ function voiceBodyHTML() {
       <div class="settings-row" data-action="open-pace" role="button"><span class="label">${T('pace')}</span><span class="row-end"><span class="value">${currentPace}</span>${I.arrow(15)}</span></div>
     </div>`;
 }
-/* ---------- Language & Pace, bottom sheets from the Voice page ---------- */
-function langSheet() {
-  const cur = state.settings.lang || 'en';
-  /* chip-style options, same look as the Repeat selector on New Reminder */
-  const chips = Object.entries(LANGUAGES).map(([k, label]) =>
-    `<button class="chip ${cur === k ? 'selected' : ''}" data-action="pick-lang" data-lang="${k}">${label}</button>`).join('');
-  sheet(`<div class="sheet-handle"></div><div class="sheet-title">${T('language')}</div><div class="chip-row" style="margin-top:18px;">${chips}</div>`);
-}
+/* ---------- Pace stays a sheet; language has its own page ---------- */
 function paceSheet() {
   const cur = state.settings.pace || 'normal';
   const paceLabels = { slow: T('slow'), normal: T('normal'), fast: T('fast') };
@@ -5237,15 +5247,7 @@ document.getElementById('overlays').addEventListener('click', e => {
   const el = e.target.closest('[data-action]');
   if (!el) return;
   const a = el.dataset.action;
-  if (a === 'pick-lang') {
-    const ov = el.closest('.sheet-overlay'); if (ov) ov.remove();
-    state.settings.lang = el.dataset.lang; save();
-    renderBottomNav();
-    render();
-    if (state.settings.voice) speech.say(speech.t('langConfirm'));
-    toast(`Language set to ${LANGUAGES[el.dataset.lang]}.`);
-  }
-  else if (a === 'pick-pace') {
+  if (a === 'pick-pace') {
     const ov = el.closest('.sheet-overlay'); if (ov) ov.remove();
     state.settings.pace = el.dataset.pace; save(); render();
     if (state.settings.voice) speech.say(speech.t('pace'));
@@ -5449,6 +5451,7 @@ function updateBottomNav() {
                             curName === 'create' ||
                             curName === 'voice' ||
                             curName === 'theme' ||
+                            curName === 'language' ||
                             curName === 'timing' ||
                             curName === 'about' ||
                             curName === 'permissions' ||
@@ -5549,6 +5552,7 @@ function render(dir = 'push') {
   else if (cur.name === 'vault') body = screenVault();
   else if (cur.name === 'settings') body = screenSettings();
   else if (cur.name === 'theme') body = screenTheme();
+  else if (cur.name === 'language') body = screenLanguage();
   else if (cur.name === 'voice') body = screenVoice();
   else if (cur.name === 'timing') body = screenTiming();
   else if (cur.name === 'about') body = screenAbout();
@@ -6573,7 +6577,7 @@ screensEl.addEventListener('click', e => {
     deleteThought(id);
   }
   else if (a === 'start-dictation') startDictation();
-  else if (a === 'open-language') langSheet();
+  else if (a === 'go-language' || a === 'open-language') go('language');
   else if (a === 'open-pace') paceSheet();
   else if (a === 'open-permissions-guide' || a === 'go-permissions') go('permissions');
   else if (a === 'about') go('about');
@@ -6631,6 +6635,13 @@ screensEl.addEventListener('click', e => {
     warmPackedVoice(key);
     /* auditioning a character always plays immediately, even with reminders muted */
     speech.say(speech.introLine(), true, null, { skipEarcon: true });
+  }
+  else if (a === 'pick-lang') {
+    state.settings.lang = el.dataset.lang; save();
+    renderBottomNav();
+    render();
+    if (state.settings.voice) speech.say(speech.t('langConfirm'));
+    toast(`Language set to ${LANGUAGES[el.dataset.lang]}.`);
   }
   else if (a === 'pick-timing') {
     state.settings.defaultTiming = el.dataset.timing; save(); back();

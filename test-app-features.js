@@ -129,14 +129,20 @@ if (appJs.includes("${repChip('Yearly')}${repChip('Customize')}")) {
 console.log('  ✓ Repeat option changed from "Customize" to "Custom" and properly highlighted when selected');
 
 // 7. Test Language row moved to screenSettings and removed from voiceBodyHTML
-if (!appJs.includes('data-action="open-language"') || !appJs.includes("${T('language')}")) {
+if (!appJs.includes('data-action="go-language"') || !appJs.includes("${T('language')}")) {
   throw new Error('Language row not found in screenSettings');
 }
+if (!appJs.includes('function screenLanguage(') || !appJs.includes("cur.name === 'language'")) {
+  throw new Error('Language should open as its own page');
+}
+if (appJs.includes('function langSheet(') || appJs.includes("langSheet()")) {
+  throw new Error('Language should not open as a modal sheet');
+}
 const voiceBodyMatch = appJs.match(/function voiceBodyHTML\(\) \{([\s\S]*?)\n\}/);
-if (voiceBodyMatch && voiceBodyMatch[1].includes('data-action="open-language"')) {
+if (voiceBodyMatch && (voiceBodyMatch[1].includes('data-action="open-language"') || voiceBodyMatch[1].includes('data-action="go-language"'))) {
   throw new Error('Language row should have been removed from voiceBodyHTML');
 }
-console.log('  ✓ Language setting cleanly moved to Settings screen and removed from Voice screen');
+console.log('  ✓ Language has its own page, opened from Settings and not from Voice');
 
 // 8. Test Dedicated About Screen and Social Icons
 if (!appJs.includes('function screenAbout()')) {
