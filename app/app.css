@@ -1,24 +1,24 @@
 :root{
-  --bg:#FAFAF7;
-  --surface:#FFFFFF;
-  --ink:#1C1B1A;
-  --ink-60:rgba(28,27,26,.60);
-  --ink-50:rgba(28,27,26,.55);
-  --ink-40:rgba(28,27,26,.56);
-  --ink-30:rgba(28,27,26,.45);
-  --line:rgba(28,27,26,.25);
-  --line-soft:rgba(28,27,26,.12);
-  --shadow:rgba(28,27,26,.16);
+  --bg:#F7F1EA;
+  --surface:#FBF6F1;
+  --ink:#241C19;
+  --ink-60:rgba(36,28,25,.60);
+  --ink-50:rgba(36,28,25,.55);
+  --ink-40:rgba(36,28,25,.56);
+  --ink-30:rgba(36,28,25,.45);
+  --line:#E7D9D2;
+  --line-soft:#E7D9D2;
+  --shadow:rgba(36,28,25,.16);
   --on-ink:#FFFFFF;
   --knob:#FFFFFF;
   --knob-on:#FFFFFF;
-  --accent:#A8C790;
-  --on-accent:#1C1B1A;     /* text/glyph colour on an accent fill, set by applyTheme() */
-  --accent-soft:rgba(168,199,144,.12);   /* tinted accent wash for banners, toasts */
-  --accent-ring:rgba(168,199,144,.35);   /* accent hairlines, pulse rings, outlines */
-  --press:rgba(28,27,26,.06);
+  --accent:#8E3F34;
+  --on-accent:#FFFFFF;     /* text/glyph colour on an accent fill, set by applyTheme() */
+  --accent-soft:#F3D7CF;   /* blush panels */
+  --accent-ring:rgba(142,63,52,.35);   /* accent hairlines, pulse rings, outlines */
+  --press:rgba(36,28,25,.06);
   /* takeover (active reminder) screen stays a deep fixed surface in both themes */
-  --active-bg:#1C1B1A;
+  --active-bg:#241C19;
   --active-ink:#FFFFFF;
   --r-card:12px;
   --r-pill:56px;
@@ -31,7 +31,7 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;}
 html{height:100%;-webkit-text-size-adjust:100%;}
 /* the app owns the viewport — no page-level bouncing or pull-to-refresh */
-body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg, #FAFAF7);-webkit-user-select:none;user-select:none;}
+body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg, #F7F1EA);-webkit-user-select:none;user-select:none;}
 button{font-family:inherit;border:none;background:none;cursor:pointer;color:inherit;}
 input,textarea{-webkit-user-select:text;user-select:text;}
 input{font-family:inherit;outline:none;}
@@ -60,11 +60,15 @@ html[data-font="system"] input,
 html[data-font="system"] textarea,
 html[data-font="system"] .wordmark,
 html[data-font="system"] .about-app-title,
-html[data-font="system"] .greeting{
+html[data-font="system"] .greeting,
+html[data-font="system"] .screen-title,
+html[data-font="system"] .section-title,
+html[data-font="system"] .sheet-title,
+html[data-font="system"] .detail-head h1{
   font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 @media(min-width:680px) and (min-height:700px) and (hover:hover){
-  body{background:#E9E7E1;}
+  body{background:#EFE6DC;}
   .device{max-width:calc(420px / var(--font-scale, 1));height:calc(874px / var(--font-scale, 1));border-radius:36px;box-shadow:0 40px 80px -30px rgba(0,0,0,.35);}
 }
 
@@ -94,11 +98,11 @@ html[data-font="system"] .greeting{
 .wordmark{font-family:'Fraunces',Georgia,serif;font-size:16.5px;font-weight:560;letter-spacing:-0.02em;white-space:nowrap;}
 .brand-lockup{display:inline-flex;align-items:center;gap:8px;min-width:0;}
 .brand-seal{display:block;flex-shrink:0;}
-.greeting{font-size:24px;font-weight:700;letter-spacing:-0.2px;margin-top:2px;}
+.greeting{font-family:'Fraunces',Georgia,serif;font-size:24px;font-weight:560;letter-spacing:-0.02em;margin-top:2px;}
 .date-line{font-size:14px;color:var(--ink-50);font-weight:400;margin-top:4px;}
-.section-title{font-size:15px;font-weight:700;letter-spacing:0;color:var(--ink);}
+.section-title{font-family:'Fraunces',Georgia,serif;font-size:15px;font-weight:560;letter-spacing:0;color:var(--ink);}
 .field-label{font-size:14px;color:var(--ink);font-weight:500;}
-.screen-title{font-size:17px;font-weight:700;letter-spacing:0;color:var(--ink);text-transform:none;}
+.screen-title{font-family:'Fraunces',Georgia,serif;font-size:17px;font-weight:560;letter-spacing:-0.02em;color:var(--ink);text-transform:none;}
 
 /* ---------- header bar ---------- */
 .app-header{
@@ -337,7 +341,7 @@ html[data-font="system"] .greeting{
 
 /* ---------- detail ---------- */
 .detail-head .status-eyebrow{font-size:14px;font-weight:700;text-transform:uppercase;color:var(--ink-30);}
-.detail-head h1{font-size:28px;font-weight:700;margin-top:4px;word-break:break-word;}
+.detail-head h1{font-family:'Fraunces',Georgia,serif;font-size:28px;font-weight:560;letter-spacing:-0.02em;margin-top:4px;word-break:break-word;}
 .detail-head .when{display:flex;align-items:center;gap:7px;font-size:15px;color:var(--ink-50);margin-top:8px;}
 .detail-rows{border-top:1px solid var(--line);margin-top:24px;}
 .detail-row{
@@ -354,7 +358,7 @@ html[data-font="system"] .greeting{
 
 /* ---------- toggle ---------- */
 .toggle{width:48px;height:28px;border-radius:30px;background:var(--line-soft);position:relative;transition:background .15s;flex-shrink:0;}
-.toggle.on{background:var(--accent,#1C1B1A);}
+.toggle.on{background:var(--accent,#8E3F34);}
 .toggle .knob{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--knob);transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.25);}
 .toggle.on .knob{left:23px;background:var(--knob-on);}
 
@@ -415,7 +419,7 @@ html[data-font="system"] .greeting{
 }
 @keyframes up{from{transform:translateY(100%)}to{transform:translateY(0)}}
 .sheet-handle{width:36px;height:4px;background:var(--line-soft);border-radius:2px;margin:8px auto 18px;}
-.sheet-title{font-size:16px;font-weight:700;margin-bottom:6px;}
+.sheet-title{font-family:'Fraunces',Georgia,serif;font-size:16px;font-weight:560;letter-spacing:-0.02em;margin-bottom:6px;}
 .sheet .text-input{margin:14px 0 4px;}
 .sheet-option{padding:16px 2px;border-bottom:1px solid var(--line-soft);font-size:15.5px;font-weight:400;}
 .sheet-option:last-child{border-bottom:none;}

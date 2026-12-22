@@ -2100,17 +2100,56 @@ def patch_manifest():
     print("Patched AndroidManifest.xml with alarm service, wake service, full-screen intent, and permissions.")
 
 
-def patch_colors():
-    colors_path = os.path.join('android', 'app', 'src', 'main', 'res', 'values', 'colors.xml')
-    if not os.path.exists(colors_path):
+def generate_splash():
+    icon_src = os.path.join('app', 'icons', 'icon-512.png')
+    res_dir = os.path.join('android', 'app', 'src', 'main', 'res')
+    if not os.path.exists(icon_src) or not os.path.exists(res_dir):
+        print("Splash source or Android res dir missing; skipping splash.")
         return
-    with open(colors_path, 'r', encoding='utf-8') as f:
-        content = f.read()
-    content = re.sub(r'<color name="ic_launcher_background">#[0-9a-fA-F]+</color>',
-                     '<color name="ic_launcher_background">#FAFAF7</color>', content)
-    with open(colors_path, 'w', encoding='utf-8') as f:
-        f.write(content)
-    print("Patched colors.xml ic_launcher_background.")
+    mark = Image.open(icon_src).convert('RGBA')
+    paper = (247, 241, 234, 255)
+    sizes = {
+        'drawable': (480, 320),
+        'drawable-land-mdpi': (480, 320),
+        'drawable-land-hdpi': (800, 480),
+        'drawable-land-xhdpi': (1280, 720),
+        'drawable-land-xxhdpi': (1600, 960),
+        'drawable-land-xxxhdpi': (1920, 1280),
+        'drawable-port-mdpi': (320, 480),
+        'drawable-port-hdpi': (480, 800),
+        'drawable-port-xhdpi': (720, 1280),
+        'drawable-port-xxhdpi': (960, 1600),
+        'drawable-port-xxxhdpi': (1280, 1920),
+    }
+    for folder, (width, height) in sizes.items():
+        target_dir = os.path.join(res_dir, folder)
+        os.makedirs(target_dir, exist_ok=True)
+        canvas = Image.new('RGBA', (width, height), paper)
+        side = int(min(width, height) * 0.34)
+        scaled = mark.resize((side, side), Image.Resampling.LANCZOS)
+        canvas.paste(scaled, ((width - side) // 2, (height - side) // 2), scaled)
+        canvas.save(os.path.join(target_dir, 'splash.png'), 'PNG')
+        print(f"Generated splash for {folder}")
+
+
+def patch_colors():
+    color_paths = [
+        os.path.join('android', 'app', 'src', 'main', 'res', 'values', 'colors.xml'),
+        os.path.join('android', 'app', 'src', 'main', 'res', 'values', 'ic_launcher_background.xml'),
+    ]
+    patched = False
+    for colors_path in color_paths:
+        if not os.path.exists(colors_path):
+            continue
+        with open(colors_path, 'r', encoding='utf-8') as f:
+            content = f.read()
+        content = re.sub(r'<color name="ic_launcher_background">#[0-9a-fA-F]+</color>',
+                         '<color name="ic_launcher_background">#C4624E</color>', content)
+        with open(colors_path, 'w', encoding='utf-8') as f:
+            f.write(content)
+        patched = True
+    if patched:
+        print("Patched launcher background to Voice Clay.")
 
 
 def patch_gradle():
@@ -2166,6 +2205,7 @@ def patch_gradle():
 
 if __name__ == '__main__':
     generate_icons()
+    generate_splash()
     write_native_java_plugins()
     patch_manifest()
     patch_colors()

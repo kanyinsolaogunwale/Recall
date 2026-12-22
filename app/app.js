@@ -2486,8 +2486,8 @@ if ('speechSynthesis' in window) {
 
 /* ---------- themes ---------- */
 const THEMES = {
-  light:    { name: 'Light',   bg: '#FAFAF7', surface: '#FFFFFF', ink: '#1C1B1A', accent: '#3D6C42' },
-  dark:     { name: 'Dark',    bg: '#1C1B1A', surface: '#262523', ink: '#EDEBE7', accent: '#A8C790', dark: true },
+  light:    { name: 'Light',   bg: '#F7F1EA', surface: '#FBF6F1', ink: '#241C19', accent: '#8E3F34', line: '#E7D9D2', soft: '#F3D7CF' },
+  dark:     { name: 'Dark',    bg: '#241C19', surface: '#312825', ink: '#FBF6F1', accent: '#E08A78', dark: true },
 };
 const FONT_SCALES = [0.9, 1, 1.1, 1.2];
 function hexToRgb(hex) {
@@ -2567,18 +2567,18 @@ function applyTheme() {
   /* tinted accent wash and hairlines derived from the same accent */
   const [ar, ag, ab] = hexToRgb(def.accent);
   const argba = a => `rgba(${ar}, ${ag}, ${ab}, ${a})`;
-  set('--accent-soft', argba(def.dark ? .24 : .13));
+  set('--accent-soft', def.soft || argba(def.dark ? .24 : .13));
   set('--accent-ring', argba(def.dark ? .55 : .42));
   set('--on-ink', def.dark ? def.bg : '#FFFFFF');
   set('--ink-60', rgba(def.dark ? .78 : .70));
   set('--ink-50', rgba(def.dark ? .68 : .60));
   set('--ink-40', rgba(def.dark ? .58 : .50));
   set('--ink-30', rgba(def.dark ? .52 : .45));
-  set('--line', rgba(def.dark ? .35 : .22));
-  set('--line-soft', rgba(def.dark ? .20 : .12));
+  set('--line', def.line || rgba(def.dark ? .35 : .22));
+  set('--line-soft', def.line || rgba(def.dark ? .20 : .12));
   set('--shadow', def.dark ? 'rgba(0,0,0,.60)' : 'rgba(0,0,0,.16)');
   set('--press', rgba(def.dark ? .14 : .08));
-  set('--active-bg', def.dark ? shade(def.bg, -.4) : '#1C1B1A');
+  set('--active-bg', def.dark ? shade(def.bg, -.4) : '#241C19');
   set('--knob-on', def.dark ? def.bg : '#FFFFFF');
   set('--danger-bg', def.dark ? 'rgba(239, 68, 68, 0.22)' : '#FEE2E2');
   set('--danger-border', def.dark ? 'rgba(239, 68, 68, 0.40)' : '#FECACA');

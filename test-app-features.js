@@ -409,6 +409,18 @@ console.log('  ✓ Auto theme is the default and dynamically tracks device theme
 if (Object.keys(THEMES).sort().join(',') !== 'dark,light') {
   throw new Error('Appearance should keep only the light and dark colour themes');
 }
+if (THEMES.light.bg !== '#F7F1EA' || THEMES.light.ink !== '#241C19' || THEMES.light.accent !== '#8E3F34' || THEMES.light.surface !== '#FBF6F1') {
+  throw new Error('Light theme does not use the SaidGently paper, cream, ink, and deep clay colours');
+}
+if (THEMES.dark.bg !== '#241C19' || THEMES.dark.ink !== '#FBF6F1') {
+  throw new Error('Dark theme does not use the SaidGently ink and cream colours');
+}
+if (!appCss.includes("font-family:'Fraunces',Georgia,serif") || !appCss.includes('.greeting{font-family:') || !appCss.includes('.screen-title{font-family:')) {
+  throw new Error('Titles are not set in Fraunces');
+}
+if (!appJs.includes('fill="#C4624E"') || !appJs.includes('fill="#FBF6F1"')) {
+  throw new Error('App seal is not the SaidGently clay mark');
+}
 if (!appJs.includes("T('appearance')") || !appJs.includes("'pick-font'") || !appJs.includes('data-action="font-larger"')) {
   throw new Error('Appearance page is missing theme, font style, or text size controls');
 }
