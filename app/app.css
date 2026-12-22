@@ -163,7 +163,9 @@ html[data-font="system"] .detail-head h1{
 .screen-scroll.is-empty,
 .screen.is-empty .screen-scroll,
 .screen[data-screen="home"].is-empty .screen-scroll,
-.screen[data-screen="home"] .screen-scroll:has(.empty-state){
+.screen[data-screen="home"] .screen-scroll:has(.empty-state),
+.screen[data-screen="vault"].is-empty .screen-scroll,
+.screen[data-screen="vault"] .screen-scroll:has(.empty-state){
   display:flex !important;
   flex-direction:column !important;
   height:100% !important;
@@ -214,7 +216,56 @@ html[data-font="system"] .detail-head h1{
 .text-size-value{font-size:15px;font-weight:700;color:var(--ink);}
 .empty-state .empty-ic{display:flex;align-items:center;justify-content:center;}
 .empty-state .empty-ic svg{width:80px;height:80px;display:block;}
-.empty-state .empty-ic .empty-seeker{width:128px;height:128px;}
+.empty-state .empty-ic .empty-seeker,
+.empty-state .empty-ic .empty-vault{width:128px;height:128px;}
+.empty-vault .vault-body,
+.empty-vault .vault-head,
+.empty-vault .vault-eyes,
+.empty-vault .vault-arm,
+.empty-vault .vault-lid,
+.empty-vault .vault-thoughts{
+  transform-box:fill-box;
+  transform-origin:center;
+}
+.empty-vault .vault-head{transform-origin:64px 78px;transform-box:view-box;}
+.empty-vault .vault-arm{transform-origin:84px 108px;transform-box:view-box;}
+.empty-vault .vault-lid{transform-origin:109px 104px;transform-box:view-box;}
+.empty-vault .vault-body{animation:vaultBody 7.5s ease-in-out infinite;}
+.empty-vault .vault-head{animation:vaultLook 7.5s ease-in-out infinite;}
+.empty-vault .vault-eyes{animation:vaultEyes 7.5s ease-in-out infinite;}
+.empty-vault .vault-arm{animation:vaultArm 7.5s ease-in-out infinite;}
+.empty-vault .vault-lid{animation:vaultLid 7.5s ease-in-out infinite;}
+.empty-vault .vault-thoughts{animation:vaultThoughts 7.5s ease-in-out infinite;}
+@keyframes vaultBody{
+  0%, 100%{transform:translateY(0);}
+  30%{transform:translateY(-1.5px);}
+  62%{transform:translateY(0);}
+}
+@keyframes vaultLook{
+  0%, 100%{transform:rotate(10deg);}
+  22%{transform:rotate(16deg);}
+  48%{transform:rotate(8deg);}
+  74%{transform:rotate(14deg);}
+}
+@keyframes vaultEyes{
+  0%, 100%{transform:translate(1.5px, 1.5px);}
+  22%{transform:translate(2.4px, 2.2px);}
+  48%{transform:translate(1px, 1px);}
+}
+@keyframes vaultArm{
+  0%, 100%{transform:rotate(0deg);}
+  28%{transform:rotate(8deg);}
+  56%{transform:rotate(2deg);}
+}
+@keyframes vaultLid{
+  0%, 100%{transform:rotate(0deg);}
+  34%{transform:rotate(-4deg);}
+  68%{transform:rotate(-1deg);}
+}
+@keyframes vaultThoughts{
+  0%, 100%{transform:translateY(0);opacity:1;}
+  40%{transform:translateY(-3px);opacity:.85;}
+}
 .empty-seeker .seeker-body,
 .empty-seeker .seeker-head,
 .empty-seeker .seeker-eyes,
@@ -642,7 +693,13 @@ html[data-font="system"] .detail-head h1{
   .empty-seeker .seeker-head,
   .empty-seeker .seeker-eyes,
   .empty-seeker .seeker-glass,
-  .empty-seeker .seeker-brow-r{
+  .empty-seeker .seeker-brow-r,
+  .empty-vault .vault-body,
+  .empty-vault .vault-head,
+  .empty-vault .vault-eyes,
+  .empty-vault .vault-arm,
+  .empty-vault .vault-lid,
+  .empty-vault .vault-thoughts{
     animation:none !important;
     transform:none !important;
   }
@@ -1274,7 +1331,7 @@ html[data-font="system"] .detail-head h1{
   flex-shrink: 0;
 }
 .vault-empty {
-  margin-top: 48px;
+  margin: auto 0;
 }
 .thought-item {
   display: flex;

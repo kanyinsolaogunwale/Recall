@@ -45,6 +45,40 @@ const IL = {
   plus: s => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5.4v13.2M5.4 12h13.2"/></svg>`
 };
 IL.binoculars = IL.seeker;
+/* Empty Thought Vault: the same clay character looking into an open keepsake box. */
+IL.vault = `<svg class="empty-vault" width="128" height="128" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <ellipse cx="80" cy="149" rx="36" ry="4.5" fill="var(--accent-soft)"/>
+    <g class="vault-box">
+      <path d="M86 108h46l-6 28H92z" fill="var(--accent)"/>
+      <path d="M90 112h38l-4 20H94z" fill="var(--surface)"/>
+      <path d="M84 104h50l4 8H80z" fill="var(--accent)"/>
+      <path class="vault-lid" d="M86 78h46l6 26H80z" fill="var(--accent)"/>
+      <path d="M92 84h34l3 14H89z" fill="var(--surface)" opacity=".55"/>
+    </g>
+    <g class="vault-body">
+      <ellipse cx="52" cy="138" rx="8" ry="4.5" fill="var(--accent)"/>
+      <ellipse cx="72" cy="138" rx="8" ry="4.5" fill="var(--accent)"/>
+      <path d="M42 96c0-8 8-14 22-14s22 6 22 14v22c0 10-9 16-22 16s-22-6-22-16V96z" fill="var(--accent)"/>
+      <path class="vault-arm" d="M84 108c8 2 14 8 16 16" stroke="var(--accent)" stroke-width="7.5" stroke-linecap="round"/>
+      <g class="vault-head">
+        <circle cx="64" cy="58" r="24" fill="var(--accent)"/>
+        <path d="M51 48c3-2.6 7.6-2.4 10.4.4" stroke="var(--on-accent)" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M68 47c3.4-2 7.8-1 10.2 2" stroke="var(--on-accent)" stroke-width="2.2" stroke-linecap="round"/>
+        <g class="vault-eyes">
+          <ellipse cx="56" cy="58" rx="3.6" ry="4.4" fill="var(--on-accent)"/>
+          <ellipse cx="73" cy="58" rx="3.6" ry="4.4" fill="var(--on-accent)"/>
+          <circle cx="57.4" cy="59.4" r="1.35" fill="var(--accent)"/>
+          <circle cx="74.4" cy="59.4" r="1.35" fill="var(--accent)"/>
+        </g>
+        <path d="M58 70c2.4.8 6.2.8 8.6 0" stroke="var(--on-accent)" stroke-width="2.2" stroke-linecap="round"/>
+      </g>
+    </g>
+    <g class="vault-thoughts">
+      <circle cx="118" cy="62" r="3.2" fill="var(--accent)" opacity=".55"/>
+      <circle cx="128" cy="50" r="4.4" fill="var(--accent)" opacity=".38"/>
+      <circle cx="136" cy="36" r="5.6" fill="var(--accent)" opacity=".22"/>
+    </g>
+  </svg>`;
 
 /* App seal: a reminder card written in sound waves. */
 function brandSeal(size) {
@@ -4190,19 +4224,20 @@ function screenVault() {
         <button class="thought-icon-btn" data-action="delete-thought" data-id="${th.id}" title="Delete thought" aria-label="Delete thought">${I.trash(14)}</button>
       </div>
     </div>`).join('');
-  const body = thoughts.length
-    ? `<div class="thought-vault-section">${items}</div>`
-    : `<div class="empty-state vault-empty">
-        <span class="empty-ic">${I.bookmark(28)}</span>
+  const empty = !thoughts.length;
+  const body = empty
+    ? `<div class="empty-state vault-empty">
+        <span class="empty-ic">${IL.vault}</span>
         <div class="big">${esc(T('vaultEmpty') || 'Nothing saved here yet.')}</div>
         <div class="small">${esc(T('vaultHint') || 'Save a thought from a new reminder and it will wait here.')}</div>
-      </div>`;
+      </div>`
+    : `<div class="thought-vault-section">${items}</div>`;
   return { label: 'vault', html: `
-    <div class="screen" data-screen="vault">
+    <div class="screen${empty ? ' is-empty' : ''}" data-screen="vault">
       <div class="app-header">
         <span class="screen-title">${esc(T('savedThoughts') || 'Thought Vault')}</span>
       </div>
-      <div class="screen-scroll" style="padding-bottom:116px;padding-top:8px;">
+      <div class="screen-scroll${empty ? ' is-empty' : ''}" style="padding-bottom:116px;${empty ? '' : 'padding-top:8px;'}">
         ${body}
       </div>
     </div>` };
@@ -6972,11 +7007,6 @@ try {
 } catch (e) {
   try { render(); } catch (e2) {}
 }
-/* Warm the packed voice after the first screen is up, so a native voice load
-   cannot close the app before the user sees anything. */
-setTimeout(() => {
-  try { warmPackedVoice(state.settings.personality || 'warm'); } catch (e) {}
-}, 1600);
 
 function openWakeVoiceCapture() {
   try { window.Capacitor?.Plugins?.RecallAlarm?.ackVoiceWake?.(); } catch (e) {}

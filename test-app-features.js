@@ -821,7 +821,16 @@ if (!appJs.includes("name: 'vault'")) {
 if (!appJs.includes('window.history.length > d') || !appJs.includes('nativeShell')) {
   throw new Error('Launch should keep the Android activity open and skip a stale native service worker');
 }
-console.log('  ✓ Thought Vault has its own page, and home no longer shows the vault card');
+if (!vaultFn.includes('IL.vault') || vaultFn.includes('I.bookmark(28)') || !vaultFn.includes('is-empty')) {
+  throw new Error('Empty Thought Vault should use a centered illustration');
+}
+if (!appJs.includes('empty-vault') || !currentAppCss.includes('@keyframes vaultLook') || !currentAppCss.includes('.screen[data-screen="vault"].is-empty')) {
+  throw new Error('Thought Vault empty state should be centered with its own illustration');
+}
+if (/setTimeout\(\(\) => \{\s*try \{ warmPackedVoice/.test(appJs)) {
+  throw new Error('Launch should not warm the packed voice after the first screen');
+}
+console.log('  ✓ Thought Vault has its own page, centered empty illustration, and home no longer shows the vault card');
 
 if (!appJs.includes('data-create-action="reminder"') || !appJs.includes('<div class="co-icon">${I.bell(22)}</div>')) {
   throw new Error('Add reminder option should use the reminder bell icon');
@@ -900,6 +909,9 @@ if (!preparePy.includes('vits.setLexicon("")') || !preparePy.includes('vits.setD
 }
 if (!preparePy.includes('FOREGROUND_SERVICE_TYPE_MICROPHONE') || preparePy.includes('warmAsync("warm")')) {
   throw new Error('App launch should not warm the packed voice before the first screen, and wake start failures must be caught');
+}
+if (!preparePy.includes('ensureVoiceFiles') || !preparePy.includes('new OfflineTts(null, config)') || !preparePy.includes('keepAliveOnBackgroundFailure')) {
+  throw new Error('Packed voices should load from app storage, and a background voice failure should not close the app');
 }
 if (!preparePy.includes('hey recall') && !preparePy.includes('compact.contains("recall")')) {
   throw new Error('Wake matcher should still accept the previous Recall phrase');

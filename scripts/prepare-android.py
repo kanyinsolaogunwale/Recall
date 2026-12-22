@@ -16,6 +16,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Looper;
 import android.view.WindowManager;
 import com.getcapacitor.BridgeActivity;
 
@@ -23,6 +24,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        keepAliveOnBackgroundFailure();
         registerPlugin(RecallAlarmPlugin.class);
         super.onCreate(savedInstanceState);
         try {
@@ -30,11 +32,23 @@ public class MainActivity extends BridgeActivity {
         } catch (Throwable ignored) {}
     }
 
+    private void keepAliveOnBackgroundFailure() {
+        final Thread.UncaughtExceptionHandler previous = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((thread, error) -> {
+            if (thread != null && thread != Looper.getMainLooper().getThread()) {
+                return;
+            }
+            if (previous != null) previous.uncaughtException(thread, error);
+        });
+    }
+
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
-        handleIncomingIntent(intent);
+        try {
+            handleIncomingIntent(intent);
+        } catch (Throwable ignored) {}
     }
 
     private void handleIncomingIntent(Intent intent) {
@@ -676,6 +690,8 @@ import com.k2fsa.sherpa.onnx.OfflineTts;
 import com.k2fsa.sherpa.onnx.OfflineTtsConfig;
 import com.k2fsa.sherpa.onnx.OfflineTtsModelConfig;
 import com.k2fsa.sherpa.onnx.OfflineTtsVitsModelConfig;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
@@ -722,6 +738,62 @@ public class RecallNeuralTts {
             && assetExists("voices/espeak-ng-data/en_dict");
     }
 
+    private File voicesDir() {
+        return new File(appContext.getFilesDir(), "voices");
+    }
+
+    private boolean copyAssetFile(String assetPath, File dest) {
+        File parent = dest.getParentFile();
+        if (parent != null && !parent.exists() && !parent.mkdirs()) return false;
+        if (dest.exists() && dest.length() > 0) return true;
+        File tmp = new File(dest.getAbsolutePath() + ".tmp");
+        try (InputStream in = appContext.getAssets().open(assetPath);
+             FileOutputStream out = new FileOutputStream(tmp)) {
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            out.flush();
+        } catch (Exception e) {
+            try { tmp.delete(); } catch (Exception ignored) {}
+            return false;
+        }
+        if (dest.exists() && !dest.delete()) return false;
+        return tmp.renameTo(dest);
+    }
+
+    private boolean copyAssetDir(String assetDir, File destDir) {
+        try {
+            String[] kids = appContext.getAssets().list(assetDir);
+            if (kids == null) return false;
+            if (!destDir.exists() && !destDir.mkdirs()) return false;
+            for (String kid : kids) {
+                String childAsset = assetDir + "/" + kid;
+                File childDest = new File(destDir, kid);
+                String[] nested = appContext.getAssets().list(childAsset);
+                if (nested != null && nested.length > 0) {
+                    if (!copyAssetDir(childAsset, childDest)) return false;
+                } else if (!copyAssetFile(childAsset, childDest)) {
+                    return false;
+                }
+            }
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private boolean ensureVoiceFiles(String voiceKey) {
+        File root = voicesDir();
+        File model = new File(root, voiceKey + "/model.onnx");
+        File tokens = new File(root, voiceKey + "/tokens.txt");
+        File dict = new File(root, "espeak-ng-data/en_dict");
+        if (model.exists() && model.length() > 0 && tokens.exists() && dict.exists()) return true;
+        if (!copyAssetFile("voices/" + voiceKey + "/model.onnx", model)) return false;
+        if (!copyAssetFile("voices/" + voiceKey + "/tokens.txt", tokens)) return false;
+        if (!dict.exists() && !copyAssetDir("voices/espeak-ng-data", new File(root, "espeak-ng-data"))) return false;
+        return model.exists() && tokens.exists() && dict.exists();
+    }
+
     public boolean isVoiceDownloaded(String voiceKey) {
         return isVoiceReady(voiceKey);
     }
@@ -738,13 +810,14 @@ public class RecallNeuralTts {
             OfflineTts cached = loadedEngines.get(voiceKey);
             if (cached != null) return cached;
         }
-        if (!isVoiceReady(voiceKey)) return null;
+        if (!isVoiceReady(voiceKey) || !ensureVoiceFiles(voiceKey)) return null;
 
+        File root = voicesDir();
         OfflineTtsVitsModelConfig vits = new OfflineTtsVitsModelConfig();
-        vits.setModel("voices/" + voiceKey + "/model.onnx");
+        vits.setModel(new File(root, voiceKey + "/model.onnx").getAbsolutePath());
         vits.setLexicon("");
-        vits.setTokens("voices/" + voiceKey + "/tokens.txt");
-        vits.setDataDir("voices/espeak-ng-data");
+        vits.setTokens(new File(root, voiceKey + "/tokens.txt").getAbsolutePath());
+        vits.setDataDir(new File(root, "espeak-ng-data").getAbsolutePath());
         vits.setDictDir("");
         vits.setNoiseScale(0.667f);
         vits.setNoiseScaleW(0.8f);
@@ -752,7 +825,7 @@ public class RecallNeuralTts {
 
         OfflineTtsModelConfig modelConfig = new OfflineTtsModelConfig();
         modelConfig.setVits(vits);
-        modelConfig.setNumThreads(4);
+        modelConfig.setNumThreads(2);
         modelConfig.setDebug(false);
         modelConfig.setProvider("cpu");
 
@@ -761,10 +834,9 @@ public class RecallNeuralTts {
         config.setRuleFsts("");
         config.setRuleFars("");
 
-        AssetManager assets = appContext.getAssets();
         OfflineTts engine;
         try {
-            engine = new OfflineTts(assets, config);
+            engine = new OfflineTts(null, config);
         } catch (Throwable t) {
             return null;
         }
@@ -1702,8 +1774,10 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
 
     @PluginMethod
     public void warmVoice(PluginCall call) {
-        String voiceKey = call.getString("voiceKey", "warm");
-        RecallNeuralTts.getInstance(getContext()).warmAsync(voiceKey);
+        try {
+            String voiceKey = call.getString("voiceKey", "warm");
+            RecallNeuralTts.getInstance(getContext()).warmAsync(voiceKey);
+        } catch (Throwable ignored) {}
         JSObject res = new JSObject();
         res.put("warming", true);
         call.resolve(res);
