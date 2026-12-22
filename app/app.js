@@ -5,24 +5,42 @@
 
 /* ---------- icons ---------- */
 /* I.* comes from reicon-icons.js, real Reicon artwork (https://reicon.dev, MIT).
-   The zen bell empty-state is a custom illustration, kept here. */
+   The empty-state seeker is a custom illustration, kept here. */
 const IL = {
-  zenBell: `<svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <circle cx="40" cy="40" r="36" fill="var(--accent-soft)" />
-    <path d="M40 18c-7.5 0-13.5 6-13.5 13.5v9.5l-3.8 6c-.9 1.4.1 3.2 1.8 3.2h31c1.7 0 2.7-1.8 1.8-3.2l-3.8-6v-9.5C53.5 24 47.5 18 40 18Z" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M35 50.2a5 5 0 0 0 10 0" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round"/>
-    <path d="M40 14v4" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round"/>
-    <path d="M22 28c-2.4 2.4-3.5 5.8-3.5 9.2" stroke="var(--ink-40)" stroke-width="2" stroke-linecap="round"/>
-    <path d="M58 28c2.4 2.4 3.5 5.8 3.5 9.2" stroke="var(--ink-40)" stroke-width="2" stroke-linecap="round"/>
-    <circle cx="21" cy="22" r="1.5" fill="var(--accent)"/>
-    <circle cx="59" cy="22" r="1.5" fill="var(--accent)"/>
+  seeker: `<svg class="empty-seeker" width="128" height="128" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <ellipse cx="74" cy="148" rx="34" ry="5" fill="var(--accent-soft)"/>
+    <g class="seeker-body">
+      <ellipse cx="60" cy="136" rx="9" ry="5" fill="var(--accent)"/>
+      <ellipse cx="84" cy="136" rx="9" ry="5" fill="var(--accent)"/>
+      <path d="M50 98c0-9 10-16 24-16s24 7 24 16v20c0 11-10 17-24 17s-24-6-24-17V98z" fill="var(--accent)"/>
+      <path d="M52 106c-8 4-12 11-10 17" stroke="var(--accent)" stroke-width="8" stroke-linecap="round"/>
+      <g class="seeker-head">
+        <circle cx="74" cy="60" r="27" fill="var(--accent)"/>
+        <path class="seeker-brow" d="M60 49c3.5-3.2 9-3 12.5.4" stroke="var(--on-accent)" stroke-width="2.3" stroke-linecap="round"/>
+        <path class="seeker-brow seeker-brow-r" d="M78 47.5c4-2.4 9.2-1.2 12 2.2" stroke="var(--on-accent)" stroke-width="2.3" stroke-linecap="round"/>
+        <g class="seeker-eyes">
+          <ellipse cx="65" cy="60" rx="4" ry="4.8" fill="var(--on-accent)"/>
+          <ellipse cx="84" cy="60" rx="4" ry="4.8" fill="var(--on-accent)"/>
+          <circle cx="66.6" cy="58.8" r="1.5" fill="var(--accent)"/>
+          <circle cx="85.6" cy="58.8" r="1.5" fill="var(--accent)"/>
+        </g>
+        <path d="M68 73.5c2.2-.2 5.2.8 7.4.2" stroke="var(--on-accent)" stroke-width="2.3" stroke-linecap="round"/>
+      </g>
+      <g class="seeker-glass">
+        <path d="M94 102c12-4 24-2 32 8" stroke="var(--accent)" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="128" cy="112" r="5.2" fill="var(--accent)"/>
+        <circle cx="128" cy="78" r="15" fill="var(--accent-soft)" stroke="var(--ink)" stroke-width="3.2"/>
+        <path d="M128 93v16" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>
+        <path d="M121 71c3-2.6 7.4-3.2 11-1.6" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" opacity=".45"/>
+      </g>
+    </g>
   </svg>`,
   binoculars: '',
   /* the icon set's plus is a hairline cross that disappears at button sizes,
      so the add-reminder controls use a properly weighted one */
   plus: s => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5.4v13.2M5.4 12h13.2"/></svg>`
 };
-IL.binoculars = IL.zenBell;
+IL.binoculars = IL.seeker;
 
 /* App seal: a reminder card whose writing is drawn as sound waves. */
 function brandSeal(size) {
@@ -4274,7 +4292,7 @@ function screenHome() {
           <div class="greeting" style="margin-top:6px;">${greeting()}, ${esc(st.name)}</div>
           <div class="date-line">${new Date(now).toLocaleDateString(langBcp, { weekday: 'long', month: 'long', day: 'numeric' })}</div>
           <div class="empty-state">
-            <span class="empty-ic">${IL.zenBell}</span>
+            <span class="empty-ic">${IL.seeker}</span>
             <div class="big">${T('emptyTitle')}</div>
             <div class="small">${T('emptySub')}</div>
             <button class="btn primary empty-btn" data-action="go-new">${IL.plus(16)}<span>${T('addReminder')}</span></button>

@@ -187,11 +187,18 @@ if (!appJs.includes('seenPermissionPrompt')) {
 console.log('  ✓ First-time onboarding permission trigger & dedicated Alerts & Phone Permissions page with "draw over apps" instructions verified');
 
 // 11. Test Empty Home Illustration & Spacing
-if (!appJs.includes('zenBell:')) {
-  throw new Error('zenBell illustration not found in IL');
+if (!appJs.includes('seeker:') || !appJs.includes('empty-seeker')) {
+  throw new Error('Empty-state seeker illustration not found in IL');
 }
-if (!appJs.includes('IL.zenBell')) {
-  throw new Error('IL.zenBell not used in screenHome');
+if (!appJs.includes('IL.seeker') || appJs.includes('IL.zenBell')) {
+  throw new Error('Home empty state should use the seeker illustration');
+}
+if (!currentAppCssCheck()) {
+  throw new Error('Seeker animation or reduced-motion fallback missing');
+}
+function currentAppCssCheck() {
+  const css = fs.readFileSync('app/app.css', 'utf8');
+  return css.includes('@keyframes seekerLook') && css.includes('@keyframes seekerGlass') && css.includes('prefers-reduced-motion: reduce') && css.includes('.empty-seeker .seeker-body');
 }
 const currentAppCss = fs.readFileSync('app/app.css', 'utf8');
 const emptyBigMargin = currentAppCss.match(/\.empty-state \.big\{[^}]*margin-top:(\d+)px/);
@@ -205,7 +212,7 @@ if (!emptyBtnMargin || parseInt(emptyBtnMargin[1], 10) > 24) {
 if (!currentAppCss.includes('.screen-scroll.is-empty') || !currentAppCss.includes('margin:auto 0;')) {
   throw new Error('Empty state should be vertically and horizontally centered in screen-scroll');
 }
-console.log('  ✓ Serene Zen Bell illustration added, empty home spacing tightened, and centered on screen');
+console.log('  ✓ Empty-state seeker illustration, spacing, and centered layout verified');
 
 // 12. Test UI Translation System (T helper & UI_STRINGS)
 if (!appJs.includes('const UI_STRINGS = {') || !appJs.includes('function T(key')) {
