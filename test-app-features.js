@@ -418,11 +418,11 @@ if (THEMES.dark.bg !== '#241C19' || THEMES.dark.ink !== '#FBF6F1') {
 if (!appCss.includes("font-family:'Fraunces',Georgia,serif") || !appCss.includes('.greeting{font-family:') || !appCss.includes('.screen-title{font-family:')) {
   throw new Error('Titles are not set in Fraunces');
 }
-if (!appJs.includes('fill="#C4624E"') || !appJs.includes('stroke="#FBF6F1"') || !appJs.includes('M196.0 104.0')) {
-  throw new Error('App seal is not the SaidGently sound-wave reminder card');
+if (!appJs.includes('fill="#C4624E"') || !appJs.includes('x="128" y="88" width="256" height="336"') || !appJs.includes('stroke="#C4624E" stroke-width="24"')) {
+  throw new Error('App seal is not the SaidGently reminder card written in sound waves');
 }
-if (appJs.includes('M156 92h148l80 80v220')) {
-  throw new Error('App seal still uses the folded note mark');
+if (appJs.includes('M156 92h148l80 80v220') || appJs.includes('M196.0 104.0')) {
+  throw new Error('App seal still uses a rejected mark');
 }
 if (!appJs.includes("T('appearance')") || !appJs.includes("'pick-font'") || !appJs.includes('data-action="font-larger"')) {
   throw new Error('Appearance page is missing theme, font style, or text size controls');
