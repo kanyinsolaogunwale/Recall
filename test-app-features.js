@@ -764,6 +764,14 @@ if (!appJs.includes("name: 'vault'")) {
 }
 console.log('  ✓ Thought Vault has its own page, and home only links to it');
 
+if (!appJs.includes('data-create-action="reminder"') || !appJs.includes('<div class="co-icon">${I.bell(22)}</div>')) {
+  throw new Error('Add reminder option should use the reminder bell icon');
+}
+if (appJs.includes('data-create-action="reminder">\n        <div class="co-icon">${IL.plus(22)}</div>')) {
+  throw new Error('Add reminder option still uses the plus icon');
+}
+console.log('  ✓ Add reminder option uses the reminder bell icon');
+
 // 49. Test Flexible Single-Row Wrapping for Focus Duration, Ambient Soundscape, and Repeat Chips
 if (!focusFn.includes("${durationChip(15)}${durationChip(25)}${durationChip(45)}${durationChip(60)}${durationChip(90)}")) {
   throw new Error('Focus duration chips should be inside a single flex-wrap .chip-row.tight');

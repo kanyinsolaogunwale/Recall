@@ -5470,7 +5470,7 @@ function openCreateMenuSheet() {
     </div>
     <div class="create-options-list">
       <button class="create-opt-card" data-create-action="reminder">
-        <div class="co-icon">${IL.plus(22)}</div>
+        <div class="co-icon">${I.bell(22)}</div>
         <div class="co-info">
           <div class="co-title">${T('addReminder')}</div>
           <div class="co-desc">${T('addReminderDesc')}</div>
