@@ -192,6 +192,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.core.app.NotificationCompat;
@@ -409,23 +410,43 @@ public class RecallAlarmService extends Service {
                 LinearLayout root = new LinearLayout(this);
                 root.setOrientation(LinearLayout.VERTICAL);
                 root.setGravity(Gravity.CENTER);
-                root.setBackgroundColor(Color.parseColor("#F5141413"));
+                root.setBackgroundColor(Color.parseColor("#F7F1EA"));
                 int pad = (int) (28 * getResources().getDisplayMetrics().density);
                 root.setPadding(pad, pad, pad, pad);
 
+                ImageView mark = new ImageView(this);
+                mark.setImageResource(getApplicationInfo().icon);
+                int markSize = (int) (64 * getResources().getDisplayMetrics().density);
+                LinearLayout.LayoutParams mLp = new LinearLayout.LayoutParams(markSize, markSize);
+                mLp.bottomMargin = (int) (16 * getResources().getDisplayMetrics().density);
+                mark.setLayoutParams(mLp);
+                root.addView(mark);
+
+                TextView brand = new TextView(this);
+                brand.setText("SaidGently");
+                brand.setTextColor(Color.parseColor("#241C19"));
+                brand.setTextSize(18f);
+                brand.setTypeface(Typeface.SERIF, Typeface.BOLD);
+                brand.setGravity(Gravity.CENTER);
+                root.addView(brand);
+
                 TextView eyebrow = new TextView(this);
                 eyebrow.setText("IT'S TIME");
-                eyebrow.setTextColor(Color.parseColor("#A3C585"));
+                eyebrow.setTextColor(Color.parseColor("#8E3F34"));
                 eyebrow.setTextSize(13f);
                 eyebrow.setTypeface(Typeface.DEFAULT_BOLD);
                 eyebrow.setGravity(Gravity.CENTER);
+                LinearLayout.LayoutParams eLp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                eLp.topMargin = (int) (18 * getResources().getDisplayMetrics().density);
+                eyebrow.setLayoutParams(eLp);
                 root.addView(eyebrow);
 
                 TextView title = new TextView(this);
                 title.setText(task);
-                title.setTextColor(Color.WHITE);
+                title.setTextColor(Color.parseColor("#241C19"));
                 title.setTextSize(28f);
-                title.setTypeface(Typeface.DEFAULT_BOLD);
+                title.setTypeface(Typeface.SERIF, Typeface.BOLD);
                 title.setGravity(Gravity.CENTER);
                 LinearLayout.LayoutParams tLp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -435,7 +456,7 @@ public class RecallAlarmService extends Service {
 
                 TextView sub = new TextView(this);
                 sub.setText(body);
-                sub.setTextColor(Color.parseColor("#B8B8B2"));
+                sub.setTextColor(Color.parseColor("#6B5E58"));
                 sub.setTextSize(15f);
                 sub.setGravity(Gravity.CENTER);
                 LinearLayout.LayoutParams sLp = new LinearLayout.LayoutParams(
@@ -449,21 +470,21 @@ public class RecallAlarmService extends Service {
                 btnRow.setOrientation(LinearLayout.HORIZONTAL);
                 btnRow.setGravity(Gravity.CENTER);
 
-                Button doneBtn = makePillButton("Done", "#A3C585", "#111315");
+                Button doneBtn = makePillButton("Done", "#8E3F34", "#FFFFFF");
                 doneBtn.setOnClickListener(v -> {
                     removeOverlayView();
                     try { startActivity(buildLaunchIntent(reminderId, task, body, "done")); } catch (Exception ignored) {}
                     stopActiveAlarm(this);
                 });
 
-                Button snoozeBtn = makePillButton("Snooze 10m", "#262624", "#FFFFFF");
+                Button snoozeBtn = makePillButton("Snooze 10m", "#FBF6F1", "#241C19");
                 snoozeBtn.setOnClickListener(v -> {
                     removeOverlayView();
                     try { startActivity(buildLaunchIntent(reminderId, task, body, "snooze")); } catch (Exception ignored) {}
                     stopActiveAlarm(this);
                 });
 
-                Button openBtn = makePillButton("Open", "#262624", "#FFFFFF");
+                Button openBtn = makePillButton("Open", "#FBF6F1", "#241C19");
                 openBtn.setOnClickListener(v -> {
                     removeOverlayView();
                     try { startActivity(buildLaunchIntent(reminderId, task, body, null)); } catch (Exception ignored) {}
@@ -497,6 +518,9 @@ public class RecallAlarmService extends Service {
         GradientDrawable gd = new GradientDrawable();
         gd.setColor(Color.parseColor(bgHex));
         gd.setCornerRadius(999f);
+        if (!"#8E3F34".equals(bgHex)) {
+            gd.setStroke((int) (1 * getResources().getDisplayMetrics().density), Color.parseColor("#E7D9D2"));
+        }
         b.setBackground(gd);
         return b;
     }

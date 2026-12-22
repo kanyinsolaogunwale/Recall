@@ -876,6 +876,15 @@ if (appJs.includes('Hey Recall') || appJs.includes('Open Recall')) {
 if (!appJs.includes('function listingScheduleLabel') || !appJs.includes('listingScheduleLabel(r)')) {
   throw new Error('Reminder listings should show the start or repeat schedule');
 }
+if (!appJs.includes('data-screen="active"') || appJs.includes('class="screen dark" data-screen="active"')) {
+  throw new Error('Active reminder screen should use the brand paper surface');
+}
+if (!appJs.includes('active-brand') || !appJs.includes('pulse-core">${brandSeal(72)}')) {
+  throw new Error('Active reminder screen should show the SaidGently mark');
+}
+if (preparePy.includes('#A3C585') || preparePy.includes('#F5141413')) {
+  throw new Error('Native reminder overlay should use SaidGently clay and paper colors');
+}
 if (!preparePy.includes('matchesWakePhrase') || !preparePy.includes('setFullScreenIntent(pi, true)') || !preparePy.includes('__APP_NAME__')) {
   throw new Error('Wake service should match the brand phrase and open the app with a full-screen intent');
 }

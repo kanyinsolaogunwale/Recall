@@ -64,6 +64,7 @@ html[data-font="system"] .greeting,
 html[data-font="system"] .screen-title,
 html[data-font="system"] .section-title,
 html[data-font="system"] .sheet-title,
+html[data-font="system"] .active-task,
 html[data-font="system"] .detail-head h1{
   font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
 }
@@ -392,20 +393,22 @@ html[data-font="system"] .detail-head h1{
 }
 
 /* ---------- active reminder ---------- */
-.active-wrap{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;text-align:center;padding:max(52px, calc(28px + env(safe-area-inset-top, 0px))) 28px 28px;}
+.active-wrap{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;text-align:center;padding:max(52px, calc(28px + env(safe-area-inset-top, 0px))) 28px 28px;background:var(--bg);color:var(--ink);}
+.active-brand{margin-bottom:22px;}
 .active-stage{font-size:13px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent);}
-.active-task{font-size:26px;font-weight:700;margin-top:14px;letter-spacing:-.2px;}
-.active-time{font-size:15px;color:rgba(255,255,255,.55);margin-top:6px;font-weight:700;}
+.active-task{font-family:'Fraunces',Georgia,serif;font-size:28px;font-weight:560;margin-top:14px;letter-spacing:-.02em;color:var(--ink);}
+.active-time{font-size:15px;color:var(--ink-50);margin-top:6px;font-weight:700;}
 .pulse-wrap{flex:1;display:flex;align-items:center;justify-content:center;position:relative;margin:16px 0;}
 .pulse-ring{position:absolute;border:1px solid var(--accent-ring);border-radius:50%;animation:pulse 2.6s ease-out infinite;}
 .pulse-ring.r2{animation-delay:.65s;}
 .pulse-ring.r3{animation-delay:1.3s;}
-.pulse-core{width:70px;height:70px;border-radius:50%;background:var(--accent);box-shadow:0 18px 46px -14px var(--accent);position:relative;z-index:2;}
-@keyframes pulse{0%{width:70px;height:70px;opacity:.75;}100%{width:190px;height:190px;opacity:0;}}
-.active-speech{font-size:16px;line-height:1.55;color:rgba(255,255,255,.9);max-width:300px;}
+.pulse-core{width:72px;height:72px;border-radius:18px;background:none;position:relative;z-index:2;display:flex;align-items:center;justify-content:center;}
+.pulse-core .brand-seal{width:72px;height:72px;}
+@keyframes pulse{0%{width:72px;height:72px;opacity:.75;}100%{width:190px;height:190px;opacity:0;}}
+.active-speech{font-size:16px;line-height:1.55;color:var(--ink);max-width:300px;}
 .active-actions{width:100%;display:flex;flex-direction:column;gap:10px;margin-top:28px;}
 .active-actions .btn.primary{background:var(--accent);color:var(--on-accent);}
-.active-actions .btn.outline{color:var(--accent);border-color:var(--accent-ring);}
+.active-actions .btn.outline{color:var(--ink);border-color:var(--line);background:var(--surface);}
 
 /* ---------- sheets, toasts ---------- */
 .sheet-overlay{
@@ -651,13 +654,13 @@ html[data-font="system"] .detail-head h1{
 /* 1. Hands-free voice listener */
 .active-listener-badge{
   display:inline-flex;align-items:center;gap:8px;
-  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);
-  padding:7px 16px;border-radius:24px;font-size:13px;color:#EDEBE7;
-  margin-top:16px;backdrop-filter:blur(8px);
+  background:var(--accent-soft);border:1px solid var(--accent-ring);
+  padding:7px 16px;border-radius:24px;font-size:13px;color:var(--ink);
+  margin-top:16px;
 }
 .voice-dot{
-  width:8px;height:8px;border-radius:50%;background:#2EE6A8;
-  box-shadow:0 0 10px #2EE6A8;
+  width:8px;height:8px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 10px var(--accent-ring);
   animation:voicePulse 1.3s ease-in-out infinite;
 }
 @keyframes voicePulse{

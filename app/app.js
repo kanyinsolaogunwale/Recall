@@ -5296,8 +5296,9 @@ document.getElementById('overlays').addEventListener('click', e => {
 function screenActive(r) {
   const speechText = r.voiceClip ? `<span style="color:var(--accent);display:inline-flex;align-items:center;gap:6px;">${I.heart(16)} <span>${T('personalVoiceNote')}</span></span>` : esc(speech.dueLine(fmtTime(r.when), r.task));
   return { label: 'active', html: `
-    <div class="screen dark" data-screen="active">
+    <div class="screen" data-screen="active">
       <div class="active-wrap">
+        <div class="brand-lockup active-brand">${brandSeal(28)}<span class="wordmark">${APP_NAME}</span></div>
         <div class="active-stage">${T('itsTime')}</div>
         <div class="active-task">${esc(r.task)}</div>
         <div class="active-time">${fmtTime(r.when)}</div>
@@ -5305,7 +5306,7 @@ function screenActive(r) {
           <div class="pulse-ring r1" style="animation-delay:0s;"></div>
           <div class="pulse-ring r2"></div>
           <div class="pulse-ring r3"></div>
-          <div class="pulse-core"></div>
+          <div class="pulse-core">${brandSeal(72)}</div>
         </div>
         <div class="active-speech">${speechText}</div>
         <div class="active-listener-badge">
