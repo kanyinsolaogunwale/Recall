@@ -1943,96 +1943,12 @@ const SPEECH_PHRASES = {
   },
 };
 
-/* ---------- Downloadable Studio Offline Neural Voice Packs (Sherpa-ONNX Piper VITS) ---------- */
-const VOICE_PACK_CATALOG = {
-  warm:    { key: 'warm',    name: 'Cocoa',  gender: 'Female', accent: 'US', sizeMB: '20.1 MB', url: 'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-amy-medium-int8.tar.bz2' },
-  buttery: { key: 'buttery', name: 'Oak',    gender: 'Male',   accent: 'US', sizeMB: '20.2 MB', url: 'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-joe-medium-int8.tar.bz2' },
-  airy:    { key: 'airy',    name: 'Skye',   gender: 'Female', accent: 'UK', sizeMB: '20.1 MB', url: 'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_GB-alba-medium-int8.tar.bz2' },
-  bold:    { key: 'bold',    name: 'Cedar',  gender: 'Male',   accent: 'UK', sizeMB: '20.1 MB', url: 'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_GB-alan-medium-int8.tar.bz2' },
-  mellow:  { key: 'mellow',  name: 'Willow', gender: 'Female', accent: 'US', sizeMB: '19.9 MB', url: 'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-kristin-medium-int8.tar.bz2' },
-};
-
-const voicePackManager = {
-  supported: false,
-  downloaded: {},
-  downloading: {},
-  _bound: false,
-  init() {
-    const alarmPlugin = window.Capacitor?.Plugins?.RecallAlarm;
-    if (!alarmPlugin || typeof alarmPlugin.getVoicePacksStatus !== 'function') return;
-    this.supported = true;
-    if (!this._bound && typeof alarmPlugin.addListener === 'function') {
-      this._bound = true;
-      try {
-        alarmPlugin.addListener('voiceDownloadProgress', ev => {
-          if (!ev || !ev.voiceKey) return;
-          this.downloading[ev.voiceKey] = { percent: ev.percent || 0, stage: ev.stage || 'downloading' };
-          this.updateProgressUI(ev.voiceKey);
-        });
-      } catch (e) {}
-    }
-    this.refresh();
-  },
-  refresh() {
-    const alarmPlugin = window.Capacitor?.Plugins?.RecallAlarm;
-    if (!alarmPlugin || typeof alarmPlugin.getVoicePacksStatus !== 'function') return;
-    alarmPlugin.getVoicePacksStatus().then(res => {
-      if (res && res.packs) {
-        this.supported = true;
-        Object.keys(res.packs).forEach(k => {
-          this.downloaded[k] = !!res.packs[k].downloaded;
-        });
-        const cur = navStack[navStack.length - 1];
-        if (cur && cur.name === 'voice') render();
-      }
-    }).catch(() => {});
-  },
-  updateProgressUI(key) {
-    const prog = this.downloading[key];
-    const bar = document.querySelector(`[data-pack-bar="${key}"]`);
-    const txt = document.querySelector(`[data-pack-status="${key}"]`);
-    if (bar && prog) bar.style.width = `${prog.percent}%`;
-    if (txt && prog) {
-      const stageLabel = prog.stage === 'extracting' ? 'Unpacking voice' : prog.stage === 'warming' ? 'Preparing engine' : `Downloading ${prog.percent}%`;
-      txt.textContent = stageLabel;
-    }
-  },
-  download(key) {
-    const pack = VOICE_PACK_CATALOG[key];
-    if (!pack || this.downloading[key]) return;
-    const alarmPlugin = window.Capacitor?.Plugins?.RecallAlarm;
-    if (!alarmPlugin || typeof alarmPlugin.downloadVoicePack !== 'function') {
-      toast('Offline neural voice downloads are available in the Android app.');
-      return;
-    }
-    this.downloading[key] = { percent: 3, stage: 'connecting' };
-    render();
-    toast(`Downloading ${pack.name} offline voice pack...`);
-    alarmPlugin.downloadVoicePack({ voiceKey: key, url: pack.url }).then(() => {
-      delete this.downloading[key];
-      this.downloaded[key] = true;
-      state.settings.personality = key;
-      save();
-      render();
-      toast(`${pack.name} offline studio voice is ready!`);
-      speech.say(speech.introLine(), true, null, { skipEarcon: true });
-    }).catch(err => {
-      delete this.downloading[key];
-      render();
-      toast(`Could not download ${pack.name}. Check your internet connection.`);
-    });
-  },
-  remove(key) {
-    const alarmPlugin = window.Capacitor?.Plugins?.RecallAlarm;
-    const pack = VOICE_PACK_CATALOG[key];
-    if (!alarmPlugin || typeof alarmPlugin.deleteVoicePack !== 'function') return;
-    alarmPlugin.deleteVoicePack({ voiceKey: key }).then(() => {
-      this.downloaded[key] = false;
-      render();
-      toast(`${pack ? pack.name : 'Voice'} offline pack removed.`);
-    }).catch(() => {});
-  }
-};
+/* Packed offline voices ship with the app. Warm the selected one so a tap can speak immediately. */
+function warmPackedVoice(key) {
+  const alarmPlugin = window.Capacitor?.Plugins?.RecallAlarm;
+  if (!alarmPlugin || typeof alarmPlugin.warmVoice !== 'function') return;
+  alarmPlugin.warmVoice({ voiceKey: key || 'warm' }).catch(() => {});
+}
 
 const speech = {
   voices: [],
@@ -2291,7 +2207,7 @@ const speech = {
         return true;
       }
 
-      // 1. Prefer custom native RecallAlarm TTS (downloaded Sherpa-ONNX neural pack or pre-warmed local Android TTS)
+      // 1. Prefer custom native RecallAlarm TTS (packed neural voice or pre-warmed local Android TTS)
       const alarmPlugin = window.Capacitor?.Plugins?.RecallAlarm;
       if (alarmPlugin && typeof alarmPlugin.speakAlarm === 'function') {
         alarmPlugin.speakAlarm({
@@ -5211,50 +5127,14 @@ function voiceBodyHTML() {
   const sel = s.personality || 'warm';
   const cards = VOICE_ORDER.map(k => {
     const p = PERSONALITIES[k];
-    const isDl = !!voicePackManager.downloaded[k];
     return `<button class="vp-card ${sel === k ? 'selected' : ''}" data-action="pick-personality" data-val="${k}" aria-label="Voice ${p.name}">
       <span class="vp-name">${p.name}</span>
-      <span class="vp-voice">${T('voiceDesc_' + k) || p.desc}${isDl ? ' · Studio' : ''}</span>
+      <span class="vp-voice">${T('voiceDesc_' + k) || p.desc}</span>
     </button>`;
   }).join('');
   const dots = VOICE_ORDER.map(k => `<span class="vp-dot ${sel === k ? 'on' : ''}"></span>`).join('');
   const paceLabels = { slow: T('slow'), normal: T('normal'), fast: T('fast') };
   const currentPace = paceLabels[s.pace || 'normal'] || PACES[s.pace || 'normal'];
-
-  const packRows = VOICE_ORDER.map(k => {
-    const pk = VOICE_PACK_CATALOG[k];
-    if (!pk) return '';
-    const isDl = !!voicePackManager.downloaded[k];
-    const prog = voicePackManager.downloading[k];
-    let actionHtml = '';
-    if (prog) {
-      const stageLabel = prog.stage === 'extracting' ? 'Unpacking' : prog.stage === 'warming' ? 'Preparing' : `${prog.percent || 0}%`;
-      actionHtml = `
-        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:96px;">
-          <span class="vp-pack-meta" data-pack-status="${k}" style="color:var(--accent);font-weight:600;">${stageLabel}</span>
-          <div class="vp-dl-bar" style="width:92px;"><div class="vp-dl-fill" data-pack-bar="${k}" style="width:${prog.percent || 5}%;"></div></div>
-        </div>`;
-    } else if (isDl) {
-      actionHtml = `
-        <div style="display:flex;align-items:center;gap:6px;">
-          <span class="vp-pack-btn ready">${I.checkCircle(13)}<span>Offline</span></span>
-          <button class="thought-icon-btn" data-action="delete-voice-pack" data-val="${k}" aria-label="Remove ${pk.name} voice pack" title="Remove voice pack">${I.trash(13)}</button>
-        </div>`;
-    } else {
-      actionHtml = `
-        <button class="vp-pack-btn" data-action="download-voice-pack" data-val="${k}" aria-label="Download ${pk.name} voice pack">
-          ${I.download(13)}<span>Download</span>
-        </button>`;
-    }
-    return `
-      <div class="voice-pack-row">
-        <div class="vp-pack-info">
-          <div class="vp-pack-name">${pk.name}</div>
-          <div class="vp-pack-meta">${pk.gender} · ${pk.accent} Neural · ${pk.sizeMB}</div>
-        </div>
-        ${actionHtml}
-      </div>`;
-  }).join('');
 
   return `
     <div class="settings-row" style="border-bottom:none;"><span class="label">${T('voiceReminders')}</span><button class="toggle ${s.voice ? 'on' : ''}" data-action="toggle-setting" data-key="voice" aria-label="${T('voiceReminders')}"><span class="knob"></span></button></div>
@@ -5267,16 +5147,6 @@ function voiceBodyHTML() {
     </div>
     <div class="voice-rows">
       <div class="settings-row" data-action="open-pace" role="button"><span class="label">${T('pace')}</span><span class="row-end"><span class="value">${currentPace}</span>${I.arrow(15)}</span></div>
-    </div>
-    <div class="voice-pack-section">
-      <div class="voice-pack-head">
-        <span>Studio Offline Voices</span>
-        <span style="font-size:11.5px;font-weight:500;color:var(--ink-40);">0ms · Works Offline</span>
-      </div>
-      <div style="font-size:12.5px;color:var(--ink-50);line-height:1.45;margin-bottom:12px;">
-        Download SaidGently's own neural voices once to speak instantaneously offline without relying on phone TTS.
-      </div>
-      ${packRows}
     </div>`;
 }
 /* ---------- Language & Pace, bottom sheets from the Voice page ---------- */
@@ -5355,6 +5225,7 @@ function setupVoiceCarouselScroll(c) {
               dot.classList.toggle('on', i === idx);
             });
           }
+          warmPackedVoice(key);
           speech.say(speech.introLine(), true, null, { skipEarcon: true });
         }
       }
@@ -6487,7 +6358,7 @@ screensEl.addEventListener('click', e => {
   }
   else if (a === 'open-focus') openFocusSheet();
   else if (a === 'go-settings') go('settings');
-  else if (a === 'go-voice') { go('voice'); voicePackManager.refresh(); }
+  else if (a === 'go-voice') { go('voice'); warmPackedVoice(state.settings.personality || 'warm'); }
   else if (a === 'go-theme') go('theme');
   else if (a === 'go-timing') go('timing');
   else if (a === 'go-about') go('about');
@@ -6650,6 +6521,7 @@ screensEl.addEventListener('click', e => {
       toast("Playing personal voice note...");
     } else if (r) {
       const spokenPing = speech.t('ping', r.task);
+      warmPackedVoice(state.settings.personality || 'warm');
       speech.say(spokenPing);
       toast(spokenPing);
     }
@@ -6699,12 +6571,6 @@ screensEl.addEventListener('click', e => {
   }
   else if (a === 'delete-thought') {
     deleteThought(id);
-  }
-  else if (a === 'download-voice-pack') {
-    if (el.dataset.val) voicePackManager.download(el.dataset.val);
-  }
-  else if (a === 'delete-voice-pack') {
-    if (el.dataset.val) voicePackManager.remove(el.dataset.val);
   }
   else if (a === 'start-dictation') startDictation();
   else if (a === 'open-language') langSheet();
@@ -6762,6 +6628,7 @@ screensEl.addEventListener('click', e => {
       render();
       requestAnimationFrame(() => centerSelectedVoice(true));
     }
+    warmPackedVoice(key);
     /* auditioning a character always plays immediately, even with reminders muted */
     speech.say(speech.introLine(), true, null, { skipEarcon: true });
   }
@@ -7076,7 +6943,7 @@ screensEl.addEventListener('keydown', e => {
 if ('Notification' in window && Notification.permission === 'granted') state.settings.notifications = true;
 applyAppearance();
 speech.initNative();
-voicePackManager.init();
+warmPackedVoice(state.settings.personality || 'warm');
 syncAllNativeReminders();
 refreshNativePermissions();
 if (state.activeId) {

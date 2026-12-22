@@ -3,3 +3,4 @@ scratch/
 .system_generated/
 *.log
 *.zip
+scripts/.voice-cache/

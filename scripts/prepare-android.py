@@ -539,10 +539,10 @@ public class RecallAlarmService extends Service {
         isSpeakingNativeAlarm = true;
         requestAlarmFocus();
 
-        // Try downloaded offline Sherpa-ONNX neural voice pack first for English!
+        // Prefer the packed offline neural voice for English.
         if (personalityKey != null && !personalityKey.isEmpty()
                 && lang != null && lang.toLowerCase().startsWith("en")
-                && RecallNeuralTts.getInstance(this).isVoiceDownloaded(personalityKey)) {
+                && RecallNeuralTts.getInstance(this).isVoiceReady(personalityKey)) {
             RecallNeuralTts.getInstance(this).speakAsync(personalityKey, text, rate, true, () -> {
                 isSpeakingNativeAlarm = false;
                 abandonAlarmFocus();
@@ -631,51 +631,33 @@ public class RecallAlarmService extends Service {
 NEURAL_TTS_JAVA = """package com.recall.app;
 
 import android.content.Context;
+import android.content.res.AssetManager;
 import android.media.AudioAttributes;
 import android.media.AudioFormat;
 import android.media.AudioTrack;
-import android.os.Build;
 import com.k2fsa.sherpa.onnx.GeneratedAudio;
 import com.k2fsa.sherpa.onnx.OfflineTts;
 import com.k2fsa.sherpa.onnx.OfflineTtsConfig;
 import com.k2fsa.sherpa.onnx.OfflineTtsModelConfig;
 import com.k2fsa.sherpa.onnx.OfflineTtsVitsModelConfig;
-import java.io.BufferedInputStream;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
-import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
-import org.apache.commons.compress.archivers.tar.TarArchiveInputStream;
-import org.apache.commons.compress.compressors.bzip2.BZip2CompressorInputStream;
 
 public class RecallNeuralTts {
 
-    public interface ProgressCallback {
-        void onProgress(int percent, String stage);
-        void onComplete(boolean success, String error);
-    }
-
     private static volatile RecallNeuralTts INSTANCE;
     private final Context appContext;
-    private final File voicesRoot;
     private final ExecutorService synthExecutor = Executors.newSingleThreadExecutor();
-    private final ExecutorService downloadExecutor = Executors.newSingleThreadExecutor();
     private final Map<String, OfflineTts> loadedEngines = new HashMap<>();
     private final AtomicInteger playGeneration = new AtomicInteger(0);
     private volatile AudioTrack currentTrack = null;
 
     private RecallNeuralTts(Context ctx) {
         this.appContext = ctx.getApplicationContext();
-        this.voicesRoot = new File(appContext.getFilesDir(), "recall_voices");
-        if (!voicesRoot.exists()) voicesRoot.mkdirs();
     }
 
     public static RecallNeuralTts getInstance(Context ctx) {
@@ -689,206 +671,30 @@ public class RecallNeuralTts {
         return INSTANCE;
     }
 
-    public File getVoiceDir(String voiceKey) {
-        return new File(voicesRoot, voiceKey);
+    private boolean assetExists(String path) {
+        try (InputStream in = appContext.getAssets().open(path)) {
+            return in != null;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public boolean isVoiceReady(String voiceKey) {
+        if (voiceKey == null || voiceKey.isEmpty()) return false;
+        return assetExists("voices/" + voiceKey + "/model.onnx")
+            && assetExists("voices/" + voiceKey + "/tokens.txt")
+            && assetExists("voices/espeak-ng-data/en_dict");
     }
 
     public boolean isVoiceDownloaded(String voiceKey) {
-        if (voiceKey == null || voiceKey.isEmpty()) return false;
-        File dir = getVoiceDir(voiceKey);
-        File ready = new File(dir, ".ready");
-        if (!ready.exists()) return false;
-        return findOnnxFile(dir) != null && findTokensFile(dir) != null;
+        return isVoiceReady(voiceKey);
     }
 
-    public long getVoiceSizeBytes(String voiceKey) {
-        File dir = getVoiceDir(voiceKey);
-        return dirSize(dir);
-    }
-
-    private long dirSize(File f) {
-        if (f == null || !f.exists()) return 0L;
-        if (f.isFile()) return f.length();
-        long sum = 0L;
-        File[] children = f.listFiles();
-        if (children != null) {
-            for (File c : children) sum += dirSize(c);
-        }
-        return sum;
-    }
-
-    private File findOnnxFile(File dir) {
-        if (dir == null || !dir.exists()) return null;
-        File[] files = dir.listFiles();
-        if (files == null) return null;
-        for (File f : files) {
-            if (f.isFile() && f.getName().endsWith(".onnx")) return f;
-            if (f.isDirectory()) {
-                File nested = findOnnxFile(f);
-                if (nested != null) return nested;
-            }
-        }
-        return null;
-    }
-
-    private File findTokensFile(File dir) {
-        if (dir == null || !dir.exists()) return null;
-        File[] files = dir.listFiles();
-        if (files == null) return null;
-        for (File f : files) {
-            if (f.isFile() && f.getName().equals("tokens.txt")) return f;
-            if (f.isDirectory()) {
-                File nested = findTokensFile(f);
-                if (nested != null) return nested;
-            }
-        }
-        return null;
-    }
-
-    private File findEspeakDir(File dir) {
-        if (dir == null || !dir.exists()) return null;
-        File[] files = dir.listFiles();
-        if (files == null) return null;
-        for (File f : files) {
-            if (f.isDirectory() && f.getName().equals("espeak-ng-data")) return f;
-            if (f.isDirectory()) {
-                File nested = findEspeakDir(f);
-                if (nested != null) return nested;
-            }
-        }
-        return null;
-    }
-
-    public void downloadVoicePack(String voiceKey, String urlStr, ProgressCallback cb) {
-        downloadExecutor.execute(() -> {
-            File targetDir = getVoiceDir(voiceKey);
-            File tempArchive = new File(voicesRoot, voiceKey + ".tar.bz2.tmp");
-            try {
-                deleteRecursive(targetDir);
-                targetDir.mkdirs();
-                if (cb != null) cb.onProgress(2, "connecting");
-
-                URL url = new URL(urlStr);
-                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                conn.setInstanceFollowRedirects(true);
-                conn.setConnectTimeout(20000);
-                conn.setReadTimeout(60000);
-                conn.setRequestProperty("User-Agent", "RecallApp/1.0");
-                int code = conn.getResponseCode();
-                if (code >= 300 && code < 400) {
-                    String loc = conn.getHeaderField("Location");
-                    conn.disconnect();
-                    conn = (HttpURLConnection) new URL(loc).openConnection();
-                    conn.setConnectTimeout(20000);
-                    conn.setReadTimeout(60000);
-                }
-
-                long totalBytes = conn.getContentLengthLong();
-                long downloaded = 0L;
-                int lastPct = 2;
-
-                try (InputStream in = new BufferedInputStream(conn.getInputStream(), 32768);
-                     FileOutputStream out = new FileOutputStream(tempArchive)) {
-                    byte[] buf = new byte[32768];
-                    int read;
-                    while ((read = in.read(buf)) != -1) {
-                        out.write(buf, 0, read);
-                        downloaded += read;
-                        if (totalBytes > 0) {
-                            int pct = 2 + (int) ((downloaded * 78L) / totalBytes);
-                            if (pct > lastPct && pct <= 80) {
-                                lastPct = pct;
-                                if (cb != null) cb.onProgress(pct, "downloading");
-                            }
-                        }
-                    }
-                }
-                conn.disconnect();
-
-                if (cb != null) cb.onProgress(82, "extracting");
-
-                // Extract .tar.bz2 cleanly into targetDir
-                try (FileInputStream fis = new FileInputStream(tempArchive);
-                     BufferedInputStream bis = new BufferedInputStream(fis, 65536);
-                     BZip2CompressorInputStream bzis = new BZip2CompressorInputStream(bis);
-                     TarArchiveInputStream tais = new TarArchiveInputStream(bzis)) {
-                    TarArchiveEntry entry;
-                    byte[] buf = new byte[32768];
-                    String canonicalTarget = targetDir.getCanonicalPath();
-                    while ((entry = tais.getNextTarEntry()) != null) {
-                        File outFile = new File(targetDir, entry.getName());
-                        if (!outFile.getCanonicalPath().startsWith(canonicalTarget)) {
-                            continue;
-                        }
-                        if (entry.isDirectory()) {
-                            outFile.mkdirs();
-                        } else {
-                            File parent = outFile.getParentFile();
-                            if (parent != null && !parent.exists()) parent.mkdirs();
-                            try (FileOutputStream fos = new FileOutputStream(outFile)) {
-                                int len;
-                                while ((len = tais.read(buf)) != -1) {
-                                    fos.write(buf, 0, len);
-                                }
-                            }
-                        }
-                    }
-                }
-                tempArchive.delete();
-
-                if (cb != null) cb.onProgress(95, "warming");
-
-                File onnx = findOnnxFile(targetDir);
-                File tokens = findTokensFile(targetDir);
-                if (onnx == null || tokens == null) {
-                    throw new Exception("Voice model files missing after extraction");
-                }
-
-                File readyMarker = new File(targetDir, ".ready");
-                try (FileOutputStream rf = new FileOutputStream(readyMarker)) {
-                    rf.write("ok".getBytes());
-                }
-
-                // Pre-load engine into cache so first preview is instant
-                synchronized (loadedEngines) {
-                    OfflineTts old = loadedEngines.remove(voiceKey);
-                    if (old != null) {
-                        try { old.release(); } catch (Exception ignored) {}
-                    }
-                }
-                getOrLoadEngine(voiceKey);
-
-                if (cb != null) {
-                    cb.onProgress(100, "ready");
-                    cb.onComplete(true, null);
-                }
-            } catch (Exception e) {
-                if (tempArchive.exists()) tempArchive.delete();
-                deleteRecursive(targetDir);
-                if (cb != null) cb.onComplete(false, e.getMessage());
-            }
+    public void warmAsync(String voiceKey) {
+        final String key = (voiceKey == null || voiceKey.isEmpty()) ? "warm" : voiceKey;
+        synthExecutor.execute(() -> {
+            try { getOrLoadEngine(key); } catch (Exception ignored) {}
         });
-    }
-
-    public boolean deleteVoicePack(String voiceKey) {
-        synchronized (loadedEngines) {
-            OfflineTts old = loadedEngines.remove(voiceKey);
-            if (old != null) {
-                try { old.release(); } catch (Exception ignored) {}
-            }
-        }
-        return deleteRecursive(getVoiceDir(voiceKey));
-    }
-
-    private boolean deleteRecursive(File f) {
-        if (f == null || !f.exists()) return true;
-        if (f.isDirectory()) {
-            File[] children = f.listFiles();
-            if (children != null) {
-                for (File c : children) deleteRecursive(c);
-            }
-        }
-        return f.delete();
     }
 
     private OfflineTts getOrLoadEngine(String voiceKey) {
@@ -896,35 +702,33 @@ public class RecallNeuralTts {
             OfflineTts cached = loadedEngines.get(voiceKey);
             if (cached != null) return cached;
         }
-        if (!isVoiceDownloaded(voiceKey)) return null;
-
-        File dir = getVoiceDir(voiceKey);
-        File onnx = findOnnxFile(dir);
-        File tokens = findTokensFile(dir);
-        File espeak = findEspeakDir(dir);
-        if (onnx == null || tokens == null) return null;
+        if (!isVoiceReady(voiceKey)) return null;
 
         OfflineTtsVitsModelConfig vits = new OfflineTtsVitsModelConfig();
-        vits.setModel(onnx.getAbsolutePath());
-        vits.setTokens(tokens.getAbsolutePath());
-        if (espeak != null) {
-            vits.setDataDir(espeak.getAbsolutePath());
-        }
+        vits.setModel("voices/" + voiceKey + "/model.onnx");
+        vits.setTokens("voices/" + voiceKey + "/tokens.txt");
+        vits.setDataDir("voices/espeak-ng-data");
         vits.setNoiseScale(0.667f);
         vits.setNoiseScaleW(0.8f);
         vits.setLengthScale(1.0f);
 
         OfflineTtsModelConfig modelConfig = new OfflineTtsModelConfig();
         modelConfig.setVits(vits);
-        modelConfig.setNumThreads(2);
+        modelConfig.setNumThreads(4);
         modelConfig.setDebug(false);
         modelConfig.setProvider("cpu");
 
         OfflineTtsConfig config = new OfflineTtsConfig();
         config.setModel(modelConfig);
 
-        OfflineTts engine = new OfflineTts(null, config);
+        AssetManager assets = appContext.getAssets();
+        OfflineTts engine = new OfflineTts(assets, config);
         synchronized (loadedEngines) {
+            OfflineTts raced = loadedEngines.get(voiceKey);
+            if (raced != null) {
+                try { engine.release(); } catch (Exception ignored) {}
+                return raced;
+            }
             loadedEngines.put(voiceKey, engine);
         }
         return engine;
@@ -944,10 +748,35 @@ public class RecallNeuralTts {
         }
     }
 
+    private short[] toPcm(float[] samples) {
+        short[] pcm = new short[samples.length];
+        for (int i = 0; i < samples.length; i++) {
+            float s = Math.max(-1.0f, Math.min(1.0f, samples[i]));
+            pcm[i] = (short) (s * 32767.0f);
+        }
+        return pcm;
+    }
+
+    private AudioTrack openTrack(int sampleRate, boolean overrideAudio) {
+        int minBuf = AudioTrack.getMinBufferSize(sampleRate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT);
+        int bufSize = Math.max(minBuf, sampleRate);
+        AudioAttributes attrs = new AudioAttributes.Builder()
+            .setUsage(overrideAudio ? AudioAttributes.USAGE_ALARM : AudioAttributes.USAGE_MEDIA)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+            .build();
+        AudioFormat format = new AudioFormat.Builder()
+            .setSampleRate(sampleRate)
+            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+            .build();
+        return new AudioTrack(attrs, format, bufSize, AudioTrack.MODE_STREAM, android.media.AudioManager.AUDIO_SESSION_ID_GENERATE);
+    }
+
     public void speakAsync(String voiceKey, String text, float speed, boolean overrideAudio, Runnable onDone) {
         stop();
         final int gen = playGeneration.incrementAndGet();
         synthExecutor.execute(() -> {
+            AudioTrack track = null;
             try {
                 if (gen != playGeneration.get()) {
                     if (onDone != null) onDone.run();
@@ -959,61 +788,56 @@ public class RecallNeuralTts {
                     return;
                 }
                 float safeSpeed = Math.max(0.6f, Math.min(1.6f, speed));
-                GeneratedAudio audio = engine.generate(text, 0, safeSpeed);
-                if (gen != playGeneration.get() || audio == null) {
-                    if (onDone != null) onDone.run();
-                    return;
-                }
-                float[] samples = audio.getSamples();
-                int sampleRate = audio.getSampleRate();
-                if (samples == null || samples.length == 0 || sampleRate <= 0) {
-                    if (onDone != null) onDone.run();
-                    return;
-                }
+                int sampleRate = engine.sampleRate();
+                if (sampleRate <= 0) sampleRate = 22050;
+                track = openTrack(sampleRate, overrideAudio);
+                currentTrack = track;
+                final AudioTrack playing = track;
+                final int[] written = new int[] { 0 };
+                final boolean[] started = new boolean[] { false };
 
-                // Convert float [-1, 1] to 16-bit PCM for maximum device compatibility
-                short[] pcm = new short[samples.length];
-                for (int i = 0; i < samples.length; i++) {
-                    float s = Math.max(-1.0f, Math.min(1.0f, samples[i]));
-                    pcm[i] = (short) (s * 32767.0f);
-                }
-
-                int minBuf = AudioTrack.getMinBufferSize(sampleRate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT);
-                int bufSize = Math.max(minBuf, pcm.length * 2);
-
-                AudioAttributes attrs = new AudioAttributes.Builder()
-                    .setUsage(overrideAudio ? AudioAttributes.USAGE_ALARM : AudioAttributes.USAGE_MEDIA)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                    .build();
-                AudioFormat format = new AudioFormat.Builder()
-                    .setSampleRate(sampleRate)
-                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-                    .build();
-
-                AudioTrack track = new AudioTrack(attrs, format, bufSize, AudioTrack.MODE_STATIC, android.media.AudioManager.AUDIO_SESSION_ID_GENERATE);
-                track.write(pcm, 0, pcm.length);
+                engine.generateWithCallback(text, 0, safeSpeed, samples -> {
+                    if (gen != playGeneration.get() || samples == null || samples.length == 0) {
+                        return 0;
+                    }
+                    short[] pcm = toPcm(samples);
+                    playing.write(pcm, 0, pcm.length);
+                    written[0] += pcm.length;
+                    if (!started[0]) {
+                        playing.play();
+                        started[0] = true;
+                    }
+                    return 1;
+                });
 
                 if (gen != playGeneration.get()) {
-                    track.release();
                     if (onDone != null) onDone.run();
                     return;
                 }
 
-                currentTrack = track;
-                track.play();
-
-                long durationMs = (long) ((samples.length * 1000.0) / sampleRate) + 120L;
-                long start = System.currentTimeMillis();
-                while (gen == playGeneration.get() && (System.currentTimeMillis() - start) < durationMs) {
-                    try { Thread.sleep(40); } catch (InterruptedException ignored) { break; }
+                if (!started[0]) {
+                    GeneratedAudio audio = engine.generate(text, 0, safeSpeed);
+                    if (audio != null && audio.getSamples() != null && audio.getSamples().length > 0) {
+                        short[] pcm = toPcm(audio.getSamples());
+                        playing.write(pcm, 0, pcm.length);
+                        written[0] += pcm.length;
+                        playing.play();
+                        started[0] = true;
+                    }
                 }
 
-                if (currentTrack == track) {
+                while (gen == playGeneration.get() && started[0] && playing.getPlaybackHeadPosition() < written[0]) {
+                    try { Thread.sleep(20); } catch (InterruptedException ignored) { break; }
+                }
+            } catch (Exception ignored) {
+            } finally {
+                if (track != null && currentTrack == track) {
                     currentTrack = null;
                     try { track.stop(); track.release(); } catch (Exception ignored) {}
+                } else if (track != null) {
+                    try { track.release(); } catch (Exception ignored) {}
                 }
-            } catch (Exception ignored) {}
+            }
             if (onDone != null) onDone.run();
         });
     }
@@ -1275,6 +1099,7 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
 
     private TextToSpeech tts = null;
     private volatile boolean ttsReady = false;
+    private volatile Object[] pendingSpeak = null;
     private AudioManager audioManager = null;
     private AudioFocusRequest currentFocusRequest = null;
     private final Map<String, PluginCall> pendingSpeakCalls = new HashMap<>();
@@ -1323,6 +1148,7 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
         audioManager = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
         RecallAlarmService.ensureAlarmChannel(getContext());
         initTtsEngine();
+        RecallNeuralTts.getInstance(getContext()).warmAsync("warm");
     }
 
     private void initTtsEngine() {
@@ -1369,6 +1195,7 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
             JSObject data = new JSObject();
             data.put("ready", true);
             notifyListeners("ttsReady", data, true);
+            flushPendingSpeak();
         } else {
             ttsReady = false;
         }
@@ -1581,10 +1408,10 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
         float safePitch = pitch != null ? pitch : 1.0f;
         boolean safeOverride = Boolean.TRUE.equals(overrideAudio);
 
-        // 1. Prefer downloaded offline Sherpa-ONNX neural voice pack when installed for this character (English)
+        // 1. Prefer the packed offline neural voice for this character (English)
         if (personalityKey != null && !personalityKey.isEmpty()
                 && lang != null && lang.toLowerCase().startsWith("en")
-                && RecallNeuralTts.getInstance(getContext()).isVoiceDownloaded(personalityKey)) {
+                && RecallNeuralTts.getInstance(getContext()).isVoiceReady(personalityKey)) {
             try { if (tts != null) tts.stop(); } catch (Exception ignored) {}
             requestAudioFocus(safeOverride);
             RecallNeuralTts.getInstance(getContext()).speakAsync(personalityKey, text, safeRate, safeOverride, () -> {
@@ -1600,10 +1427,18 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
         // 2. Fallback to pre-warmed local Android TextToSpeech
         if (tts == null) initTtsEngine();
         if (!ttsReady) {
-            mainHandler.postDelayed(() -> performSpeak(call, text, lang, safeRate, safePitch, voiceURI, safeOverride), 250);
+            pendingSpeak = new Object[] { call, text, lang, safeRate, safePitch, voiceURI, safeOverride };
             return;
         }
         performSpeak(call, text, lang, safeRate, safePitch, voiceURI, safeOverride);
+    }
+
+
+    private void flushPendingSpeak() {
+        Object[] pending = pendingSpeak;
+        pendingSpeak = null;
+        if (pending == null) return;
+        performSpeak((PluginCall) pending[0], (String) pending[1], (String) pending[2], (Float) pending[3], (Float) pending[4], (String) pending[5], (Boolean) pending[6]);
     }
 
     private void performSpeak(PluginCall call, String text, String lang, float rate, float pitch, String voiceURI, boolean overrideAudio) {
@@ -1724,7 +1559,17 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
         call.resolve(res);
     }
 
-    /* ---------- Downloadable Offline Neural Voice Packs ---------- */
+
+    @PluginMethod
+    public void warmVoice(PluginCall call) {
+        String voiceKey = call.getString("voiceKey", "warm");
+        RecallNeuralTts.getInstance(getContext()).warmAsync(voiceKey);
+        JSObject res = new JSObject();
+        res.put("warming", true);
+        call.resolve(res);
+    }
+
+    /* ---------- Packed offline neural voices ---------- */
     @PluginMethod
     public void getVoicePacksStatus(PluginCall call) {
         String[] keys = new String[]{"warm", "buttery", "airy", "bold", "mellow"};
@@ -1732,57 +1577,14 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
         JSObject packs = new JSObject();
         for (String k : keys) {
             JSObject info = new JSObject();
-            boolean dl = neural.isVoiceDownloaded(k);
-            info.put("downloaded", dl);
-            info.put("sizeBytes", dl ? neural.getVoiceSizeBytes(k) : 0L);
+            boolean ready = neural.isVoiceReady(k);
+            info.put("downloaded", ready);
+            info.put("sizeBytes", 0L);
             packs.put(k, info);
         }
         JSObject res = new JSObject();
         res.put("supported", true);
         res.put("packs", packs);
-        call.resolve(res);
-    }
-
-    @PluginMethod
-    public void downloadVoicePack(PluginCall call) {
-        String voiceKey = call.getString("voiceKey", "");
-        String url = call.getString("url", "");
-        if (voiceKey == null || voiceKey.isEmpty() || url == null || url.isEmpty()) {
-            call.reject("Missing voiceKey or url");
-            return;
-        }
-        RecallNeuralTts.getInstance(getContext()).downloadVoicePack(voiceKey, url, new RecallNeuralTts.ProgressCallback() {
-            @Override
-            public void onProgress(int percent, String stage) {
-                JSObject ev = new JSObject();
-                ev.put("voiceKey", voiceKey);
-                ev.put("percent", percent);
-                ev.put("stage", stage);
-                notifyListeners("voiceDownloadProgress", ev, true);
-            }
-
-            @Override
-            public void onComplete(boolean success, String error) {
-                if (success) {
-                    JSObject res = new JSObject();
-                    res.put("voiceKey", voiceKey);
-                    res.put("downloaded", true);
-                    call.resolve(res);
-                } else {
-                    call.reject(error != null ? error : "Download failed");
-                }
-            }
-        });
-    }
-
-    @PluginMethod
-    public void deleteVoicePack(PluginCall call) {
-        String voiceKey = call.getString("voiceKey", "");
-        if (voiceKey != null && !voiceKey.isEmpty()) {
-            RecallNeuralTts.getInstance(getContext()).deleteVoicePack(voiceKey);
-        }
-        JSObject res = new JSObject();
-        res.put("deleted", true);
         call.resolve(res);
     }
 
@@ -2254,9 +2056,99 @@ def patch_gradle():
         )
         content = re.sub(r'(dependencies\s*\{)', r'\1' + extra_deps, content, count=1)
 
+    if "noCompress 'onnx'" not in content:
+        content = content.replace(
+            "ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'",
+            "ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'\n            noCompress 'onnx'",
+            1,
+        )
+
     with open(gradle_path, 'w', encoding='utf-8') as f:
         f.write(content)
     print(f"Patched build.gradle (versionCode={vcode}, persistent keystore, Sherpa-ONNX neural TTS, commons-compress).")
+
+
+VOICE_MODELS = {
+    'warm': 'vits-piper-en_US-amy-medium-int8',
+    'buttery': 'vits-piper-en_US-joe-medium-int8',
+    'airy': 'vits-piper-en_GB-alba-medium-int8',
+    'bold': 'vits-piper-en_GB-alan-medium-int8',
+    'mellow': 'vits-piper-en_US-kristin-medium-int8',
+}
+
+
+def _keep_espeak_file(rel_path):
+    name = os.path.basename(rel_path)
+    if name.endswith('_dict') and name != 'en_dict':
+        return False
+    return True
+
+
+def pack_bundled_voices():
+    """Ship the five English voices inside the APK, without the unused language dictionaries."""
+    import tarfile
+    import urllib.request
+
+    assets = os.path.join('android', 'app', 'src', 'main', 'assets', 'voices')
+    cache = os.path.join('scripts', '.voice-cache')
+    os.makedirs(cache, exist_ok=True)
+    os.makedirs(assets, exist_ok=True)
+    espeak_dest = os.path.join(assets, 'espeak-ng-data')
+
+    for key, model in VOICE_MODELS.items():
+        voice_dir = os.path.join(assets, key)
+        onnx_dest = os.path.join(voice_dir, 'model.onnx')
+        tokens_dest = os.path.join(voice_dir, 'tokens.txt')
+        if os.path.exists(onnx_dest) and os.path.exists(tokens_dest) and os.path.isdir(espeak_dest):
+            print(f"Packed voice already present: {key}")
+            continue
+
+        archive = os.path.join(cache, model + '.tar.bz2')
+        if not os.path.exists(archive) or os.path.getsize(archive) < 1000000:
+            url = f'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/{model}.tar.bz2'
+            print(f"Downloading {model}...")
+            urllib.request.urlretrieve(url, archive)
+
+        os.makedirs(voice_dir, exist_ok=True)
+        need_espeak = not os.path.exists(os.path.join(espeak_dest, 'en_dict'))
+        with tarfile.open(archive, 'r:bz2') as tar:
+            for member in tar.getmembers():
+                if not member.isfile():
+                    continue
+                name = member.name.replace('\\', '/')
+                base = os.path.basename(name)
+                src = tar.extractfile(member)
+                if src is None:
+                    continue
+                data = src.read()
+                if base.endswith('.onnx'):
+                    with open(onnx_dest, 'wb') as out:
+                        out.write(data)
+                elif base == 'tokens.txt':
+                    with open(tokens_dest, 'wb') as out:
+                        out.write(data)
+                elif '/espeak-ng-data/' in name and need_espeak:
+                    rel = name.split('/espeak-ng-data/', 1)[1]
+                    if not _keep_espeak_file(rel):
+                        continue
+                    dest = os.path.join(espeak_dest, rel.replace('/', os.sep))
+                    parent = os.path.dirname(dest)
+                    if parent:
+                        os.makedirs(parent, exist_ok=True)
+                    with open(dest, 'wb') as out:
+                        out.write(data)
+        if not os.path.exists(onnx_dest) or not os.path.exists(tokens_dest):
+            raise RuntimeError(f'Voice files missing for {key}')
+        size_mb = os.path.getsize(onnx_dest) / (1024 * 1024)
+        print(f"Packed {key} voice model ({size_mb:.1f} MB)")
+
+    if not os.path.isdir(espeak_dest):
+        raise RuntimeError('English speech data was not packed')
+    espeak_bytes = 0
+    for root, _dirs, files in os.walk(espeak_dest):
+        for fname in files:
+            espeak_bytes += os.path.getsize(os.path.join(root, fname))
+    print(f"Packed shared English speech data ({espeak_bytes / (1024 * 1024):.1f} MB)")
 
 
 if __name__ == '__main__':
@@ -2267,3 +2159,4 @@ if __name__ == '__main__':
     patch_colors()
     patch_speech_recognition_plugin()
     patch_gradle()
+    pack_bundled_voices()

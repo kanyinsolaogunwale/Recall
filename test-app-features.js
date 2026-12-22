@@ -821,20 +821,26 @@ if (!appJs.includes("${repChip('Never')}${repChip('Daily')}${repChip('Weekly')}$
 }
 console.log('  ✓ Focus duration, Ambient soundscape, and Repeat chips consolidated into single responsive flex-wrap rows');
 
-// 50. Test Fast Local Voice Priority + Downloadable Offline Neural Voice Packs (Sherpa-ONNX)
+// 50. Test Fast Local Voice Priority + Packed Offline Neural Voices (Sherpa-ONNX)
 if (!appJs.includes('if (isNetworkVoice) score -= 400;')) {
   throw new Error('speech.candidates must demote slow -network voices (-400)');
 }
-if (!appJs.includes('const VOICE_PACK_CATALOG =') || !appJs.includes('const voicePackManager =')) {
-  throw new Error('VOICE_PACK_CATALOG or voicePackManager missing in app.js');
+if (appJs.includes('Studio Offline Voices') || appJs.includes(' · Studio') || appJs.includes('download-voice-pack')) {
+  throw new Error('Voice screen should not show a studio section, studio label, or download buttons');
+}
+if (!appJs.includes('function warmPackedVoice(') || !appJs.includes('warmVoice')) {
+  throw new Error('Packed voices should warm before playback');
 }
 if (!preparePy.includes('RecallNeuralTts.java') || !preparePy.includes('sherpa-onnx-1.13.8.aar')) {
   throw new Error('prepare-android.py missing RecallNeuralTts.java or sherpa-onnx-1.13.8.aar dependency');
 }
+if (!preparePy.includes('def pack_bundled_voices(') || !preparePy.includes('generateWithCallback') || !preparePy.includes("noCompress 'onnx'")) {
+  throw new Error('prepare-android.py should pack voices into the app and stream playback');
+}
 if (!workflowYml.includes('sherpa-onnx-1.13.8.aar')) {
   throw new Error('build-apk.yml missing sherpa-onnx-1.13.8.aar download step');
 }
-console.log('  ✓ Local-first zero-delay TTS scoring + Sherpa-ONNX downloadable studio voice packs verified');
+console.log('  ✓ Local-first voice scoring and packed offline neural voices verified');
 
 // 51. Test Bulletproof Full-Screen Takeover Service, Voice Wake Service & Persistent APK Keystore
 if (!preparePy.includes('RecallAlarmService.java') || !preparePy.includes('RecallWakeService.java')) {
