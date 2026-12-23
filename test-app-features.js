@@ -847,6 +847,16 @@ if (!appJs.includes('window.history.length > d') || !appJs.includes('nativeShell
 if (!vaultFn.includes('IL.vault') || vaultFn.includes('I.bookmark(28)') || !vaultFn.includes('is-empty')) {
   throw new Error('Empty Thought Vault should use a centered illustration');
 }
+if (!vaultFn.includes('data-action="save-vault-thought"') || !vaultFn.includes('id="vaultInput"')) {
+  throw new Error('Thought Vault should let the user save a thought on its own page');
+}
+const createFn = appJs.slice(appJs.indexOf('function screenCreate('), appJs.indexOf('function screenDetails('));
+if (createFn.includes('save-thought') || createFn.includes('saveToVault') || createFn.includes("loved one")) {
+  throw new Error('New reminder should not save to Thought Vault or mention a loved one');
+}
+if (!createFn.includes("T('attachVoiceNote')")) {
+  throw new Error('New reminder should keep the personal voice note action');
+}
 if (!appJs.includes('empty-vault') || !currentAppCss.includes('@keyframes vaultLook') || !currentAppCss.includes('.screen[data-screen="vault"].is-empty')) {
   throw new Error('Thought Vault empty state should be centered with its own illustration');
 }

@@ -624,7 +624,7 @@ const UI_STRINGS = {
     pickDate: 'Pick a date',
     remindMe: 'Remind me',
     placeholderTask: 'e.g. Call Mom tomorrow at 4pm',
-    attachVoiceNote: "Attach personal / loved one's voice note",
+    attachVoiceNote: 'Attach personal voice note',
     personalVoiceNote: 'Personal Voice Note',
     recordingAttached: 's recording attached',
     recordingTapStop: 'Recording',
@@ -697,7 +697,10 @@ const UI_STRINGS = {
     saveToVault: 'Save to Thought Vault',
     savedThoughts: 'Thought Vault',
     vaultEmpty: 'Nothing saved here yet.',
-    vaultHint: 'Save a thought from a new reminder and it will wait here.',
+    vaultHint: 'Keep a thought here until you are ready for it.',
+    vaultPlaceholder: 'Write a thought to keep',
+    saveThought: 'Save thought',
+    vaultNeedText: 'Write a thought first.',
     vaultCount: n => n === 1 ? '1 saved thought' : `${n} saved thoughts`,
     aiTimed: 'AI timed',
     inSession: 'In session',
@@ -885,7 +888,7 @@ const UI_STRINGS = {
     pickDate: 'Elegir fecha',
     remindMe: 'Avisarme',
     placeholderTask: 'ej. Llamar a mamá mañana a las 4pm',
-    attachVoiceNote: 'Adjuntar nota de voz personal o de un ser querido',
+    attachVoiceNote: 'Adjuntar nota de voz personal',
     personalVoiceNote: 'Nota de voz personal',
     recordingAttached: 's de grabación adjunta',
     recordingTapStop: 'Grabando',
@@ -958,7 +961,9 @@ const UI_STRINGS = {
     saveToVault: 'Guardar en Bóveda de Ideas',
     savedThoughts: 'Bóveda de Ideas',
     vaultEmpty: 'Aún no hay nada guardado aquí.',
-    vaultHint: 'Guarda una idea desde un recordatorio nuevo y quedará aquí.',
+    vaultHint: 'Guarda una idea aquí hasta que estés listo para usarla.',
+    vaultPlaceholder: 'Escribe una idea para guardar',
+    saveThought: 'Guardar idea',
     vaultCount: n => n === 1 ? '1 idea guardada' : `${n} ideas guardadas`,
     aiTimed: 'Programado por IA',
     inSession: 'En sesión',
@@ -1146,7 +1151,7 @@ const UI_STRINGS = {
     pickDate: 'Choisir une date',
     remindMe: 'Me rappeler',
     placeholderTask: 'ex. Appeler Maman demain à 16h',
-    attachVoiceNote: "Joindre une note vocale personnelle ou d'un proche",
+    attachVoiceNote: 'Joindre une note vocale personnelle',
     personalVoiceNote: 'Note vocale personnelle',
     recordingAttached: 's d’enregistrement joint',
     recordingTapStop: 'Enregistrement',
@@ -1219,7 +1224,9 @@ const UI_STRINGS = {
     saveToVault: 'Enregistrer dans le Coffre d’Idées',
     savedThoughts: 'Coffre d’Idées',
     vaultEmpty: 'Rien n’est encore enregistré ici.',
-    vaultHint: 'Enregistrez une idée depuis un nouveau rappel et elle restera ici.',
+    vaultHint: 'Gardez une idée ici jusqu’à ce que vous soyez prêt.',
+    vaultPlaceholder: 'Écrire une idée à garder',
+    saveThought: 'Enregistrer l’idée',
     vaultCount: n => n === 1 ? '1 idée enregistrée' : `${n} idées enregistrées`,
     aiTimed: 'Planifié par IA',
     inSession: 'En session',
@@ -1407,7 +1414,7 @@ const UI_STRINGS = {
     pickDate: 'Datum wählen',
     remindMe: 'Erinnere mich',
     placeholderTask: 'z.B. Mama morgen um 16 Uhr anrufen',
-    attachVoiceNote: 'Eigene oder persönliche Sprachnotiz anhängen',
+    attachVoiceNote: 'Persönliche Sprachnotiz anhängen',
     personalVoiceNote: 'Persönliche Sprachnotiz',
     recordingAttached: 's Aufnahme angehängt',
     recordingTapStop: 'Aufnahme',
@@ -1480,7 +1487,9 @@ const UI_STRINGS = {
     saveToVault: 'Im Gedankenspeicher ablegen',
     savedThoughts: 'Gedankenspeicher',
     vaultEmpty: 'Hier ist noch nichts gespeichert.',
-    vaultHint: 'Speichere einen Gedanken bei einer neuen Erinnerung, dann bleibt er hier.',
+    vaultHint: 'Bewahre einen Gedanken hier auf, bis du bereit bist.',
+    vaultPlaceholder: 'Einen Gedanken zum Behalten schreiben',
+    saveThought: 'Gedanken speichern',
     vaultCount: n => n === 1 ? '1 gespeicherter Gedanke' : `${n} gespeicherte Gedanken`,
     aiTimed: 'KI-geplant',
     inSession: 'In Sitzung',
@@ -1668,7 +1677,7 @@ const UI_STRINGS = {
     pickDate: 'Escolher data',
     remindMe: 'Lembrar-me',
     placeholderTask: 'ex. Ligar para a mãe amanhã às 16h',
-    attachVoiceNote: 'Anexar nota de voz pessoal ou de alguém querido',
+    attachVoiceNote: 'Anexar nota de voz pessoal',
     personalVoiceNote: 'Nota de voz pessoal',
     recordingAttached: 's de gravação anexada',
     recordingTapStop: 'Gravando',
@@ -1741,7 +1750,9 @@ const UI_STRINGS = {
     saveToVault: 'Salvar no Cofre de Ideias',
     savedThoughts: 'Cofre de Ideias',
     vaultEmpty: 'Nada salvo aqui ainda.',
-    vaultHint: 'Salve um pensamento em um lembrete novo e ele fica aqui.',
+    vaultHint: 'Guarde um pensamento aqui até você estar pronto.',
+    vaultPlaceholder: 'Escreva um pensamento para guardar',
+    saveThought: 'Salvar pensamento',
     vaultCount: n => n === 1 ? '1 pensamento salvo' : `${n} pensamentos salvos`,
     aiTimed: 'Agendado por IA',
     inSession: 'Em sessão',
@@ -4149,18 +4160,26 @@ function applyNlpSchedule(parsed, shouldRender = true) {
   if (shouldRender) render();
 }
 
+let vaultDraft = '';
+
 function saveThoughtToVault(rawText) {
-  const clean = cleanTaskPrompt(rawText || ($('#taskInput') ? $('#taskInput').value : creating.task));
+  const clean = String(rawText || vaultDraft || '').trim();
   if (!clean) {
-    toast('Say or type a thought first.');
+    toast(T('vaultNeedText') || 'Write a thought first.');
     return;
   }
   if (!Array.isArray(state.thoughts)) state.thoughts = [];
   state.thoughts.unshift({ id: uid(), text: clean, created: Date.now() });
+  vaultDraft = '';
   save();
-  navStack = [{ name: 'home', data: {} }, { name: 'vault', data: {} }];
-  render('push');
-  try { history.replaceState({ d: 1 }, ''); } catch (e) {}
+  const cur = navStack[navStack.length - 1];
+  if (!cur || cur.name !== 'vault') {
+    navStack = [{ name: 'home', data: {} }, { name: 'vault', data: {} }];
+    render('push');
+    try { history.replaceState({ d: 1 }, ''); } catch (e) {}
+  } else {
+    render();
+  }
   toast(`Saved to ${T('savedThoughts')}.`);
   if (state.settings.voice) {
     speech.say(`Saved to your thought vault: ${clean}.`, false, null, { skipEarcon: true });
@@ -4655,11 +4674,16 @@ function screenVault() {
       </div>
     </div>`).join('');
   const empty = !thoughts.length;
+  const composer = `
+      <div class="vault-composer">
+        <input class="text-input" id="vaultInput" data-action-input="vault-thought" placeholder="${esc(T('vaultPlaceholder'))}" value="${esc(vaultDraft)}" enterkeyhint="done" autocapitalize="sentences" autocomplete="off">
+        <button class="btn primary" data-action="save-vault-thought">${esc(T('saveThought'))}</button>
+      </div>`;
   const body = empty
     ? `<div class="empty-state vault-empty">
             <span class="empty-ic">${IL.vault}</span>
         <div class="big">${esc(T('vaultEmpty') || 'Nothing saved here yet.')}</div>
-        <div class="small">${esc(T('vaultHint') || 'Save a thought from a new reminder and it will wait here.')}</div>
+        <div class="small">${esc(T('vaultHint') || 'Keep a thought here until you are ready for it.')}</div>
       </div>`
     : `<div class="thought-vault-section">${items}</div>`;
   return { label: 'vault', html: `
@@ -4667,6 +4691,7 @@ function screenVault() {
       <div class="app-header">
         <span class="screen-title">${esc(T('savedThoughts') || 'Thought Vault')}</span>
       </div>
+      ${composer}
       <div class="screen-scroll${empty ? ' is-empty' : ''}" style="padding-bottom:116px;${empty ? '' : 'padding-top:8px;'}">
         ${body}
       </div>
@@ -4863,9 +4888,6 @@ function screenCreate() {
         <button class="chip" data-action="start-recording-vn" style="font-size:12.5px;padding:7px 14px;border-radius:20px;display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line-soft);">
           ${I.heart(14)} <span>${T('attachVoiceNote')}</span>
         </button>
-        ${!c.editId ? `<button class="chip" data-action="save-thought" style="font-size:12.5px;padding:7px 14px;border-radius:20px;display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line-soft);">
-          ${I.bookmark(14)} <span>${T('saveToVault') || 'Save to Vault'}</span>
-        </button>` : ''}
       </div>`;
   }
 
@@ -7109,9 +7131,9 @@ screensEl.addEventListener('click', e => {
       if (!('Notification' in window)) toast('Notifications are not supported here.');
     }
   }
-  else if (a === 'save-thought') {
-    const inp = $('#taskInput');
-    saveThoughtToVault(inp ? inp.value : creating.task);
+  else if (a === 'save-vault-thought') {
+    const inp = $('#vaultInput');
+    saveThoughtToVault(inp ? inp.value : vaultDraft);
   }
   else if (a === 'ai-schedule-thought') {
     scheduleThoughtWithAI(id);
@@ -7270,6 +7292,10 @@ screensEl.addEventListener('input', e => {
   }
   if (e.target.dataset.actionInput === 'account-email') {
     accountDraft = e.target.value;
+    return;
+  }
+  if (e.target.dataset.actionInput === 'vault-thought') {
+    vaultDraft = e.target.value;
     return;
   }
   if (e.target.dataset.actionInput === 'task') {
@@ -7536,7 +7562,15 @@ screensEl.addEventListener('focusin', e => {
 screensEl.addEventListener('focusout', () => setTimeout(syncKeyboard, 140));
 /* return saves the reminder, like the keyboard's Done key */
 screensEl.addEventListener('keydown', e => {
-  if (e.key !== 'Enter' || !e.target.dataset || e.target.dataset.actionInput !== 'task') return;
+  if (e.key !== 'Enter' || !e.target.dataset) return;
+  if (e.target.dataset.actionInput === 'vault-thought') {
+    e.preventDefault();
+    vaultDraft = e.target.value;
+    e.target.blur();
+    saveThoughtToVault(vaultDraft);
+    return;
+  }
+  if (e.target.dataset.actionInput !== 'task') return;
   e.preventDefault();
   creating.task = e.target.value;
   e.target.blur();

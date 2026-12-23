@@ -1444,6 +1444,15 @@ html[data-theme="dark"] .empty-search .art-dark{display:block;}
 .vault-empty {
   margin: auto 0;
 }
+.vault-composer{
+  padding:4px 20px 12px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  flex-shrink:0;
+}
+.vault-composer .text-input{margin-top:0;}
+.vault-composer .btn{width:100%;min-height:48px;}
 .thought-item {
   display: flex;
   align-items: center;
