@@ -819,11 +819,29 @@ public class RecallNeuralTts {
         return new File(appContext.getFilesDir(), "tts-loading-" + voiceKey);
     }
 
+    private void releaseEnginesExcept(String keepKey) {
+        synchronized (loadedEngines) {
+            java.util.Iterator<Map.Entry<String, OfflineTts>> it = loadedEngines.entrySet().iterator();
+            while (it.hasNext()) {
+                Map.Entry<String, OfflineTts> entry = it.next();
+                if (keepKey != null && keepKey.equals(entry.getKey())) continue;
+                try { entry.getValue().release(); } catch (Throwable ignored) {}
+                it.remove();
+            }
+        }
+    }
+
     private OfflineTts getOrLoadEngine(String voiceKey) {
         synchronized (loadedEngines) {
             OfflineTts cached = loadedEngines.get(voiceKey);
-            if (cached != null) return cached;
+            if (cached != null) {
+                releaseEnginesExcept(voiceKey);
+                return cached;
+            }
         }
+        // Keep one packed engine in memory. Holding every voice at once can
+        // exhaust the phone and close the app when the user picks another voice.
+        releaseEnginesExcept(voiceKey);
         if (!isVoiceReady(voiceKey) || !ensureVoiceFiles(voiceKey)) return null;
 
         File root = voicesDir();

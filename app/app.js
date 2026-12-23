@@ -2509,6 +2509,7 @@ function fontStep() {
   if (!Number.isFinite(n)) return 1;
   return Math.max(0, Math.min(FONT_SCALES.length - 1, n));
 }
+let lastTextSizeAction = '';
 function applyAppearance() {
   applyTheme();
   const root = document.documentElement;
@@ -4725,9 +4726,9 @@ function themeBodyHTML() {
     <div class="appearance-block">
       <div class="field-label">${esc(T('textSize') || 'Text size')}</div>
       <div class="text-size-row">
-        <button class="text-size-btn" data-action="font-smaller" aria-label="${esc(T('textSmaller') || 'Smaller')}" ${step === 0 ? 'disabled' : ''}>−</button>
+        <button class="text-size-btn${lastTextSizeAction === 'font-smaller' ? ' selected' : ''}" data-action="font-smaller" aria-label="${esc(T('textSmaller') || 'Smaller')}" ${step === 0 ? 'disabled' : ''}>−</button>
         <span class="text-size-value">${esc(sizeLabels[step] || '')}</span>
-        <button class="text-size-btn" data-action="font-larger" aria-label="${esc(T('textLarger') || 'Larger')}" ${step === FONT_SCALES.length - 1 ? 'disabled' : ''}>+</button>
+        <button class="text-size-btn${lastTextSizeAction === 'font-larger' ? ' selected' : ''}" data-action="font-larger" aria-label="${esc(T('textLarger') || 'Larger')}" ${step === FONT_SCALES.length - 1 ? 'disabled' : ''}>+</button>
       </div>
     </div>`;
 }
@@ -5268,6 +5269,7 @@ function setupVoiceCarouselScroll(c) {
               dot.classList.toggle('on', i === idx);
             });
           }
+          speech.stop();
           warmPackedVoice(key);
           speech.say(speech.introLine(), true, null, { skipEarcon: true });
         }
@@ -6638,6 +6640,7 @@ screensEl.addEventListener('click', e => {
   }
   else if (a === 'font-smaller' || a === 'font-larger') {
     const delta = a === 'font-larger' ? 1 : -1;
+    lastTextSizeAction = a;
     state.settings.fontStep = Math.max(0, Math.min(FONT_SCALES.length - 1, fontStep() + delta));
     save();
     applyAppearance();
@@ -6647,6 +6650,7 @@ screensEl.addEventListener('click', e => {
     const key = el.dataset.val || 'warm';
     state.settings.personality = key;
     save();
+    speech.stop();
 
     const carousel = el.closest('.vp-carousel');
     if (carousel) {

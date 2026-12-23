@@ -923,6 +923,15 @@ if (!preparePy.includes('ensureVoiceFiles') || !preparePy.includes('new OfflineT
 if (!preparePy.includes('isEngineReady') || preparePy.includes('fg_size * 0.70')) {
   throw new Error('Listening should speak immediately, and the launcher should use the full brand mark');
 }
+if (!preparePy.includes('releaseEnginesExcept') || !preparePy.includes('Keep one packed engine in memory')) {
+  throw new Error('Selecting a voice should keep only one packed engine in memory');
+}
+if (!appJs.includes("lastTextSizeAction === 'font-larger'") || !currentAppCss.includes('.text-size-btn.selected')) {
+  throw new Error('Text size buttons should use the primary color for the button that was clicked');
+}
+if (!currentAppCss.includes('.text-size-btn{') || !currentAppCss.includes('border:1.5px solid var(--accent)')) {
+  throw new Error('Text size buttons should stay visible in light and dark appearance');
+}
 if (!preparePy.includes('hey recall') && !preparePy.includes('compact.contains("recall")')) {
   throw new Error('Wake matcher should still accept the previous Recall phrase');
 }
