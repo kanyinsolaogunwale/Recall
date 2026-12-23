@@ -209,6 +209,15 @@ if (!appJs.includes('IL.seeker') || appJs.includes('IL.zenBell')) {
 if (!appJs.includes('IL.onboard') || !appJs.includes('function screenOnboarding(') || !appJs.includes('id="bootSplash"') && !fs.readFileSync('app/index.html', 'utf8').includes('id="bootSplash"')) {
   throw new Error('Splash and onboarding screens are missing');
 }
+if (appJs.includes("name: 'Kanyinsola'") || appJs.includes('greeting()}, ${esc(st.name)}')) {
+  throw new Error('Home should not greet with a name the person never entered');
+}
+if (!appJs.includes('function screenProfile(') || !appJs.includes("a === 'onboard-guest'") || !appJs.includes("a === 'onboard-profile'")) {
+  throw new Error('Onboarding should collect a local name and offer an account choice');
+}
+if (!fs.existsSync('app/icons/empty-search-dark.png') || !appJs.includes('empty-search-dark.png')) {
+  throw new Error('Dark mode empty illustration is missing');
+}
 if (!currentAppCssCheck()) {
   throw new Error('Illustration plate or reduced-motion fallback missing');
 }

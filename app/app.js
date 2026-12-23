@@ -22,7 +22,7 @@ const ILL = {
   paper: '#F7F1EA'
 };
 const illStroke = `stroke="${ILL.ink}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"`;
-const emptySearchArt = kind => `<span class="empty-ill empty-search ${kind}" aria-hidden="true"><img src="icons/empty-search.png" alt=""></span>`;
+const emptySearchArt = kind => `<span class="empty-ill empty-search ${kind}" aria-hidden="true"><img class="art-light" src="icons/empty-search.png" alt=""><img class="art-dark" src="icons/empty-search-dark.png" alt=""></span>`;
 const IL = {
   seeker: emptySearchArt('empty-seeker'),
   binoculars: '',
@@ -108,6 +108,47 @@ IL.onboard = [
     <path d="M70 66c4 3 11 3 15 0" ${illStroke}/>
     <path d="M132 100h46v34h-46z" fill="${ILL.ochre}" ${illStroke}/>
     <path d="M140 112h26M140 122h16" stroke="${ILL.ink}" stroke-width="3" stroke-linecap="round"/>
+  </svg>`,
+  `<svg class="onboard-ill" width="280" height="210" viewBox="0 0 280 210" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <ellipse cx="140" cy="198" rx="104" ry="8" fill="${ILL.blush}"/>
+    <path d="M18 192h244" ${illStroke}/>
+    <path d="M168 58h78v96h-78z" fill="${ILL.cream}" ${illStroke}/>
+    <path d="M184 82h46M184 100h34M184 118h40" stroke="${ILL.clay}" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M78 126h24v56H70c0-18 2-38 8-56z" fill="${ILL.deep}" ${illStroke}/>
+    <path d="M106 126h26l8 56h-32z" fill="${ILL.ink}" ${illStroke}/>
+    <path d="M62 180h38c5 0 8 3 8 8v2H58c0-6 2-10 4-10z" fill="${ILL.clay}" ${illStroke}/>
+    <path d="M108 180h42c6 0 10 3 10 8v2h-54c0-6 1-10 2-10z" fill="${ILL.clay}" ${illStroke}/>
+    <path d="M66 84c-4-8 2-16 12-16h38c12 0 22 8 22 20v42H70c-6 0-10-6-8-14z" fill="${ILL.clay}" ${illStroke}/>
+    <path d="M66 92c-14 10-16 28-10 42" stroke="${ILL.skin}" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="56" cy="136" r="7" fill="${ILL.skin}" ${illStroke}/>
+    <path d="M138 98c16 2 28 10 34 24" stroke="${ILL.skin}" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="174" cy="124" r="8" fill="${ILL.skin}" ${illStroke}/>
+    <circle cx="102" cy="52" r="25" fill="${ILL.skin}" ${illStroke}/>
+    <path d="M79 50c2-18 15-30 30-28 14 2 23 15 23 28-8-5-17-5-25-2-9 3-18 3-28 2z" fill="${ILL.ink}"/>
+    <circle cx="92" cy="54" r="2.4" fill="${ILL.ink}"/>
+    <circle cx="112" cy="54" r="2.4" fill="${ILL.ink}"/>
+    <path d="M94 66c5 4 12 4 17 0" ${illStroke}/>
+  </svg>`,
+  `<svg class="onboard-ill" width="280" height="210" viewBox="0 0 280 210" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <ellipse cx="140" cy="198" rx="104" ry="8" fill="${ILL.blush}"/>
+    <path d="M18 192h244" ${illStroke}/>
+    <path d="M176 46h70v146h-70z" fill="${ILL.cream}" ${illStroke}/>
+    <path d="M176 46h70v28h-70z" fill="${ILL.clay}" ${illStroke}/>
+    <circle cx="232" cy="120" r="4" fill="${ILL.ink}"/>
+    <path d="M70 126h24v56H62c0-18 2-38 8-56z" fill="${ILL.ink}" ${illStroke}/>
+    <path d="M98 126h26l8 56H100z" fill="${ILL.deep}" ${illStroke}/>
+    <path d="M54 180h38c5 0 8 3 8 8v2H50c0-6 2-10 4-10z" fill="${ILL.clay}" ${illStroke}/>
+    <path d="M100 180h42c6 0 10 3 10 8v2H98c0-6 1-10 2-10z" fill="${ILL.clay}" ${illStroke}/>
+    <path d="M58 84c-4-8 2-16 12-16h38c12 0 22 8 22 20v42H62c-6 0-10-6-8-14z" fill="${ILL.sage}" ${illStroke}/>
+    <path d="M58 92c-14 10-16 28-10 42" stroke="${ILL.skin}" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="48" cy="136" r="7" fill="${ILL.skin}" ${illStroke}/>
+    <path d="M130 98c18 6 28 18 30 34" stroke="${ILL.skin}" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="162" cy="134" r="8" fill="${ILL.skin}" ${illStroke}/>
+    <circle cx="94" cy="52" r="25" fill="${ILL.skin}" ${illStroke}/>
+    <path d="M71 50c2-18 14-30 28-28 13 2 22 14 22 28-8-5-16-5-24-2-8 3-16 3-26 2z" fill="${ILL.ink}"/>
+    <circle cx="84" cy="54" r="2.3" fill="${ILL.ink}"/>
+    <circle cx="102" cy="54" r="2.3" fill="${ILL.ink}"/>
+    <path d="M86 66c4 3 11 3 15 0" ${illStroke}/>
   </svg>`
 ];
 
@@ -162,7 +203,7 @@ const RANGES = { 'In 30 minutes': 30 * 6e4, 'In 1 hour': 60 * 6e4 };
 
 /* ---------- state ---------- */
 const defaults = () => ({
-  settings: { name: 'Kanyinsola', voice: true, personality: 'warm', lang: 'en', pace: 'normal', theme: 'system', themeExplicit: false, fontStyle: 'default', fontStep: 1, defaultTiming: 'At the time', notifications: false, seenBanner: false, seenPermissionPrompt: false, seenOnboarding: false },
+  settings: { name: '', nameChosen: false, accountEmail: '', voice: true, personality: 'warm', lang: 'en', pace: 'normal', theme: 'system', themeExplicit: false, fontStyle: 'default', fontStep: 1, defaultTiming: 'At the time', notifications: false, seenBanner: false, seenPermissionPrompt: false, seenOnboarding: false },
   reminders: [],
   thoughts: [],
   log: [],
@@ -191,6 +232,11 @@ if (state.settings.theme !== 'light' && state.settings.theme !== 'dark' && state
   state.settings.theme = 'system';
 }
 if (state.settings.fontStyle !== 'system') state.settings.fontStyle = 'default';
+if (state.settings.nameChosen !== true && String(state.settings.name || '').trim() === 'Kanyinsola') {
+  state.settings.name = '';
+}
+if (typeof state.settings.name !== 'string') state.settings.name = '';
+if (typeof state.settings.accountEmail !== 'string') state.settings.accountEmail = '';
 {
   const savedStep = Number(state.settings.fontStep);
   state.settings.fontStep = Number.isFinite(savedStep) ? Math.max(0, Math.min(3, Math.round(savedStep))) : 1;
@@ -239,6 +285,16 @@ function fmtWhen(ts) {
 function greeting() {
   const h = new Date().getHours();
   return (h < 12 ? T('goodMorning') : h < 18 ? T('goodAfternoon') : T('goodEvening'));
+}
+function greetingLine() {
+  const name = String(state.settings.name || '').trim();
+  return name ? `${greeting()}, ${esc(name)}` : greeting();
+}
+function homeTopHTML(now, langBcp) {
+  return `<div class="app-header home-top">
+    <div class="greeting">${greetingLine()}</div>
+    <div class="date-line">${new Date(now).toLocaleDateString(langBcp, { weekday: 'long', month: 'long', day: 'numeric' })}</div>
+  </div>`;
 }
 function weekStart(now = Date.now()) {
   const d = new Date(now); d.setHours(0, 0, 0, 0);
@@ -434,6 +490,23 @@ const UI_STRINGS = {
     onboard2Body: 'At the time you chose, SaidGently says the reminder in a calm voice.',
     onboard3Title: 'Keep what matters',
     onboard3Body: 'Save a thought for later, and look back on your week when you want.',
+    onboardProfileTitle: 'What should we call you?',
+    onboardProfileBody: 'Your name stays on this phone. SaidGently uses it only when it greets you.',
+    onboardNameLabel: 'Your name',
+    onboardNamePlaceholder: 'Type your name',
+    onboardNameNeeded: 'Add your name to continue.',
+    onboardLangLabel: 'Language',
+    onboardAccountTitle: 'Keep this on your phone',
+    onboardAccountBody: 'You can save an email on this phone, or continue without an account. Reminders stay here either way.',
+    onboardSignUp: 'Create account',
+    onboardSignIn: 'Sign in',
+    onboardGuest: 'Continue without an account',
+    onboardEmailLabel: 'Email',
+    onboardEmailPlaceholder: 'you@email.com',
+    onboardEmailNeeded: 'Add an email to continue.',
+    onboardAccountSave: 'Save and continue',
+    profileTitle: 'Your name',
+    profileSave: 'Save name',
     addReminder: 'Add reminder',
     addReminderDesc: 'Spoken nudge at the exact moment you need it',
     startFocus: 'Start Focus',
@@ -674,6 +747,23 @@ const UI_STRINGS = {
     onboard2Body: 'A la hora que elegiste, SaidGently dice el recordatorio con una voz serena.',
     onboard3Title: 'Guarda lo que importa',
     onboard3Body: 'Guarda un pensamiento para después y mira tu semana cuando quieras.',
+    onboardProfileTitle: '¿Cómo te llamamos?',
+    onboardProfileBody: 'Tu nombre se queda en este teléfono. SaidGently lo usa solo para saludarte.',
+    onboardNameLabel: 'Tu nombre',
+    onboardNamePlaceholder: 'Escribe tu nombre',
+    onboardNameNeeded: 'Añade tu nombre para continuar.',
+    onboardLangLabel: 'Idioma',
+    onboardAccountTitle: 'Guárdalo en tu teléfono',
+    onboardAccountBody: 'Puedes guardar un correo en este teléfono o seguir sin una cuenta. Los recordatorios se quedan aquí de todos modos.',
+    onboardSignUp: 'Crear cuenta',
+    onboardSignIn: 'Iniciar sesión',
+    onboardGuest: 'Seguir sin una cuenta',
+    onboardEmailLabel: 'Correo',
+    onboardEmailPlaceholder: 'tu@correo.com',
+    onboardEmailNeeded: 'Añade un correo para continuar.',
+    onboardAccountSave: 'Guardar y seguir',
+    profileTitle: 'Tu nombre',
+    profileSave: 'Guardar nombre',
     addReminder: 'Añadir recordatorio',
     addReminderDesc: 'Aviso hablado en el momento exacto que lo necesitas',
     startFocus: 'Iniciar Enfoque',
@@ -914,6 +1004,23 @@ const UI_STRINGS = {
     onboard2Body: 'À l\'heure choisie, SaidGently dit le rappel d\'une voix calme.',
     onboard3Title: 'Gardez ce qui compte',
     onboard3Body: 'Gardez une pensée pour plus tard, et revoyez votre semaine quand vous voulez.',
+    onboardProfileTitle: 'Comment vous appeler ?',
+    onboardProfileBody: "Votre nom reste sur ce téléphone. SaidGently l'utilise seulement pour vous saluer.",
+    onboardNameLabel: 'Votre nom',
+    onboardNamePlaceholder: 'Écrivez votre nom',
+    onboardNameNeeded: 'Ajoutez votre nom pour continuer.',
+    onboardLangLabel: 'Langue',
+    onboardAccountTitle: 'Gardez ceci sur votre téléphone',
+    onboardAccountBody: 'Vous pouvez enregistrer un e-mail sur ce téléphone, ou continuer sans compte. Les rappels restent ici dans les deux cas.',
+    onboardSignUp: 'Créer un compte',
+    onboardSignIn: 'Se connecter',
+    onboardGuest: 'Continuer sans compte',
+    onboardEmailLabel: 'E-mail',
+    onboardEmailPlaceholder: 'vous@email.com',
+    onboardEmailNeeded: 'Ajoutez un e-mail pour continuer.',
+    onboardAccountSave: 'Enregistrer et continuer',
+    profileTitle: 'Votre nom',
+    profileSave: 'Enregistrer le nom',
     addReminder: 'Ajouter un rappel',
     addReminderDesc: 'Rappel vocal au moment précis où vous en avez besoin',
     startFocus: 'Démarrer Concentration',
@@ -1154,6 +1261,23 @@ const UI_STRINGS = {
     onboard2Body: 'Zur gewählten Zeit sagt SaidGently die Erinnerung mit ruhiger Stimme.',
     onboard3Title: 'Behalte, was zählt',
     onboard3Body: 'Speichere einen Gedanken für später und sieh dir deine Woche an, wann du willst.',
+    onboardProfileTitle: 'Wie sollen wir dich nennen?',
+    onboardProfileBody: 'Dein Name bleibt auf diesem Telefon. SaidGently nutzt ihn nur zur Begrüßung.',
+    onboardNameLabel: 'Dein Name',
+    onboardNamePlaceholder: 'Schreib deinen Namen',
+    onboardNameNeeded: 'Füge deinen Namen hinzu, um weiterzugehen.',
+    onboardLangLabel: 'Sprache',
+    onboardAccountTitle: 'Behalte das auf deinem Telefon',
+    onboardAccountBody: 'Du kannst eine E-Mail auf diesem Telefon speichern oder ohne Konto weitergehen. Erinnerungen bleiben so oder so hier.',
+    onboardSignUp: 'Konto erstellen',
+    onboardSignIn: 'Anmelden',
+    onboardGuest: 'Ohne Konto weiter',
+    onboardEmailLabel: 'E-Mail',
+    onboardEmailPlaceholder: 'du@email.com',
+    onboardEmailNeeded: 'Füge eine E-Mail hinzu, um weiterzugehen.',
+    onboardAccountSave: 'Speichern und weiter',
+    profileTitle: 'Dein Name',
+    profileSave: 'Namen speichern',
     addReminder: 'Erinnerung hinzufügen',
     addReminderDesc: 'Gesprochener Hinweis genau dann, wenn du ihn brauchst',
     startFocus: 'Fokus starten',
@@ -1394,6 +1518,23 @@ const UI_STRINGS = {
     onboard2Body: 'No horário que você escolheu, o SaidGently diz o lembrete com uma voz serena.',
     onboard3Title: 'Guarde o que importa',
     onboard3Body: 'Guarde um pensamento para depois e veja sua semana quando quiser.',
+    onboardProfileTitle: 'Como devemos chamar você?',
+    onboardProfileBody: 'Seu nome fica neste telefone. O SaidGently usa só para cumprimentar você.',
+    onboardNameLabel: 'Seu nome',
+    onboardNamePlaceholder: 'Digite seu nome',
+    onboardNameNeeded: 'Adicione seu nome para continuar.',
+    onboardLangLabel: 'Idioma',
+    onboardAccountTitle: 'Guarde isto no seu telefone',
+    onboardAccountBody: 'Você pode salvar um e-mail neste telefone ou continuar sem uma conta. Os lembretes ficam aqui de qualquer forma.',
+    onboardSignUp: 'Criar conta',
+    onboardSignIn: 'Entrar',
+    onboardGuest: 'Continuar sem uma conta',
+    onboardEmailLabel: 'E-mail',
+    onboardEmailPlaceholder: 'voce@email.com',
+    onboardEmailNeeded: 'Adicione um e-mail para continuar.',
+    onboardAccountSave: 'Salvar e continuar',
+    profileTitle: 'Seu nome',
+    profileSave: 'Salvar nome',
     addReminder: 'Adicionar lembrete',
     addReminderDesc: 'Aviso falado no momento exato em que você precisa',
     startFocus: 'Iniciar Foco',
@@ -2615,6 +2756,7 @@ function applyTheme() {
   const [ir, ig, ib] = hexToRgb(def.ink);
   const rgba = a => `rgba(${ir}, ${ig}, ${ib}, ${a})`;
   const set = (p, v) => el.style.setProperty(p, v);
+  el.setAttribute('data-theme', def.dark ? 'dark' : 'light');
   set('--bg', def.bg);
   set('--surface', def.surface);
   set('--accent', def.accent);
@@ -4050,14 +4192,15 @@ function speakWeekReflection() {
   const inWeek = e => e.at >= start && e.at <= Date.now();
   const created = state.log.filter(e => e.type === 'created' && inWeek(e)).length;
   const completed = state.log.filter(e => e.type === 'completed' && inWeek(e)).length;
-  const name = state.settings.name || 'friend';
+  const name = String(state.settings.name || '').trim();
   const summaryMsg = completed === 0
     ? T('completedWeekEmpty')
     : T('completedWeekSummary', completed, created || completed);
   const insight = completed === 0
     ? ''
     : (completed < 5 ? T('insightFew') : T('insightMany'));
-  const text = `${greeting()}, ${name}. ${summaryMsg}${insight ? ' ' + insight : ''}`;
+  const hello = name ? `${greeting()}, ${name}.` : `${greeting()}.`;
+  const text = `${hello} ${summaryMsg}${insight ? ' ' + insight : ''}`;
   isPlayingWeekReflection = true;
   updateWeekReflectionBtn();
   toast(T('playingReflectionToast', p.name));
@@ -4307,29 +4450,98 @@ function resetTo(name, data = {}) {
 /* ============================================================
    SCREEN: HOME
    ============================================================ */
+let profileDraft = '';
+let accountDraft = '';
+let accountMode = '';
+
 function screenOnboarding() {
-  const step = Math.max(0, Math.min(2, Number(navStack[navStack.length - 1]?.data?.step) || 0));
+  const data = navStack[navStack.length - 1]?.data || {};
+  const step = Math.max(0, Math.min(4, Number(data.step) || 0));
   const titles = [T('onboard1Title'), T('onboard2Title'), T('onboard3Title')];
   const bodies = [T('onboard1Body'), T('onboard2Body'), T('onboard3Body')];
   const dots = [0, 1, 2].map(i => `<span class="onboard-dot${i === step ? ' on' : ''}"></span>`).join('');
-  const last = step === 2;
+  const langChips = Object.keys(LANGUAGES).map(k => `<button class="chip${(state.settings.lang || 'en') === k ? ' selected' : ''}" data-action="onboard-lang" data-lang="${k}">${esc(LANGUAGES[k])}</button>`).join('');
+  let body = '';
+  let foot = '';
+  if (step <= 2) {
+    body = `
+      <div class="ill-plate">${IL.onboard[step]}</div>
+      <h1 class="onboard-title">${esc(titles[step])}</h1>
+      <p class="onboard-copy">${esc(bodies[step])}</p>`;
+    foot = `
+      <div class="onboard-dots" aria-hidden="true">${dots}</div>
+      <div class="onboard-actions">
+        ${step > 0 ? `<button class="btn ghost" data-action="onboard-back">${esc(T('onboardBack'))}</button>` : '<span></span>'}
+        <button class="btn primary" data-action="onboard-next">${esc(T('onboardNext'))}</button>
+      </div>`;
+  } else if (step === 3) {
+    body = `
+      <div class="ill-plate">${IL.onboard[3]}</div>
+      <h1 class="onboard-title">${esc(T('onboardProfileTitle'))}</h1>
+      <p class="onboard-copy">${esc(T('onboardProfileBody'))}</p>
+      <label class="onboard-field">
+        <span>${esc(T('onboardNameLabel'))}</span>
+        <input class="text-input" id="profileNameInput" data-action-input="profile-name" maxlength="40" autocomplete="name" placeholder="${esc(T('onboardNamePlaceholder'))}" value="${esc(profileDraft)}">
+      </label>
+      <div class="onboard-lang">
+        <div class="field-label">${esc(T('onboardLangLabel'))}</div>
+        <div class="chip-row">${langChips}</div>
+      </div>`;
+    foot = `
+      <div class="onboard-actions">
+        <button class="btn ghost" data-action="onboard-back">${esc(T('onboardBack'))}</button>
+        <button class="btn primary" data-action="onboard-profile">${esc(T('onboardNext'))}</button>
+      </div>`;
+  } else {
+    const mode = data.mode || accountMode;
+    body = `
+      <div class="ill-plate">${IL.onboard[4]}</div>
+      <h1 class="onboard-title">${esc(T('onboardAccountTitle'))}</h1>
+      <p class="onboard-copy">${esc(T('onboardAccountBody'))}</p>
+      ${mode ? `<label class="onboard-field">
+        <span>${esc(T('onboardEmailLabel'))}</span>
+        <input class="text-input" id="accountEmailInput" data-action-input="account-email" inputmode="email" autocomplete="email" placeholder="${esc(T('onboardEmailPlaceholder'))}" value="${esc(accountDraft)}">
+      </label>` : `<div class="onboard-choice">
+        <button class="btn primary" data-action="onboard-signup">${esc(T('onboardSignUp'))}</button>
+        <button class="btn outline" data-action="onboard-signin">${esc(T('onboardSignIn'))}</button>
+        <button class="btn ghost" data-action="onboard-guest">${esc(T('onboardGuest'))}</button>
+      </div>`}`;
+    foot = mode ? `
+      <div class="onboard-actions">
+        <button class="btn ghost" data-action="onboard-account-back">${esc(T('onboardBack'))}</button>
+        <button class="btn primary" data-action="onboard-account-save">${esc(T('onboardAccountSave'))}</button>
+      </div>` : `
+      <div class="onboard-actions">
+        <button class="btn ghost" data-action="onboard-back">${esc(T('onboardBack'))}</button>
+      </div>`;
+  }
   return { label: 'onboarding', html: `
     <div class="screen onboard-screen" data-screen="onboarding">
       <div class="onboard-top">
         <span class="brand-lockup">${brandSeal(26)}<span class="wordmark">SaidGently</span></span>
-        <button class="onboard-skip" data-action="onboard-skip">${esc(T('onboardSkip'))}</button>
+        ${step <= 2 ? `<button class="onboard-skip" data-action="onboard-skip">${esc(T('onboardSkip'))}</button>` : '<span></span>'}
       </div>
-      <div class="onboard-body">
-        <div class="ill-plate">${IL.onboard[step]}</div>
-        <h1 class="onboard-title">${esc(titles[step])}</h1>
-        <p class="onboard-copy">${esc(bodies[step])}</p>
+      <div class="onboard-body${step >= 3 ? ' onboard-form' : ''}">
+        ${body}
       </div>
-      <div class="onboard-foot">
-        <div class="onboard-dots" aria-hidden="true">${dots}</div>
-        <div class="onboard-actions">
-          ${step > 0 ? `<button class="btn ghost" data-action="onboard-back">${esc(T('onboardBack'))}</button>` : '<span></span>'}
-          <button class="btn primary" data-action="${last ? 'onboard-done' : 'onboard-next'}">${esc(last ? T('onboardStart') : T('onboardNext'))}</button>
-        </div>
+      <div class="onboard-foot">${foot}</div>
+    </div>` };
+}
+
+function screenProfile() {
+  return { label: 'profile', html: `
+    <div class="screen" data-screen="profile">
+      <div class="app-header">
+        <button class="round-btn" data-action="back" aria-label="Back">${I.back(18)}</button>
+        <span class="screen-title">${esc(T('profileTitle'))}</span>
+        <span class="header-spacer"></span>
+      </div>
+      <div class="screen-scroll" style="padding-top:8px;padding-bottom:40px;">
+        <label class="onboard-field">
+          <span>${esc(T('onboardNameLabel'))}</span>
+          <input class="text-input" id="profileNameInput" data-action-input="profile-name" maxlength="40" autocomplete="name" placeholder="${esc(T('onboardNamePlaceholder'))}" value="${esc(profileDraft || state.settings.name || '')}">
+        </label>
+        <button class="btn primary" data-action="save-profile" style="margin-top:18px;">${esc(T('profileSave'))}</button>
       </div>
     </div>` };
 }
@@ -4388,12 +4600,8 @@ function screenHome() {
   if (!state.reminders.length) {
     return { label: 'home', html: `
       <div class="screen is-empty" data-screen="home">
-        <div class="app-header">
-          <span class="brand-lockup">${brandSeal(26)}<span class="wordmark">SaidGently</span></span>
-        </div>
+        ${homeTopHTML(now, langBcp)}
         <div class="screen-scroll is-empty" style="padding-bottom:116px;">
-          <div class="greeting" style="margin-top:6px;">${greeting()}, ${esc(st.name)}</div>
-          <div class="date-line">${new Date(now).toLocaleDateString(langBcp, { weekday: 'long', month: 'long', day: 'numeric' })}</div>
           <div class="empty-state">
             <span class="empty-ic">${IL.seeker}</span>
             <div class="big">${T('emptyTitle')}</div>
@@ -4425,10 +4633,8 @@ function screenHome() {
 
   return { label: 'home', html: `
     <div class="screen" data-screen="home">
-      <div class="app-header"><span class="brand-lockup">${brandSeal(26)}<span class="wordmark">SaidGently</span></span></div>
+      ${homeTopHTML(now, langBcp)}
       <div class="screen-scroll" style="padding-bottom:110px;">
-        <div class="greeting" style="margin-top:6px;">${greeting()}, ${esc(st.name)}</div>
-        <div class="date-line">${new Date(now).toLocaleDateString(langBcp, { weekday: 'long', month: 'long', day: 'numeric' })}</div>
 
         <div class="week-card mt-32" data-action="go-week" role="button">
           <span><h3>${T('thisWeek')}</h3><p>${T('seeHowWent')}</p></span>
@@ -4826,6 +5032,7 @@ function screenSettings() {
       </div>
       <div class="screen-scroll" style="padding-bottom:40px;padding-top:8px;">
         ${banner}
+        <div class="settings-row" data-action="go-profile" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.sparkle(18)}</span><span>${esc(T('profileTitle'))}</span></span><span class="row-end"><span class="value">${esc(s.name || T('onboardNamePlaceholder'))}</span>${I.arrow(15)}</span></div>
         <div class="settings-row" data-action="go-voice" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.volume(18)}</span><span>${T('voice')}</span></span><span class="row-end"><span class="value">${esc(speech.voiceLabel())}</span>${I.arrow(15)}</span></div>
         <div class="settings-row" data-action="go-theme" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.palette(18)}</span><span>${T('appearance') || 'Appearance'}</span></span><span class="row-end"><span class="value">${themeLabel(s.theme || 'system')}</span>${I.arrow(15)}</span></div>
         <div class="settings-row" data-action="go-language" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.globe(18)}</span><span>${T('language')}</span></span><span class="row-end"><span class="value">${LANGUAGES[s.lang || 'en'] || 'English'}</span>${I.arrow(15)}</span></div>
@@ -5628,6 +5835,7 @@ function updateBottomNav() {
                             curName === 'timing' ||
                             curName === 'about' ||
                             curName === 'permissions' ||
+                            curName === 'profile' ||
                             curName === 'onboarding' ||
                             curName === 'active' ||
                             !!active;
@@ -5731,6 +5939,7 @@ function render(dir = 'push') {
   else if (cur.name === 'timing') body = screenTiming();
   else if (cur.name === 'about') body = screenAbout();
   else if (cur.name === 'permissions') body = screenPermissions();
+  else if (cur.name === 'profile') body = screenProfile();
   else if (cur.name === 'onboarding') body = screenOnboarding();
   else body = screenHome();
   screensEl.innerHTML = `<div class="screen-wrap">` + body.html + `</div>`;
@@ -6530,13 +6739,61 @@ screensEl.addEventListener('click', e => {
   if (active && !takeoverAllowed.includes(a)) return;
   if (a === 'onboard-next' || a === 'onboard-back') {
     const cur = navStack[navStack.length - 1];
-    const step = Math.max(0, Math.min(2, Number(cur?.data?.step) || 0));
-    const next = a === 'onboard-next' ? Math.min(2, step + 1) : Math.max(0, step - 1);
+    const step = Math.max(0, Math.min(4, Number(cur?.data?.step) || 0));
+    const next = a === 'onboard-next' ? Math.min(4, step + 1) : Math.max(0, step - 1);
     navStack[navStack.length - 1] = { name: 'onboarding', data: { step: next } };
     render(a === 'onboard-back' ? 'back' : 'push');
   }
-  else if (a === 'onboard-skip' || a === 'onboard-done') {
+  else if (a === 'onboard-skip') {
+    navStack[navStack.length - 1] = { name: 'onboarding', data: { step: 3 } };
+    render('push');
+  }
+  else if (a === 'onboard-lang') {
+    state.settings.lang = el.dataset.lang;
+    save();
+    render();
+  }
+  else if (a === 'onboard-profile') {
+    const name = String(profileDraft || document.getElementById('profileNameInput')?.value || '').trim();
+    if (!name) { toast(T('onboardNameNeeded')); return; }
+    profileDraft = name;
+    state.settings.name = name;
+    state.settings.nameChosen = true;
+    save();
+    navStack[navStack.length - 1] = { name: 'onboarding', data: { step: 4 } };
+    render('push');
+  }
+  else if (a === 'onboard-signup' || a === 'onboard-signin') {
+    accountMode = a === 'onboard-signup' ? 'signup' : 'signin';
+    navStack[navStack.length - 1] = { name: 'onboarding', data: { step: 4, mode: accountMode } };
+    render('push');
+  }
+  else if (a === 'onboard-account-back') {
+    accountMode = '';
+    navStack[navStack.length - 1] = { name: 'onboarding', data: { step: 4 } };
+    render('back');
+  }
+  else if (a === 'onboard-account-save') {
+    const email = String(accountDraft || document.getElementById('accountEmailInput')?.value || '').trim();
+    if (!email || !email.includes('@')) { toast(T('onboardEmailNeeded')); return; }
+    state.settings.accountEmail = email;
+    save();
     finishOnboarding();
+  }
+  else if (a === 'onboard-guest') {
+    finishOnboarding();
+  }
+  else if (a === 'go-profile') {
+    profileDraft = state.settings.name || '';
+    go('profile');
+  }
+  else if (a === 'save-profile') {
+    const name = String(profileDraft || document.getElementById('profileNameInput')?.value || '').trim();
+    if (!name) { toast(T('onboardNameNeeded')); return; }
+    state.settings.name = name;
+    state.settings.nameChosen = true;
+    save();
+    back();
   }
   else if (a === 'go-new') {
     if (state.settings.defaultTiming === 'In 30 minutes') creating = { task: '', whenDay: 'Today', alert: 'In 30 minutes', pickedWhen: null, pickedWhenISO: null, pickedAlert: null, repeat: 'Never', customDays: [], editId: null, voiceClip: null };
@@ -6875,6 +7132,14 @@ screensEl.addEventListener('click', e => {
 
 // input binding (task field survives re-renders)
 screensEl.addEventListener('input', e => {
+  if (e.target.dataset.actionInput === 'profile-name') {
+    profileDraft = e.target.value;
+    return;
+  }
+  if (e.target.dataset.actionInput === 'account-email') {
+    accountDraft = e.target.value;
+    return;
+  }
   if (e.target.dataset.actionInput === 'task') {
     creating.task = e.target.value;
     nlpSuggestion = parseNaturalSchedule(e.target.value);
