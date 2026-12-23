@@ -2285,8 +2285,10 @@ def patch_gradle():
     content = re.sub(r'versionCode\s+\d+', f'versionCode {vcode}', content, count=1)
     content = re.sub(r'versionName\s+"[^"]+"', f'versionName "1.{vcode}"', content, count=1)
 
-    if 'archivesBaseName' not in content:
-        content = re.sub(r'(defaultConfig\s*\{)', r'\1\n        setProperty("archivesBaseName", "Recall")', content, count=1)
+    if 'archivesBaseName' in content:
+        content = re.sub(r'setProperty\("archivesBaseName",\s*"[^"]+"\)', 'setProperty("archivesBaseName", "SaidGently")', content, count=1)
+    else:
+        content = re.sub(r'(defaultConfig\s*\{)', r'\1\n        setProperty("archivesBaseName", "SaidGently")', content, count=1)
 
     if has_ks and 'recall-debug.keystore' not in content:
         signing_block = """

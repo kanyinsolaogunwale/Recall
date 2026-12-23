@@ -557,12 +557,12 @@ if (!detailsActionRowMatch) {
 }
 console.log('  ✓ Reminder details screen "Hear reminder" and "Delete reminder" buttons aligned side-by-side horizontally');
 
-// 33. Test APK build artifact renamed to Recall.apk
+// 33. Test APK build artifact renamed to SaidGently.apk
 const workflowYml = fs.readFileSync(path.join(__dirname, '.github/workflows/build-apk.yml'), 'utf8');
-if (!workflowYml.includes('path: Recall.apk')) {
-  throw new Error('build-apk.yml does not upload Recall.apk as artifact path');
+if (!workflowYml.includes('path: SaidGently.apk') || workflowYml.includes('Recall.apk')) {
+  throw new Error('build-apk.yml does not upload SaidGently.apk as artifact path');
 }
-console.log('  ✓ GitHub Actions build workflow configured to produce Recall.apk');
+console.log('  ✓ GitHub Actions build workflow configured to produce SaidGently.apk');
 
 // 34. Test Weekly Reflection 0-Item Speech & Localized Empty State
 ['en', 'es', 'fr', 'de', 'pt'].forEach(lang => {

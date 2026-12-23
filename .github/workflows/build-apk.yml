@@ -50,15 +50,15 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon --stacktrace
 
-      - name: Prepare Recall.apk Output
+      - name: Prepare SaidGently.apk Output
         run: |
-          find android/app/build/outputs/apk/debug/ -name "*.apk" -exec cp {} Recall.apk \;
-          ls -lh Recall.apk
+          find android/app/build/outputs/apk/debug/ -name "*.apk" -exec cp {} SaidGently.apk \;
+          ls -lh SaidGently.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Recall-APK
-          path: Recall.apk
+          name: SaidGently-APK
+          path: SaidGently.apk
           if-no-files-found: error
           retention-days: 30

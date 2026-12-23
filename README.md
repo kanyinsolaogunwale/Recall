@@ -46,7 +46,7 @@ Recall/
 │   └── prepare-android.py   # Android native manifest patcher (exact alarms, speech queries, mipmap icons)
 ├── .github/
 │   └── workflows/
-│       └── build-apk.yml    # Automated CI/CD pipeline compiling debug Recall.apk on every push
+│       └── build-apk.yml    # Automated CI/CD pipeline compiling debug SaidGently.apk on every push
 ├── capacitor.config.json    # Capacitor configuration
 ├── package.json             # NPM dependencies & Capacitor plugins
 ├── serve.js                 # Local static HTTP server with automatic port discovery
@@ -100,7 +100,7 @@ cd android
 ./gradlew assembleDebug
 ```
 The output APK will be generated at:
-`android/app/build/outputs/apk/debug/Recall.apk`
+`android/app/build/outputs/apk/debug/SaidGently-debug.apk`
 
 ---
 
