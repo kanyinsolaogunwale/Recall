@@ -22,64 +22,16 @@ const ILL = {
   paper: '#F7F1EA'
 };
 const illStroke = `stroke="${ILL.ink}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"`;
+const emptySearchArt = kind => `<span class="empty-ill empty-search ${kind}" aria-hidden="true"><img src="icons/empty-search.png" alt=""></span>`;
 const IL = {
-  seeker: `<svg class="empty-ill empty-seeker" width="260" height="196" viewBox="0 0 260 196" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <ellipse cx="130" cy="184" rx="96" ry="7" fill="${ILL.blush}"/>
-    <path d="M18 178h224" ${illStroke}/>
-    <circle cx="42" cy="46" r="16" fill="${ILL.ochre}" ${illStroke}/>
-    <path d="M196 28c18-10 40 2 40 20 0 14-12 24-26 22" fill="${ILL.sage}" ${illStroke}/>
-    <path d="M78 96c-18 4-30-4-34-18" stroke="${ILL.sage}" stroke-width="12" stroke-linecap="round"/>
-    <path d="M86 118h22v52H78c0-18 2-36 8-52z" fill="${ILL.deep}" ${illStroke}/>
-    <path d="M112 118h24l8 52h-30z" fill="${ILL.ink}" ${illStroke}/>
-    <path d="M70 168h36c5 0 8 3 8 7v3H66c0-6 2-10 4-10z" fill="${ILL.clay}" ${illStroke}/>
-    <path d="M112 168h40c6 0 10 3 10 8v2h-52c0-6 1-10 2-10z" fill="${ILL.clay}" ${illStroke}/>
-    <path d="M74 78c-4-8 2-16 12-16h36c12 0 20 8 20 18v42H78c-6 0-10-6-8-14z" fill="${ILL.clay}" ${illStroke}/>
-    <path d="M78 86c-14 10-18 26-12 40" stroke="${ILL.skin}" stroke-width="11" stroke-linecap="round"/>
-    <circle cx="66" cy="128" r="6.5" fill="${ILL.skin}" ${illStroke}/>
-    <path d="M142 92c18 4 28 14 34 28" stroke="${ILL.skin}" stroke-width="11" stroke-linecap="round"/>
-    <circle cx="178" cy="122" r="7" fill="${ILL.skin}" ${illStroke}/>
-    <circle cx="104" cy="48" r="24" fill="${ILL.skin}" ${illStroke}/>
-    <path d="M82 46c2-18 14-30 28-28 14 2 22 14 22 28-8-6-16-6-24-2-8 3-16 4-26 2z" fill="${ILL.ink}"/>
-    <circle cx="96" cy="50" r="2.2" fill="${ILL.ink}"/>
-    <circle cx="114" cy="50" r="2.2" fill="${ILL.ink}"/>
-    <path d="M98 60c4 3 10 3 14 0" ${illStroke}/>
-    <path d="M176 78h52v70h-52z" fill="${ILL.cream}" ${illStroke}/>
-    <path d="M188 96h28M188 110h28M188 124h18" stroke="${ILL.clay}" stroke-width="3.2" stroke-linecap="round"/>
-    <path d="M162 64c8 0 14 6 14 14" stroke="${ILL.clay}" stroke-width="3.2" stroke-linecap="round"/>
-    <path d="M168 54c12 1 22 10 22 22" stroke="${ILL.clay}" stroke-width="3.2" stroke-linecap="round"/>
-  </svg>`,
+  seeker: emptySearchArt('empty-seeker'),
   binoculars: '',
   /* the icon set's plus is a hairline cross that disappears at button sizes,
      so the add-reminder controls use a properly weighted one */
   plus: s => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5.4v13.2M5.4 12h13.2"/></svg>`
 };
 IL.binoculars = IL.seeker;
-IL.vault = `<svg class="empty-ill empty-vault" width="260" height="196" viewBox="0 0 260 196" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <ellipse cx="130" cy="184" rx="96" ry="7" fill="${ILL.blush}"/>
-    <path d="M18 178h224" ${illStroke}/>
-    <circle cx="38" cy="44" r="15" fill="${ILL.ochre}" ${illStroke}/>
-    <path d="M214 34c14-8 30 2 30 16 0 12-10 20-22 20" fill="${ILL.sage}" ${illStroke}/>
-    <path d="M148 102h78l-8 66h-64z" fill="${ILL.clay}" ${illStroke}/>
-    <path d="M158 114h58l-5 42h-48z" fill="${ILL.cream}" ${illStroke}/>
-    <path d="M140 90h94l6 16h-106z" fill="${ILL.deep}" ${illStroke}/>
-    <path d="M172 128h28v12h-28z" fill="${ILL.blush}" ${illStroke}/>
-    <path d="M58 124h22v46H52c0-16 2-32 6-46z" fill="${ILL.ink}" ${illStroke}/>
-    <path d="M84 124h24l6 46H86z" fill="${ILL.deep}" ${illStroke}/>
-    <path d="M46 168h34c5 0 8 3 8 7v3H42c0-6 2-10 4-10z" fill="${ILL.clay}" ${illStroke}/>
-    <path d="M86 168h36c6 0 10 3 10 8v2H84c0-6 1-10 2-10z" fill="${ILL.clay}" ${illStroke}/>
-    <path d="M48 82c-4-8 2-16 12-16h34c12 0 20 8 20 18v44H52c-6 0-10-6-8-14z" fill="${ILL.sage}" ${illStroke}/>
-    <path d="M48 90c-12 10-14 26-8 40" stroke="${ILL.skin}" stroke-width="11" stroke-linecap="round"/>
-    <circle cx="40" cy="132" r="6.5" fill="${ILL.skin}" ${illStroke}/>
-    <path d="M114 98c16 4 26 12 32 24" stroke="${ILL.skin}" stroke-width="11" stroke-linecap="round"/>
-    <circle cx="148" cy="124" r="7" fill="${ILL.skin}" ${illStroke}/>
-    <circle cx="82" cy="50" r="23" fill="${ILL.skin}" ${illStroke}/>
-    <path d="M61 48c2-16 13-28 26-26 13 1 21 13 21 26-8-5-16-5-22-2-8 3-16 3-25 2z" fill="${ILL.ink}"/>
-    <circle cx="74" cy="52" r="2.2" fill="${ILL.ink}"/>
-    <circle cx="90" cy="52" r="2.2" fill="${ILL.ink}"/>
-    <path d="M76 62c4 3 10 3 14 0" ${illStroke}/>
-    <path d="M168 48h42v30h-42z" fill="${ILL.cream}" ${illStroke}/>
-    <path d="M176 58h26M176 68h16" stroke="${ILL.clay}" stroke-width="3" stroke-linecap="round"/>
-  </svg>`;
+IL.vault = emptySearchArt('empty-vault');
 IL.onboard = [
   `<svg class="onboard-ill" width="280" height="210" viewBox="0 0 280 210" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <ellipse cx="140" cy="198" rx="104" ry="8" fill="${ILL.blush}"/>

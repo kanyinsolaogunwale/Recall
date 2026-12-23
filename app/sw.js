@@ -1,5 +1,5 @@
 // SaidGently service worker. Keeps the app offline and opens notification taps.
-const CACHE_NAME = 'recall-v30';
+const CACHE_NAME = 'recall-v31';
 const ASSETS = [
   './',
   './index.html',
@@ -9,7 +9,8 @@ const ASSETS = [
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './icons/apple-touch-icon.png'
+  './icons/apple-touch-icon.png',
+  './icons/empty-search.png'
 ];
 
 self.addEventListener('install', e => {
