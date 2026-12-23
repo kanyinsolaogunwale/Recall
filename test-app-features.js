@@ -434,8 +434,11 @@ if (THEMES.dark.bg !== '#241C19' || THEMES.dark.ink !== '#FBF6F1') {
 if (!appCss.includes("font-family:'Fraunces',Georgia,serif") || !appCss.includes('.greeting{font-family:') || !appCss.includes('.screen-title{font-family:')) {
   throw new Error('Titles are not set in Fraunces');
 }
-if (!appJs.includes('fill="#C4624E"') || !appJs.includes('x="128" y="88" width="256" height="336"') || !appJs.includes('stroke="#C4624E" stroke-width="24"')) {
-  throw new Error('App seal is not the SaidGently reminder card written in sound waves');
+if (!appJs.includes('fill="#C4624E"') || !appJs.includes('rx="116" fill="#C4624E"') || !appJs.includes('fill="#FBF6F1"')) {
+  throw new Error('App seal is not the SaidGently cream spiral on a Voice Clay squircle');
+}
+if (appJs.includes('x="128" y="88" width="256" height="336"') || appJs.includes('stroke="#C4624E" stroke-width="24"')) {
+  throw new Error('App seal still uses the reminder card mark');
 }
 if (appJs.includes('M156 92h148l80 80v220') || appJs.includes('M196.0 104.0')) {
   throw new Error('App seal still uses a rejected mark');
@@ -566,7 +569,8 @@ console.log('  ✓ GitHub Actions build workflow configured to produce Recall.ap
   const match = appJs.match(new RegExp(`${lang}:\\s*{[\\s\\S]*?completedWeekEmpty:\\s*["']([^"']+)["']`));
   if (!match) throw new Error(`Missing completedWeekEmpty in UI_STRINGS for ${lang}`);
 });
-if (!appJs.includes("completed === 0\n    ? T('completedWeekEmpty')") && !appJs.includes("completed === 0 ? T('completedWeekEmpty')")) {
+const appJsLf = appJs.replace(/\r\n/g, '\n');
+if (!appJsLf.includes("completed === 0\n    ? T('completedWeekEmpty')") && !appJsLf.includes("completed === 0 ? T('completedWeekEmpty')")) {
   throw new Error('speakWeekReflection must use completedWeekEmpty when completed === 0 to avoid "undefined of undefined"');
 }
 console.log('  ✓ Weekly reflection 0-item speech properly handled without undefined values across 5 languages');
