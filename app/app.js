@@ -5180,13 +5180,6 @@ function screenWeek() {
   const completed = state.log.filter(e => e.type === 'completed' && inWeek(e)).length;
   const snoozed = state.log.filter(e => e.type === 'snoozed' && inWeek(e)).length;
   const end = range.endDate;
-  const morning = state.log.filter(e => e.type === 'completed' && inWeek(e) && e.hour < 12).length;
-  const evening = state.log.filter(e => e.type === 'completed' && inWeek(e) && e.hour >= 18).length;
-  const insight = completed === 0 ? T('insightEmpty') :
-    morning > evening ? T('insightMorning') :
-    evening > morning ? T('insightEvening') :
-    T('insightEven');
-
   const langBcp = LANG_BCP[state.settings.lang || 'en'] || undefined;
   const todayIdx = (new Date().getDay() + 6) % 7;
   const completedDays = new Set(
@@ -5204,7 +5197,6 @@ function screenWeek() {
         <div class="momentum-dot ${isDone ? 'active' : ''} ${isToday ? 'today' : ''}">
           ${isDone ? I.check(13) : label}
         </div>
-        <span class="momentum-day-label">${label}</span>
       </div>`;
   }).join('');
 
@@ -5227,25 +5219,21 @@ function screenWeek() {
         <div class="chip-row tight">
           ${spanChip('week', T('reflectWeek'))}${spanChip('month', T('reflectMonth'))}${spanChip('year', T('reflectYear'))}
         </div>
-        <div class="reflect-nav">
-          <button class="btn ghost" data-action="reflect-earlier">${esc(T('reflectEarlier'))}</button>
-          <button class="btn ghost" data-action="reflect-later" ${reflectOffset >= 0 ? 'disabled' : ''}>${esc(T('reflectLater'))}</button>
+        <div class="reflect-period">
+          <button class="round-btn" data-action="reflect-earlier" aria-label="${esc(T('reflectEarlier'))}">${I.back(18)}</button>
+          <div class="reflect-period-label">${new Date(start).toLocaleDateString(langBcp, { month: 'short', day: 'numeric' })} - ${end.toLocaleDateString(langBcp, { month: 'short', day: 'numeric', year: 'numeric' })}</div>
+          <button class="round-btn" data-action="reflect-later" aria-label="${esc(T('reflectLater'))}" ${reflectOffset >= 0 ? 'disabled' : ''}>${I.arrow(18)}</button>
         </div>
-        <div class="greeting" style="font-size:24px;">${created} ${T('remindersCount')}</div>
-        <div class="date-line">${new Date(start).toLocaleDateString(langBcp, { month: 'short', day: 'numeric' })} - ${end.toLocaleDateString(langBcp, { month: 'short', day: 'numeric', year: 'numeric' })}</div>
-        <div class="stat-row mt-24">
+        <div class="stat-row">
           <div class="stat-box"><div class="num">${completed}</div><div class="label">${T('completedStat')}</div></div>
           <div class="stat-box"><div class="num">${snoozed}</div><div class="label">${T('snoozedStat')}</div></div>
         </div>
         ${reflectSpan === 'week' ? `<div class="momentum-row">${momentumDots}</div>` : ''}
-        <div class="assistant-msg mt-32">
-          ${summaryMsg}<br><br>
-          ${insight}
-        </div>
-        <button class="btn primary mt-24" data-action="hear-week-reflection" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;">
+        <div class="assistant-msg">${esc(summaryMsg)}</div>
+        <button class="btn primary" data-action="hear-week-reflection" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;">
           ${isPlayingWeekReflection ? I.pause(16) : I.play(16)}<span>${isPlayingWeekReflection ? T('pauseReflection') : T('hearReflection')}</span>
         </button>
-        <div class="section-title mt-32">${esc(T('reflectDoneList'))}</div>
+        <div class="section-title">${esc(T('reflectDoneList'))}</div>
         <div class="reflect-list">${doneList}</div>
       </div>
     </div>` };
@@ -5267,7 +5255,7 @@ function screenSettings() {
       </div>
       <div class="screen-scroll" style="padding-bottom:40px;padding-top:8px;">
         ${banner}
-        <div class="settings-row" data-action="go-profile" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.sparkle(18)}</span><span>${esc(T('profileTitle'))}</span></span><span class="row-end"><span class="value">${esc(s.name || T('onboardNamePlaceholder'))}</span>${I.arrow(15)}</span></div>
+        <div class="settings-row" data-action="go-profile" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.user(18)}</span><span>${esc(T('profileTitle'))}</span></span><span class="row-end"><span class="value">${esc(s.name || T('onboardNamePlaceholder'))}</span>${I.arrow(15)}</span></div>
         <div class="settings-row" data-action="go-voice" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.volume(18)}</span><span>${T('voice')}</span></span><span class="row-end"><span class="value">${esc(speech.voiceLabel())}</span>${I.arrow(15)}</span></div>
         <div class="settings-row" data-action="go-theme" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.palette(18)}</span><span>${T('appearance') || 'Appearance'}</span></span><span class="row-end"><span class="value">${themeLabel(s.theme || 'system')}</span>${I.arrow(15)}</span></div>
         <div class="settings-row" data-action="go-timing" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.bell(18)}</span><span>${esc(T('headsUpTitle'))}</span></span><span class="row-end"><span class="value">${esc(Number(s.headsUpMinutes) ? T('headsUpMinutes', s.headsUpMinutes) : T('headsUpOff'))}</span>${I.arrow(15)}</span></div>

@@ -1012,9 +1012,16 @@ if (!appJs.includes('function stopSpeechPlugin') || !appJs.includes('await stopS
 if (!preparePy.includes('patch_speech_recognition_plugin') || !preparePy.includes('call.resolve();')) {
   throw new Error('prepare-android.py must patch SpeechRecognition.stop() so it resolves');
 }
-['download', 'radio', 'bookmark', 'checkCircle', 'maximize'].forEach(name => {
+['download', 'radio', 'bookmark', 'checkCircle', 'maximize', 'user'].forEach(name => {
   if (typeof I[name] !== 'function') throw new Error(`Missing new SVG icon I.${name} in reicon-icons.js`);
 });
+if (!appJs.includes('I.user(18)') || appJs.includes('go-profile') && /go-profile[\s\S]{0,220}I\.sparkle\(18\)/.test(appJs)) {
+  throw new Error('Settings name row should use the person icon');
+}
+const weekFn = appJs.slice(appJs.indexOf('function screenWeek('), appJs.indexOf('function screenSettings('));
+if (weekFn.includes('reflect-nav') || weekFn.includes('momentum-day-label') || weekFn.includes('remindersCount')) {
+  throw new Error('Reflect should keep a simpler period, stats, and weekday layout');
+}
 console.log('  ✓ RecallAlarmService, brand voice wake, persistent APK signing keystore, reliable dictation, and Thought Vault verified');
 
 console.log('\n--- ALL ASSERTIONS PASSED SUCCESSFULLY! ---');
