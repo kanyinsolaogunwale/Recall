@@ -582,6 +582,9 @@ const UI_STRINGS = {
     addReminderDesc: 'Spoken nudge at the exact moment you need it',
     startFocus: 'Start Focus',
     startFocusDesc: 'Timed concentration with calming ambient soundscapes',
+    saveThoughtOption: 'Save a thought',
+    saveThoughtDesc: 'Keep it in Thought Vault until you are ready.',
+    createMenuHint: 'Choose what you want to add.',
     thisWeek: 'This week',
     seeHowWent: 'See how things went',
     view: 'View',
@@ -701,6 +704,8 @@ const UI_STRINGS = {
     deleteReminder: 'Delete reminder',
     deleteConfirmTitle: 'Delete reminder?',
     deleteConfirmDesc: 'This will remove it from your list.',
+    deleteThoughtTitle: 'Delete this thought?',
+    deleteThoughtDesc: 'This will remove it from Thought Vault.',
     delete: 'Delete',
     snooze: 'Snooze',
     snoozeFor: 'Snooze for',
@@ -4262,7 +4267,6 @@ function scheduleThoughtWithAI(id) {
     created: Date.now()
   };
   state.reminders.push(newR);
-  state.thoughts.splice(idx, 1);
   scheduleNativeReminder(newR);
   log({ task: th.text }, 'created');
   save();
@@ -4278,6 +4282,39 @@ function deleteThought(id) {
   save();
   render();
   toast('Thought removed.');
+}
+function confirmDeleteThought(id) {
+  const el = sheet(`
+    <div style="display:flex;flex-direction:column;align-items:center;text-align:center;padding:4px 0 6px;">
+      <div style="width:56px;height:56px;border-radius:50%;background:var(--danger-bg, #FEE2E2);border:1px solid var(--danger-border, #FECACA);color:var(--danger-ink, #DC2626);display:flex;align-items:center;justify-content:center;margin-bottom:14px;box-shadow:0 2px 8px rgba(220,38,38,0.12);">
+        ${I.trash(26)}
+      </div>
+      <div class="sheet-title" style="margin-bottom:6px;font-size:18px;">${T('deleteThoughtTitle')}</div>
+      <div style="font-size:14px;color:var(--ink-50);line-height:1.45;max-width:280px;margin-bottom:18px;">${T('deleteThoughtDesc')}</div>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center;margin-top:6px;">
+      <button class="btn ghost" data-sheet="cancel" style="flex:1;height:50px;min-height:50px;border-radius:25px;font-size:16px;font-weight:600;">
+        ${T('cancel')}
+      </button>
+      <button class="btn danger" data-sheet="delete" data-id="${id}" style="flex:1;background:#DC2626;color:#FFFFFF;height:50px;min-height:50px;border-radius:25px;font-size:16px;font-weight:700;">
+        ${T('delete')}
+      </button>
+    </div>`);
+  el.addEventListener('click', e => {
+    const t = e.target.closest('[data-sheet]');
+    if (!t) return;
+    el.remove();
+    if (t.dataset.sheet === 'delete') deleteThought(t.dataset.id);
+  });
+}
+function openSaveThoughtSheet() {
+  const el = sheet(`
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">${esc(T('saveThoughtOption'))}</div>
+    <input class="text-input" id="vaultSheetInput" data-action-input="vault-thought" placeholder="${esc(T('vaultPlaceholder'))}" value="${esc(vaultDraft)}" enterkeyhint="done" autocapitalize="sentences" autocomplete="off">
+    <button class="btn primary mt-24" data-action="save-vault-thought">${esc(T('saveThought'))}</button>`);
+  const inp = el.querySelector('#vaultSheetInput');
+  if (inp) setTimeout(() => inp.focus(), 40);
 }
 
 let isPlayingWeekReflection = false;
@@ -4733,7 +4770,7 @@ function screenVault() {
       </div>
     </div>`).join('');
   const empty = !thoughts.length;
-  const composer = `
+  const composer = empty ? '' : `
       <div class="vault-composer">
         <input class="text-input" id="vaultInput" data-action-input="vault-thought" placeholder="${esc(T('vaultPlaceholder'))}" value="${esc(vaultDraft)}" enterkeyhint="done" autocapitalize="sentences" autocomplete="off">
         <button class="btn primary" data-action="save-vault-thought">${esc(T('saveThought'))}</button>
@@ -4788,7 +4825,7 @@ function screenHome() {
     const vnBadge = r.voiceClip ? `<span style="color:var(--accent);margin-left:5px;vertical-align:middle;display:inline-flex;" title="Personal voice note">${I.heart(12)}</span>` : '';
     const aiBadge = r.aiTimed ? `<span style="color:var(--accent);margin-left:5px;vertical-align:middle;display:inline-flex;" title="${T('aiTimed') || 'AI timed'}">${I.sparkle(12)}</span>` : '';
     return `
-      <div class="reminder-row ${r.status === 'upcoming' || r.status === 'snoozed' ? 'pending' : ''}" data-action="open-details" data-id="${r.id}" role="button">
+      <div class="reminder-row ${r.status === 'upcoming' || r.status === 'snoozed' ? 'pending' : ''}${isDone ? ' off' : ''}" data-action="open-details" data-id="${r.id}" role="button">
         <span class="time">${fmtTime(r.when)}</span>
         <span class="main"><span class="task">${esc(r.task)}${vnBadge}${aiBadge}</span><span class="sub">${esc(sub)}</span></span>
         <button class="check-btn ${isDone ? 'done' : ''}" data-action="${isDone ? 'open-details' : 'quick-done'}" data-id="${r.id}" aria-label="${isDone ? 'View' : 'Mark done'}" ${isDone ? `style="color:var(--ink-60);border-color:var(--ink-60);"` : ''}>${isDone ? I.check(13) : ''}</button>
@@ -4799,11 +4836,6 @@ function screenHome() {
     <div class="screen" data-screen="home">
       ${homeTopHTML(now, langBcp)}
       <div class="screen-scroll" style="padding-bottom:110px;">
-
-        <div class="week-card mt-32" data-action="go-week" role="button">
-          <span><h3>${T('thisWeek')}</h3><p>${T('seeHowWent')}</p></span>
-          <span class="view-pill">${T('view')} ${I.arrow(15)}</span>
-        </div>
 
         <div class="stack mt-32">
           <div class="section-title">${T('upcoming')}</div>
@@ -5846,6 +5878,21 @@ function setupVoiceCarouselScroll(c) {
   }, { passive: true });
 }
 /* ---------- sheet actions (language / pace) ---------- */
+document.getElementById('overlays').addEventListener('input', e => {
+  if (e.target && e.target.dataset && e.target.dataset.actionInput === 'vault-thought') {
+    vaultDraft = e.target.value;
+  }
+});
+document.getElementById('overlays').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || !e.target || !e.target.dataset) return;
+  if (e.target.dataset.actionInput === 'vault-thought') {
+    e.preventDefault();
+    vaultDraft = e.target.value;
+    const overlay = e.target.closest('.sheet-overlay');
+    if (overlay) overlay.remove();
+    saveThoughtToVault(vaultDraft);
+  }
+});
 document.getElementById('overlays').addEventListener('click', e => {
   const el = e.target.closest('[data-action]');
   if (!el) return;
@@ -5911,6 +5958,13 @@ document.getElementById('overlays').addEventListener('click', e => {
         render();
       }
     });
+  }
+  else if (a === 'save-vault-thought') {
+    const sheetInp = $('#vaultSheetInput');
+    const inp = sheetInp || $('#vaultInput');
+    const overlay = el.closest('.sheet-overlay');
+    if (overlay) overlay.remove();
+    saveThoughtToVault(inp ? inp.value : vaultDraft);
   }
 });
 
@@ -6000,7 +6054,7 @@ function openCreateMenuSheet() {
     <div class="sheet-handle"></div>
     <div style="margin-bottom:14px;padding:0 2px;">
       <div class="sheet-title" style="margin-bottom:4px;font-size:17px;">${T('whatToRemember')}</div>
-      <div style="font-size:13px;color:var(--ink-40);">${T('seeHowWent')}</div>
+      <div style="font-size:13px;color:var(--ink-40);">${T('createMenuHint')}</div>
     </div>
     <div class="create-options-list">
       <button class="create-opt-card" data-create-action="reminder">
@@ -6008,6 +6062,14 @@ function openCreateMenuSheet() {
         <div class="co-info">
           <div class="co-title">${T('addReminder')}</div>
           <div class="co-desc">${T('addReminderDesc')}</div>
+        </div>
+        <div class="co-arrow">${I.arrow(14)}</div>
+      </button>
+      <button class="create-opt-card" data-create-action="thought">
+        <div class="co-icon">${I.bookmark(22)}</div>
+        <div class="co-info">
+          <div class="co-title">${T('saveThoughtOption')}</div>
+          <div class="co-desc">${T('saveThoughtDesc')}</div>
         </div>
         <div class="co-arrow">${I.arrow(14)}</div>
       </button>
@@ -6033,6 +6095,8 @@ function openCreateMenuSheet() {
       else creating = { task: '', whenDay: 'Today', alert: 'In 30 minutes', pickedWhen: null, pickedWhenISO: null, pickedAlert: null, repeat: 'Never', customDays: [], editId: null, voiceClip: null, headsUpMinutes: state.settings.headsUpMinutes };
       nlpSuggestion = null;
       go('create');
+    } else if (act === 'thought') {
+      openSaveThoughtSheet();
     } else if (act === 'focus') {
       go('focus');
     }
@@ -7274,7 +7338,10 @@ screensEl.addEventListener('click', e => {
     }
   }
   else if (a === 'save-vault-thought') {
-    const inp = $('#vaultInput');
+    const sheetInp = $('#vaultSheetInput');
+    const inp = sheetInp || $('#vaultInput');
+    const overlay = sheetInp ? sheetInp.closest('.sheet-overlay') : null;
+    if (overlay) overlay.remove();
     saveThoughtToVault(inp ? inp.value : vaultDraft);
   }
   else if (a === 'ai-schedule-thought') {
@@ -7289,7 +7356,7 @@ screensEl.addEventListener('click', e => {
     }
   }
   else if (a === 'delete-thought') {
-    deleteThought(id);
+    confirmDeleteThought(id);
   }
   else if (a === 'start-dictation') startDictation();
   else if (a === 'go-language' || a === 'open-language') go('language');

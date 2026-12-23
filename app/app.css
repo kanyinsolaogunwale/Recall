@@ -153,6 +153,13 @@ html[data-font="system"] .detail-head h1{
   padding:22px 16px;
 }
 .reminder-row.pending{border-style:dashed;border-color:var(--ink);}
+.reminder-row.off{
+  background:transparent;border-color:var(--line-soft);
+}
+.reminder-row.off .time,
+.reminder-row.off .task{color:var(--ink-40);font-weight:600;}
+.reminder-row.off .sub{color:var(--ink-30);}
+.reminder-row.off .check-btn{border-color:var(--ink-30);color:var(--ink-40);background:transparent;}
 .reminder-row .time{
   font-size:14px;font-weight:700;color:var(--ink-60);
   text-transform:uppercase;letter-spacing:.2px;flex-shrink:0;min-width:64px;text-align:left;

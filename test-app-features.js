@@ -835,6 +835,12 @@ const homeFn = appJs.slice(appJs.indexOf('function screenHome('), appJs.indexOf(
 if (homeFn.includes('thought-vault-card') || homeFn.includes('thoughtVaultCardHTML') || homeFn.includes('go-vault') || homeFn.includes('thought-item')) {
   throw new Error('Thought Vault card is still rendered on the home screen');
 }
+if (homeFn.includes('week-card') || homeFn.includes("T('thisWeek')")) {
+  throw new Error('Home should leave the This week card off');
+}
+if (!homeFn.includes("reminder-row") || !homeFn.includes("' off'")) {
+  throw new Error('Completed reminders should use the muted off style');
+}
 if (appJs.includes('function thoughtVaultCardHTML(') || appJs.includes('renderThoughtVaultHTML(')) {
   throw new Error('Home still builds the Thought Vault preview card');
 }
@@ -849,6 +855,18 @@ if (!vaultFn.includes('IL.vault') || vaultFn.includes('I.bookmark(28)') || !vaul
 }
 if (!vaultFn.includes('data-action="save-vault-thought"') || !vaultFn.includes('id="vaultInput"')) {
   throw new Error('Thought Vault should let the user save a thought on its own page');
+}
+if (!vaultFn.includes("empty ? ''") || vaultFn.includes('empty ? `<div class="vault-composer">')) {
+  throw new Error('Empty Thought Vault should hide the input and save button');
+}
+if (!appJs.includes('function confirmDeleteThought') || !appJs.includes("a === 'delete-thought'") || !appJs.includes('confirmDeleteThought(id)')) {
+  throw new Error('Deleting a thought should ask first');
+}
+if (!appJs.includes('data-create-action="thought"') || !appJs.includes('function openSaveThoughtSheet')) {
+  throw new Error('The plus menu should offer saving a thought');
+}
+if (appJs.includes('state.thoughts.splice(idx, 1)')) {
+  throw new Error('Timing a thought should keep it in Thought Vault');
 }
 const createFn = appJs.slice(appJs.indexOf('function screenCreate('), appJs.indexOf('function screenDetails('));
 if (createFn.includes('save-thought') || createFn.includes('saveToVault') || createFn.includes("loved one")) {
