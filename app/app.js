@@ -203,7 +203,7 @@ const RANGES = { 'In 30 minutes': 30 * 6e4, 'In 1 hour': 60 * 6e4 };
 
 /* ---------- state ---------- */
 const defaults = () => ({
-  settings: { name: '', nameChosen: false, accountEmail: '', voice: true, personality: 'warm', lang: 'en', pace: 'normal', theme: 'system', themeExplicit: false, fontStyle: 'default', fontStep: 1, defaultTiming: 'At the time', headsUpMinutes: 15, notifications: false, seenBanner: false, seenPermissionPrompt: false, seenOnboarding: false },
+  settings: { name: '', nameChosen: false, accountEmail: '', voice: true, personality: 'warm', lang: 'en', pace: 'normal', theme: 'system', themeExplicit: false, fontStyle: 'default', fontStep: 1, defaultTiming: 'At the time', headsUpMinutes: 15, deleteAfterRing: false, notifications: false, seenBanner: false, seenPermissionPrompt: false, seenOnboarding: false },
   reminders: [],
   thoughts: [],
   log: [],
@@ -266,8 +266,55 @@ function fmtDay(ts, now) {
   if (d.getFullYear() !== t.getFullYear()) opts.year = 'numeric';
   return d.toLocaleDateString(LANG_BCP[state.settings.lang || 'en'] || undefined, opts);
 }
+function reminderDueAt(r) {
+  if (!r) return 0;
+  return r.status === 'snoozed' ? (r.snoozeUntil || r.when) : r.when;
+}
+function isCycleRepeat(repeat) {
+  return !!(repeat && typeof repeat === 'object' && repeat.cycle && Array.isArray(repeat.days) && repeat.days.length);
+}
+function startOfDay(ts) {
+  const d = new Date(ts);
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
+}
+function cycleDayIndex(repeat, ts) {
+  const len = repeat.days.length;
+  const diff = Math.round((startOfDay(ts) - startOfDay(repeat.start || ts)) / DAY_MS);
+  return ((diff % len) + len) % len;
+}
+function cycleOccurrenceAt(repeat, dayTs) {
+  const slot = repeat.days[cycleDayIndex(repeat, dayTs)];
+  if (!slot || slot.off) return 0;
+  const d = new Date(startOfDay(dayTs));
+  const mins = Number(slot.minutes);
+  d.setHours(Math.floor(mins / 60), mins % 60, 0, 0);
+  return d.getTime();
+}
+function nextCycleWhen(repeat, from = Date.now()) {
+  if (!isCycleRepeat(repeat)) return null;
+  for (let i = 0; i < repeat.days.length * 2 + 1; i++) {
+    const day = startOfDay(from) + i * DAY_MS;
+    const at = cycleOccurrenceAt(repeat, day);
+    if (at && at > from) return at;
+  }
+  return null;
+}
+function defaultCycleRepeat(len = 4) {
+  const now = new Date();
+  const minutes = now.getHours() * 60 + now.getMinutes();
+  return {
+    cycle: true,
+    start: startOfDay(Date.now()),
+    days: Array.from({ length: len }, () => ({ off: false, minutes }))
+  };
+}
 function listingScheduleLabel(r) {
-  if (r && r.repeat && typeof r.repeat === 'object' && Array.isArray(r.repeat.days) && r.repeat.days.length) {
+  if (isCycleRepeat(r && r.repeat)) {
+    const idx = cycleDayIndex(r.repeat, r.when) + 1;
+    return `${T('cycleRepeat')} · ${T('cycleDay', idx)}`;
+  }
+  if (r && r.repeat && typeof r.repeat === 'object' && Array.isArray(r.repeat.days) && r.repeat.days.length && typeof r.repeat.days[0] === 'number') {
     const days = r.repeat.days.slice().sort((a, b) => a - b).map(d => fullDayName(d)).filter(Boolean);
     return `${T('custom')}: ${days.join(', ')}`;
   }
@@ -508,6 +555,17 @@ const UI_STRINGS = {
     onboardAccountSave: 'Save and continue',
     profileTitle: 'Your name',
     profileSave: 'Save name',
+    deleteAfterRing: 'Remove after it rings',
+    deleteAfterRingSub: 'Take a one-time reminder off the list after you finish it.',
+    cycleRepeat: 'Cycle',
+    cycleRepeatTitle: 'Rotating cycle',
+    cycleLength: 'Cycle length',
+    cycleStart: 'Starts',
+    cycleDay: n => `Day ${n}`,
+    cycleDayToday: n => `Day ${n} · Today`,
+    cycleOff: 'Off',
+    cycleDays: n => `${n} days`,
+    cycleNeedDay: 'Turn on at least one day in the cycle.',
     headsUpTitle: 'Prepare ahead',
     headsUpOff: 'Off',
     headsUpMinutes: n => `${n} min before`,
@@ -4476,7 +4534,8 @@ function nextWhen(when, repeat, from = when) {
   if (repeat === 'Weekly') return from + 7 * DAY_MS;
   if (repeat === 'Monthly') { const d = new Date(from); d.setMonth(d.getMonth() + 1); return d.getTime(); }
   if (repeat === 'Yearly') { const d = new Date(from); d.setFullYear(d.getFullYear() + 1); return d.getTime(); }
-  if (repeat && typeof repeat === 'object' && repeat.days && repeat.days.length) {
+  if (isCycleRepeat(repeat)) return nextCycleWhen(repeat, Math.max(from, Date.now()));
+  if (repeat && typeof repeat === 'object' && repeat.days && repeat.days.length && typeof repeat.days[0] === 'number') {
     for (let i = 1; i <= 14; i++) {
       const t = from + i * DAY_MS;
       if (repeat.days.includes(new Date(t).getDay())) return t;
@@ -4859,12 +4918,27 @@ function screenCreate() {
   const whenChip = (id, label) => `<button class="chip ${c.whenDay === id ? 'selected' : ''}" data-action="pick-when" data-val="${id}">${whenLabels[id] || label || id}</button>`;
   const alertLabels = { 'In 1 hour': T('in1Hour'), 'In 30 minutes': T('in30Min'), 'Pick a time': T('pickTime'), 'At the time': T('atTheTime') };
   const alertChip = (id) => `<button class="chip ${c.alert === id ? 'selected' : ''}" data-action="pick-alert" data-val="${id}">${alertLabels[id] || id}</button>`;
-  const isCustomRepeat = typeof c.repeat === 'object' || c.repeat === 'Custom' || c.repeat === 'Customize';
-  const repLabels = { 'Never': T('never'), 'Daily': T('daily'), 'Weekly': T('weekly'), 'Monthly': T('monthly'), 'Yearly': T('yearly'), 'Custom': T('custom') };
+  const isCustomRepeat = !isCycleRepeat(c.repeat) && (typeof c.repeat === 'object' || c.repeat === 'Custom' || c.repeat === 'Customize');
+  const isCycle = isCycleRepeat(c.repeat);
+  const repLabels = { 'Never': T('never'), 'Daily': T('daily'), 'Weekly': T('weekly'), 'Monthly': T('monthly'), 'Yearly': T('yearly'), 'Custom': T('custom'), 'Cycle': T('cycleRepeat') };
   const repChip = (id, label = id) => {
-    const isSelected = (id === 'Custom' || id === 'Customize') ? isCustomRepeat : (c.repeat === id);
+    const isSelected = (id === 'Custom' || id === 'Customize') ? isCustomRepeat : id === 'Cycle' ? isCycle : (c.repeat === id);
     return `<button class="chip ${isSelected ? 'selected' : ''}" data-action="pick-repeat" data-val="${id}">${repLabels[id] || label}</button>`;
   };
+  const cycleEditor = isCycle ? `
+          <div class="field-label" style="margin-top:14px;">${esc(T('cycleLength'))}</div>
+          <div class="chip-row tight" style="margin-top:12px;">
+            ${[2, 3, 4, 5, 6, 7, 8].map(n => `<button class="chip${c.repeat.days.length === n ? ' selected' : ''}" data-action="cycle-length" data-len="${n}">${esc(T('cycleDays', n))}</button>`).join('')}
+          </div>
+          <div class="settings-row" data-action="cycle-start" role="button" style="margin-top:8px;"><span class="label">${esc(T('cycleStart'))}</span><span class="row-end"><span class="value">${esc(new Date(c.repeat.start).toLocaleDateString(LANG_BCP[state.settings.lang || 'en'] || undefined, { month: 'short', day: 'numeric', year: 'numeric' }))}</span>${I.arrow(15)}</span></div>
+          <div class="cycle-days">${c.repeat.days.map((slot, idx) => {
+            const dayTs = startOfDay(c.repeat.start) + idx * DAY_MS;
+            const today = cycleDayIndex(c.repeat, Date.now()) === idx;
+            const label = today ? T('cycleDayToday', idx + 1) : T('cycleDay', idx + 1);
+            const value = slot.off ? T('cycleOff') : fmtTime(cycleOccurrenceAt(c.repeat, dayTs) || Date.now());
+            return `<div class="settings-row" data-action="cycle-day" data-idx="${idx}" role="button"><span class="label">${esc(label)}</span><span class="row-end"><span class="value">${esc(value)}</span>${I.arrow(15)}</span></div>`;
+          }).join('')}</div>
+        ` : '';
   const previewTime = previewWhenTime();
 
   let vnHTML = '';
@@ -4898,7 +4972,7 @@ function screenCreate() {
         <span class="screen-title">${c.editId ? T('editReminder') : T('newReminder')}</span>
         <span class="header-spacer" style="background:none;border:none;"></span>
       </div>
-      <div class="screen-scroll" style="padding-bottom:40px;">
+      <div class="screen-scroll">
         <div class="field-group" style="margin-top:8px;">
           <div class="field-label">${T('whatToRemember')}</div>
           <div class="input-wrap" style="margin-top:12px;">
@@ -4908,21 +4982,21 @@ function screenCreate() {
           <div id="nlpChipWrap">${nlpSuggestion ? `<div class="nlp-suggestion-chip" data-action="apply-nlp">${I.sparkle(13)}<span>${T('detected') || 'Detected'}: <strong>${esc(nlpSuggestion.summary)}</strong> · ${T('tapToApply') || 'Tap to apply'}</span></div>` : ''}</div>
           ${vnHTML}
         </div>
-        <div class="field-group">
+        ${isCycle ? '' : `<div class="field-group">
           <div class="field-label">${T('startsWhen')}</div>
           <div class="chip-row tight" style="margin-top:12px;">
             ${whenChip('Today', 'Today')}${whenChip('Tomorrow', 'Tomorrow')}${whenChip('Pick', 'Pick a date')}
           </div>
           ${c.whenDay === 'Pick' && c.pickedWhen ? `<div class="chip-row compact" style="margin-top:10px;"><span class="chip selected" data-action="pick-date-again">${c.pickedWhen}</span></div>` : ''}
           <div class="field-label" style="margin-top:14px;color:var(--ink-40);font-size:13.5px;">${T('reminderFiresAt')} ${esc(previewTime)}</div>
-        </div>
+        </div>`}
         <div class="field-group">
-          <div class="field-label">${T('remindMe')}</div>
+          ${isCycle ? '' : `<div class="field-label">${T('remindMe')}</div>
           <div class="chip-row tight" style="margin-top:12px;">
             ${alertChip('In 1 hour')}${alertChip('In 30 minutes')}${alertChip('Pick a time')}
           </div>
-          ${c.alert === 'Pick a time' && c.pickedAlert != null ? `<div class="chip-row compact" style="margin-top:10px;"><span class="chip selected" data-action="pick-time-again">${fmtTime(c.pickedAlert)}</span></div>` : ''}
-          <div class="field-label" style="margin-top:14px;">${esc(T('headsUpTitle'))}</div>
+          ${c.alert === 'Pick a time' && c.pickedAlert != null ? `<div class="chip-row compact" style="margin-top:10px;"><span class="chip selected" data-action="pick-time-again">${fmtTime(c.pickedAlert)}</span></div>` : ''}`}
+          <div class="field-label" style="margin-top:${isCycle ? '0' : '14px'};">${esc(T('headsUpTitle'))}</div>
           <div class="chip-row tight" style="margin-top:12px;">
             ${[0, 10, 15, 20, 30].map(n => `<button class="chip${Number(c.headsUpMinutes) === n ? ' selected' : ''}" data-action="pick-headsup" data-mins="${n}">${esc(n ? T('headsUpMinutes', n) : T('headsUpOff'))}</button>`).join('')}
           </div>
@@ -4930,9 +5004,10 @@ function screenCreate() {
         <div class="field-group">
           <div class="field-label">${T('repeat')}</div>
           <div class="chip-row tight" style="margin-top:12px;">
-            ${repChip('Never')}${repChip('Daily')}${repChip('Weekly')}${repChip('Monthly')}${repChip('Yearly')}${repChip('Custom')}
+            ${repChip('Never')}${repChip('Daily')}${repChip('Weekly')}${repChip('Monthly')}${repChip('Yearly')}${repChip('Custom')}${repChip('Cycle')}
           </div>
-          ${typeof c.repeat === 'object' ? `<div class="field-label" style="margin-top:12px;color:var(--ink-40);font-size:13.5px;">${T('custom')}: ${c.repeat.days.map(d => fullDayName(d)).join(', ')}</div>` : ''}
+          ${isCustomRepeat && typeof c.repeat === 'object' ? `<div class="field-label" style="margin-top:12px;color:var(--ink-40);font-size:13.5px;">${T('custom')}: ${c.repeat.days.map(d => fullDayName(d)).join(', ')}</div>` : ''}
+          ${cycleEditor}
         </div>
       </div>
       <div class="action-dock"><button class="btn primary" data-action="save-reminder">${T('saveReminder')}</button></div>
@@ -4940,6 +5015,10 @@ function screenCreate() {
 }
 
 function previewWhenTime() {
+  if (isCycleRepeat(creating.repeat)) {
+    const nxt = nextCycleWhen(creating.repeat, Date.now() - 1000);
+    return nxt ? fmtWhen(nxt) : '';
+  }
   return fmtWhen(computeWhen());
 }
 
@@ -4976,9 +5055,15 @@ function saveReminder() {
     }
   }
   task = cleanTaskPrompt(task) || 'Untitled reminder';
-  const when = computeWhen();
-  const remindLabel = creating.alert === 'Pick a time' ? 'At the time' : creating.alert;
-  const repeat = (creating.repeat === 'Custom' || creating.repeat === 'Customize') ? { days: creating.customDays } : creating.repeat;
+  const repeat = isCycleRepeat(creating.repeat)
+    ? creating.repeat
+    : ((creating.repeat === 'Custom' || creating.repeat === 'Customize') ? { days: creating.customDays } : creating.repeat);
+  const when = isCycleRepeat(repeat) ? nextCycleWhen(repeat, Date.now() - 1000) : computeWhen();
+  if (!when) {
+    toast(T('cycleNeedDay'));
+    return;
+  }
+  const remindLabel = isCycleRepeat(repeat) ? 'At the time' : (creating.alert === 'Pick a time' ? 'At the time' : creating.alert);
   const voiceClip = creating.voiceClip || null;
   if (creating.editId) {
     const r = find(creating.editId);
@@ -5009,7 +5094,7 @@ function screenDetails(id) {
   const isMissed = r.status === 'missed';
   const repLabels = { 'Never': T('never'), 'Daily': T('daily'), 'Weekly': T('weekly'), 'Monthly': T('monthly'), 'Yearly': T('yearly'), 'Custom': T('custom') };
   const alertLabels = { 'In 1 hour': T('in1Hour'), 'In 30 minutes': T('in30Min'), 'Pick a time': T('pickTime'), 'At the time': T('atTheTime') };
-  const rep = typeof r.repeat === 'object' ? `${T('custom')}: ` + r.repeat.days.map(d => fullDayName(d)).join(', ') : (repLabels[r.repeat] || r.repeat || T('never'));
+  const rep = isCycleRepeat(r.repeat) ? listingScheduleLabel(r) : (typeof r.repeat === 'object' ? `${T('custom')}: ` + r.repeat.days.map(d => fullDayName(d)).join(', ') : (repLabels[r.repeat] || r.repeat || T('never')));
   const alertLabel = alertLabels[r.remindLabel] || r.remindLabel;
   const statusLabel = r.status === 'snoozed' ? T('snoozedSingle') : r.status === 'upcoming' ? T('upcomingSingle') : r.status === 'missed' ? T('missedSingle') : T('completedSingle');
   return { label: 'details', html: `
@@ -5154,6 +5239,7 @@ function screenSettings() {
         <div class="settings-row" data-action="go-voice" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.volume(18)}</span><span>${T('voice')}</span></span><span class="row-end"><span class="value">${esc(speech.voiceLabel())}</span>${I.arrow(15)}</span></div>
         <div class="settings-row" data-action="go-theme" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.palette(18)}</span><span>${T('appearance') || 'Appearance'}</span></span><span class="row-end"><span class="value">${themeLabel(s.theme || 'system')}</span>${I.arrow(15)}</span></div>
         <div class="settings-row" data-action="go-timing" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.bell(18)}</span><span>${esc(T('headsUpTitle'))}</span></span><span class="row-end"><span class="value">${esc(Number(s.headsUpMinutes) ? T('headsUpMinutes', s.headsUpMinutes) : T('headsUpOff'))}</span>${I.arrow(15)}</span></div>
+        <div class="settings-row"><span class="label">${esc(T('deleteAfterRing'))}</span><button class="toggle ${s.deleteAfterRing ? 'on' : ''}" data-action="toggle-delete-after" aria-label="${esc(T('deleteAfterRing'))}"><span class="knob"></span></button></div>
         <div class="settings-row" data-action="go-language" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.globe(18)}</span><span>${T('language')}</span></span><span class="row-end"><span class="value">${LANGUAGES[s.lang || 'en'] || 'English'}</span>${I.arrow(15)}</span></div>
         <div class="settings-row" data-action="go-permissions" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.shield(18)}</span><span>${T('permissions')}</span></span><span class="row-end"><span class="value">${T('manage')}</span>${I.arrow(15)}</span></div>
         <div class="settings-row" data-action="go-about" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.info(18)}</span><span>${T('aboutRecall')}</span></span><span class="row-end"><span class="value">${I.arrow(15)}</span></span></div>
@@ -5275,6 +5361,8 @@ function screenTiming() {
         <div class="chip-row tight" style="margin-top:12px;">
           ${[0, 10, 15, 20, 30].map(n => `<button class="chip${Number(s.headsUpMinutes) === n ? ' selected' : ''}" data-action="pick-headsup-default" data-mins="${n}">${esc(n ? T('headsUpMinutes', n) : T('headsUpOff'))}</button>`).join('')}
         </div>
+        <div class="settings-row" style="margin-top:28px;"><span class="label">${esc(T('deleteAfterRing'))}</span><button class="toggle ${s.deleteAfterRing ? 'on' : ''}" data-action="toggle-delete-after" aria-label="${esc(T('deleteAfterRing'))}"><span class="knob"></span></button></div>
+        <div class="field-label" style="margin-top:8px;color:var(--ink-40);font-size:13.5px;">${esc(T('deleteAfterRingSub'))}</div>
       </div>
     </div>` };
 }
@@ -5403,6 +5491,10 @@ function refreshNativePermissions() {
       if (res) {
         if (state.settings.perms.overlay !== !!res.overlay) { state.settings.perms.overlay = !!res.overlay; changed = true; }
         if (state.settings.perms.battery !== !!res.battery) { state.settings.perms.battery = !!res.battery; changed = true; }
+        if (typeof res.exactAlarm === 'boolean' && state.settings.perms.exactAlarm !== !!res.exactAlarm) {
+          state.settings.perms.exactAlarm = !!res.exactAlarm;
+          changed = true;
+        }
         if (typeof res.fullScreenIntent === 'boolean' && state.settings.perms.fullScreenIntent !== !!res.fullScreenIntent) {
           state.settings.perms.fullScreenIntent = !!res.fullScreenIntent;
           changed = true;
@@ -5530,6 +5622,13 @@ function togglePermission(type) {
     } else {
       toast(next ? 'Unrestricted background battery enabled.' : 'Battery optimization default.');
     }
+  } else if (type === 'exactAlarm') {
+    if (alarmPlugin && typeof alarmPlugin.openExactAlarmSettings === 'function') {
+      alarmPlugin.openExactAlarmSettings().catch(() => {});
+      toast('Opening exact alarm settings...');
+    } else {
+      toast(next ? 'Exact alarms enabled.' : 'Exact alarms disabled.');
+    }
   } else if (type === 'fullScreenIntent') {
     if (alarmPlugin && typeof alarmPlugin.openFullScreenIntentSettings === 'function') {
       alarmPlugin.openFullScreenIntentSettings().catch(() => {});
@@ -5589,6 +5688,7 @@ function screenPermissions() {
   const micActive = !!p.microphone;
   const overlayActive = !!p.overlay;
   const batteryActive = !!p.battery;
+  const exactActive = p.exactAlarm !== undefined ? !!p.exactAlarm : true;
   const fsiActive = p.fullScreenIntent !== undefined ? !!p.fullScreenIntent : true;
   const wakeActive = !!p.voiceWake;
 
@@ -5624,6 +5724,7 @@ function screenPermissions() {
           ${permRow('microphone', I.mic(20), T('permMic'), T('permMicSub'), micActive)}
           ${permRow('overlay', I.overlay(20), T('permOverlay'), T('permOverlaySub'), overlayActive)}
           ${permRow('fullScreenIntent', I.maximize(20), 'Full-screen alarm takeover', 'Allows SaidGently to wake your screen and appear immediately over the lock screen when a reminder is due.', fsiActive)}
+          ${permRow('exactAlarm', I.bell(20), 'Exact reminder times', 'Lets SaidGently ring at the minute you chose, even when the phone is resting.', exactActive)}
           ${permRow('battery', I.battery(20), T('permBattery'), T('permBatterySub'), batteryActive)}
           ${permRow('voiceWake', I.radio(20), `Hands-free "${WAKE_HEY}"`, `Listen in the background so you can say "${WAKE_HEY}" or "${WAKE_OPEN}" anytime to open quick voice capture.`, wakeActive)}
         </div>
@@ -5786,25 +5887,50 @@ document.getElementById('overlays').addEventListener('click', e => {
     toast('Focus session ended.');
     acknowledgeAction('focusStop');
   }
+  else if (a === 'cycle-day-off') {
+    const idx = Number(el.dataset.idx);
+    if (!isCycleRepeat(creating.repeat) || !creating.repeat.days[idx]) return;
+    creating.repeat.days[idx].off = true;
+    const ov = el.closest('.sheet-overlay'); if (ov) ov.remove();
+    render();
+  }
+  else if (a === 'cycle-day-time') {
+    const idx = Number(el.dataset.idx);
+    if (!isCycleRepeat(creating.repeat) || !creating.repeat.days[idx]) return;
+    const slot = creating.repeat.days[idx];
+    const ov = el.closest('.sheet-overlay'); if (ov) ov.remove();
+    const initial = new Date();
+    const mins = slot.off ? (initial.getHours() * 60 + initial.getMinutes()) : Number(slot.minutes) || 0;
+    initial.setHours(Math.floor(mins / 60), mins % 60, 0, 0);
+    clockPickSheet({
+      title: T('pickTime'),
+      initial: initial.getTime(),
+      onSet: ts => {
+        const d = new Date(ts);
+        creating.repeat.days[idx] = { off: false, minutes: d.getHours() * 60 + d.getMinutes() };
+        render();
+      }
+    });
+  }
 });
 
 /* ============================================================
    SCREEN: ACTIVE REMINDER (takeover)
    ============================================================ */
 function screenActive(r) {
-  const speechText = r.voiceClip ? `<span style="color:var(--accent);display:inline-flex;align-items:center;gap:6px;">${I.heart(16)} <span>${T('personalVoiceNote')}</span></span>` : esc(speech.dueLine(fmtTime(r.when), r.task));
+  const dueAt = reminderDueAt(r);
+  const speechText = r.voiceClip ? `<span style="color:var(--accent);display:inline-flex;align-items:center;gap:6px;">${I.heart(16)} <span>${T('personalVoiceNote')}</span></span>` : esc(speech.dueLine(fmtTime(dueAt), r.task));
   return { label: 'active', html: `
     <div class="screen" data-screen="active">
       <div class="active-wrap">
-        <div class="brand-lockup active-brand">${brandSeal(28)}<span class="wordmark">${APP_NAME}</span></div>
         <div class="active-stage">${T('itsTime')}</div>
         <div class="active-task">${esc(r.task)}</div>
-        <div class="active-time">${fmtTime(r.when)}</div>
+        <div class="active-time">${fmtTime(dueAt)}</div>
         <div class="pulse-wrap">
           <div class="pulse-ring r1" style="animation-delay:0s;"></div>
           <div class="pulse-ring r2"></div>
           <div class="pulse-ring r3"></div>
-          <div class="pulse-core">${brandSeal(72)}</div>
+          <div class="pulse-core"></div>
         </div>
         <div class="active-speech">${speechText}</div>
         <div class="active-listener-badge">
@@ -6563,9 +6689,9 @@ function openPermissionsGuideSheet() {
 /* ---------- date picker, calendar + typed entry, slides from the bottom ---------- */
 let dateState = null;  // { view:'cal'|'input', y, m0, sel }
 const MONTHS_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-function pickDateSheet() {
-  const init = creating.pickedWhenISO ? new Date(creating.pickedWhenISO) : new Date();
-  dateState = { view: 'cal', y: init.getFullYear(), m0: init.getMonth(), sel: init.getTime() };
+function pickDateSheet(onSet, initialTs) {
+  const init = initialTs ? new Date(initialTs) : (creating.pickedWhenISO ? new Date(creating.pickedWhenISO) : new Date());
+  dateState = { view: 'cal', y: init.getFullYear(), m0: init.getMonth(), sel: init.getTime(), onSet: typeof onSet === 'function' ? onSet : null };
   let ov = document.querySelector('.clock-overlay');
   if (ov) ov.remove();
   ov = document.createElement('div');
@@ -6590,6 +6716,11 @@ function pickDateSheet() {
     if (e.target.closest('[data-date-set]')) {
       if (c.view === 'input' && !applyTypedDate(ov.querySelector('#calIn')?.value)) return;
       const d = new Date(c.sel); d.setHours(12, 0, 0, 0);
+      if (typeof c.onSet === 'function') {
+        ov.remove(); dateState = null;
+        c.onSet(d.getTime());
+        return;
+      }
       const langBcp = LANG_BCP[state.settings.lang || 'en'] || undefined;
       creating.pickedWhenISO = d.getTime();
       const dOpts = { month: 'short', day: 'numeric' };
@@ -6808,16 +6939,20 @@ function completeReminder(id, silent = false, fromVoice = false) {
   clearNativeAlarmFlags(id);
   const r = find(id);
   if (r) {
-    r.status = 'completed';
     log(r, 'completed');
     if (r.repeat && r.repeat !== 'Never') {
-      const nxt = nextWhen(r.when, r.repeat);
+      const nxt = nextWhen(reminderDueAt(r), r.repeat);
       if (nxt && nxt > Date.now()) {
-        const nextR = { id: uid(), task: r.task, when: nxt, remindLabel: r.remindLabel, repeat: r.repeat, voiceClip: r.voiceClip || null, status: 'upcoming', created: Date.now() };
+        const nextR = { id: uid(), task: r.task, when: nxt, remindLabel: r.remindLabel, repeat: r.repeat, voiceClip: r.voiceClip || null, headsUpMinutes: r.headsUpMinutes, status: 'upcoming', created: Date.now() };
         state.reminders.push(nextR);
         scheduleNativeReminder(nextR);
         state.log.push({ type: 'created', task: r.task, at: Date.now(), hour: new Date().getHours() });
       }
+    }
+    if (state.settings.deleteAfterRing && (!r.repeat || r.repeat === 'Never')) {
+      state.reminders = state.reminders.filter(x => String(x.id) !== String(r.id));
+    } else {
+      r.status = 'completed';
     }
   }
   if (active) { active = null; state.activeId = null; }
@@ -6853,7 +6988,7 @@ function editReminder(id) {
     pickedWhenISO: sameDay || tomorrowDay ? null : d.getTime(),
     alert: r.remindLabel === 'At the time' ? 'Pick a time' : r.remindLabel,
     pickedAlert: r.remindLabel === 'At the time' ? d.getTime() : null,
-    repeat: r.repeat, customDays: typeof r.repeat === 'object' ? r.repeat.days.slice() : [],
+    repeat: r.repeat, customDays: typeof r.repeat === 'object' && Array.isArray(r.repeat.days) && typeof r.repeat.days[0] === 'number' ? r.repeat.days.slice() : [],
     voiceClip: r.voiceClip || null,
     headsUpMinutes: r.headsUpMinutes != null ? r.headsUpMinutes : state.settings.headsUpMinutes
   };
@@ -7028,7 +7163,11 @@ screensEl.addEventListener('click', e => {
   else if (a === 'pick-time-again') pickTimeSheet();
   else if (a === 'pick-repeat') {
     const v = el.dataset.val;
-    if (v === 'Custom' || v === 'Customize') {
+    if (v === 'Cycle') {
+      creating.repeat = isCycleRepeat(creating.repeat) ? creating.repeat : defaultCycleRepeat(4);
+      render();
+    }
+    else if (v === 'Custom' || v === 'Customize') {
       const order = [1, 2, 3, 4, 5, 6, 0];      // MON … SUN, like the design
       const l = state.settings.lang || 'en';
       const wdShort = WD_SHORT[l] || WD_SHORT.en;
@@ -7111,6 +7250,9 @@ screensEl.addEventListener('click', e => {
   }
   else if (a === 'confirm-delete') confirmDelete(id);
   else if (a === 'snooze') snoozeSheet(id);
+  else if (a === 'toggle-delete-after') {
+    state.settings.deleteAfterRing = !state.settings.deleteAfterRing; save(); render();
+  }
   else if (a === 'toggle-setting') {
     state.settings.voice = !state.settings.voice; save(); render();
     if (state.settings.voice) { speech.say(speech.t('voiceOn')); toast('Voice reminders are on.'); }
@@ -7217,6 +7359,33 @@ screensEl.addEventListener('click', e => {
     render();
     if (state.settings.voice) speech.say(speech.t('langConfirm'));
     toast(`Language set to ${LANGUAGES[el.dataset.lang]}.`);
+  }
+  else if (a === 'cycle-length') {
+    if (!isCycleRepeat(creating.repeat)) creating.repeat = defaultCycleRepeat(4);
+    const len = Math.max(2, Math.min(8, Number(el.dataset.len) || 4));
+    const minutes = creating.repeat.days[0] && !creating.repeat.days[0].off ? creating.repeat.days[0].minutes : (new Date().getHours() * 60 + new Date().getMinutes());
+    const days = creating.repeat.days.slice(0, len);
+    while (days.length < len) days.push({ off: false, minutes });
+    creating.repeat = { cycle: true, start: creating.repeat.start || startOfDay(Date.now()), days };
+    render();
+  }
+  else if (a === 'cycle-start') {
+    pickDateSheet(ts => {
+      if (!isCycleRepeat(creating.repeat)) creating.repeat = defaultCycleRepeat(4);
+      creating.repeat.start = startOfDay(ts);
+      render();
+    }, creating.repeat && creating.repeat.start);
+  }
+  else if (a === 'cycle-day') {
+    const idx = Number(el.dataset.idx);
+    if (!isCycleRepeat(creating.repeat) || !creating.repeat.days[idx]) return;
+    const slot = creating.repeat.days[idx];
+    sheet(`
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">${esc(T('cycleDay', idx + 1))}</div>
+      ${choiceRowHTML('cycle-day-off', `data-idx="${idx}"`, T('cycleOff'), !!slot.off)}
+      ${choiceRowHTML('cycle-day-time', `data-idx="${idx}"`, slot.off ? T('pickTime') : fmtTime(cycleOccurrenceAt(creating.repeat, startOfDay(creating.repeat.start) + idx * DAY_MS)), !slot.off)}
+    `);
   }
   else if (a === 'pick-headsup') {
     creating.headsUpMinutes = Number(el.dataset.mins) || 0;

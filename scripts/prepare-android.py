@@ -504,22 +504,6 @@ public class RecallAlarmService extends Service {
                 int pad = (int) (28 * getResources().getDisplayMetrics().density);
                 root.setPadding(pad, pad, pad, pad);
 
-                ImageView mark = new ImageView(this);
-                mark.setImageResource(getApplicationInfo().icon);
-                int markSize = (int) (64 * getResources().getDisplayMetrics().density);
-                LinearLayout.LayoutParams mLp = new LinearLayout.LayoutParams(markSize, markSize);
-                mLp.bottomMargin = (int) (16 * getResources().getDisplayMetrics().density);
-                mark.setLayoutParams(mLp);
-                root.addView(mark);
-
-                TextView brand = new TextView(this);
-                brand.setText("SaidGently");
-                brand.setTextColor(Color.parseColor("#241C19"));
-                brand.setTextSize(18f);
-                brand.setTypeface(Typeface.SERIF, Typeface.BOLD);
-                brand.setGravity(Gravity.CENTER);
-                root.addView(brand);
-
                 TextView eyebrow = new TextView(this);
                 eyebrow.setText("IT'S TIME");
                 eyebrow.setTextColor(Color.parseColor("#8E3F34"));
@@ -1633,7 +1617,7 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
     @PluginMethod
     public void scheduleAlarm(PluginCall call) {
         String id = call.getString("id", "");
-        Long when = call.getLong("when", 0L);
+        long when = readEpochMs(call, "when");
         String task = call.getString("task", "SaidGently Reminder");
         String body = call.getString("body", task);
         String speechText = call.getString("speechText", body);
@@ -1642,11 +1626,11 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
         Float pitch = call.getFloat("pitch", 1.0f);
         String voiceURI = call.getString("voiceURI", "");
         String personalityKey = call.getString("personalityKey", "warm");
-        Long headsUpWhen = call.getLong("headsUpWhen", 0L);
+        long headsUpWhen = readEpochMs(call, "headsUpWhen");
         String headsUpSpeech = call.getString("headsUpSpeech", "");
         String headsUpBody = call.getString("headsUpBody", "");
 
-        if (id == null || id.isEmpty() || when == null || when <= 0L) {
+        if (id == null || id.isEmpty() || when <= 0L) {
             call.reject("Invalid alarm id or timestamp");
             return;
         }
@@ -1681,27 +1665,10 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
         showIntent.putExtra(RecallAlarmReceiver.EXTRA_FROM_ALARM, true);
         PendingIntent showPi = PendingIntent.getActivity(ctx, reqCode, showIntent, piFlags);
 
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                AlarmManager.AlarmClockInfo info = new AlarmManager.AlarmClockInfo(when, showPi);
-                am.setAlarmClock(info, alarmPi);
-            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, alarmPi);
-            } else {
-                am.setExact(AlarmManager.RTC_WAKEUP, when, alarmPi);
-            }
-        } catch (SecurityException se) {
-            try {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, alarmPi);
-                } else {
-                    am.set(AlarmManager.RTC_WAKEUP, when, alarmPi);
-                }
-            } catch (Exception ignored) {}
-        }
+        setExactAlarm(am, when, alarmPi, showPi);
 
         cancelHeadsUp(ctx, id);
-        if (headsUpWhen != null && headsUpWhen > System.currentTimeMillis() && headsUpWhen < when) {
+        if (headsUpWhen > System.currentTimeMillis() && headsUpWhen < when) {
             scheduleHeadsUp(ctx, id, headsUpWhen, task, headsUpBody, headsUpSpeech, lang, rate, pitch, voiceURI, personalityKey);
         }
 
@@ -1754,13 +1721,45 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
         int piFlags = PendingIntent.FLAG_UPDATE_CURRENT;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) piFlags |= PendingIntent.FLAG_IMMUTABLE;
         PendingIntent pi = PendingIntent.getBroadcast(ctx, reqCode, intent, piFlags);
+        setExactAlarm(am, when, pi, null);
+    }
+
+    private long readEpochMs(PluginCall call, String key) {
+        Long asLong = call.getLong(key, 0L);
+        if (asLong != null && asLong > 0L) return asLong;
+        Double asDouble = call.getDouble(key, 0d);
+        if (asDouble != null && asDouble > 0d) return asDouble.longValue();
+        String asText = call.getString(key, "");
+        if (asText != null && !asText.isEmpty()) {
+            try { return Long.parseLong(asText); } catch (Exception ignored) {}
+        }
+        return 0L;
+    }
+
+    private void setExactAlarm(AlarmManager am, long when, PendingIntent pi, PendingIntent showPi) {
+        if (am == null || pi == null) return;
+        try {
+            if (showPi != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                AlarmManager.AlarmClockInfo info = new AlarmManager.AlarmClockInfo(when, showPi);
+                am.setAlarmClock(info, pi);
+                return;
+            }
+        } catch (Exception ignored) {}
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pi);
             } else {
                 am.setExact(AlarmManager.RTC_WAKEUP, when, pi);
             }
-        } catch (Exception ignored) {}
+        } catch (Exception exactFail) {
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pi);
+                } else {
+                    am.set(AlarmManager.RTC_WAKEUP, when, pi);
+                }
+            } catch (Exception ignored) {}
+        }
     }
 
     @PluginMethod
@@ -2176,6 +2175,23 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
             call.resolve();
         } catch (Exception e) {
             call.reject("Could not open full-screen intent settings");
+        }
+    }
+
+    @PluginMethod
+    public void openExactAlarmSettings(PluginCall call) {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                Intent intent = new Intent(
+                    Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                    Uri.parse("package:" + getContext().getPackageName())
+                );
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                getContext().startActivity(intent);
+            }
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("Could not open exact alarm settings");
         }
     }
 }

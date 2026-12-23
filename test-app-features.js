@@ -937,8 +937,23 @@ if (!appJs.includes('function listingScheduleLabel') || !appJs.includes('listing
 if (!appJs.includes('data-screen="active"') || appJs.includes('class="screen dark" data-screen="active"')) {
   throw new Error('Active reminder screen should use the brand paper surface');
 }
-if (!appJs.includes('active-brand') || !appJs.includes('pulse-core">${brandSeal(72)}')) {
-  throw new Error('Active reminder screen should show the SaidGently mark');
+if (appJs.includes('active-brand') || appJs.includes('pulse-core">${brandSeal(72)}') || /function screenActive[\s\S]*?brand-lockup/.test(appJs)) {
+  throw new Error('Due screen should keep the original pulse and leave the brand mark off');
+}
+if (!appJs.includes('function reminderDueAt') || !appJs.includes('fmtTime(dueAt)')) {
+  throw new Error('Due screen should show the reminder due time');
+}
+if (!appJs.includes('deleteAfterRing') || !appJs.includes('toggle-delete-after')) {
+  throw new Error('Settings should let people remove a one-time reminder after it rings');
+}
+if (!appJs.includes('function isCycleRepeat') || !appJs.includes("repChip('Cycle')") || !appJs.includes('cycle-day-time')) {
+  throw new Error('Reminders should support a rotating day cycle in the usual option lists');
+}
+if (!preparePy.includes('setExactAlarm') || !preparePy.includes('openExactAlarmSettings') || !preparePy.includes('readEpochMs')) {
+  throw new Error('Native alarms should keep exact times and read the reminder timestamp reliably');
+}
+if (preparePy.includes('ImageView mark') || preparePy.includes('brand.setText("SaidGently")')) {
+  throw new Error('Native due overlay should leave the launcher mark off');
 }
 if (preparePy.includes('#A3C585') || preparePy.includes('#F5141413')) {
   throw new Error('Native reminder overlay should use SaidGently clay and paper colors');
