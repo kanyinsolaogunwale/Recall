@@ -962,7 +962,16 @@ if (!appJs.includes('function reminderDueAt') || !appJs.includes('fmtTime(dueAt)
   throw new Error('Due screen should show the reminder due time');
 }
 if (!appJs.includes('deleteAfterRing') || !appJs.includes('toggle-delete-after')) {
-  throw new Error('Settings should let people remove a one-time reminder after it rings');
+  throw new Error('The reminder editor should let people remove a one-time reminder after it rings');
+}
+const settingsFn = appJs.slice(appJs.indexOf('function screenSettings('), appJs.indexOf('function themeBodyHTML('));
+const timingFn = appJs.slice(appJs.indexOf('function screenTiming('), appJs.indexOf('function screenAbout('));
+const editorFn = appJs.slice(appJs.indexOf('function screenCreate('), appJs.indexOf('function previewWhenTime('));
+if (settingsFn.includes('toggle-delete-after') || timingFn.includes('toggle-delete-after')) {
+  throw new Error('Remove after it rings should live on new and edit reminder, not in Settings');
+}
+if (!editorFn.includes('toggle-delete-after') || !editorFn.includes('speakReminder') || !editorFn.includes('speakShort')) {
+  throw new Error('New and edit reminder should show Speak and Remove after it rings');
 }
 if (!appJs.includes('function isCycleRepeat') || !appJs.includes("repChip('Cycle')") || !appJs.includes('cycle-day-time')) {
   throw new Error('Reminders should support a rotating day cycle in the usual option lists');

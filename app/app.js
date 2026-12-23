@@ -557,6 +557,8 @@ const UI_STRINGS = {
     profileSave: 'Save name',
     deleteAfterRing: 'Remove after it rings',
     deleteAfterRingSub: 'Take a one-time reminder off the list after you finish it.',
+    speakReminder: 'Speak the reminder',
+    speakShort: 'Speak',
     cycleRepeat: 'Cycle',
     cycleRepeatTitle: 'Rotating cycle',
     cycleLength: 'Cycle length',
@@ -4942,7 +4944,24 @@ function screenFocus() {
 /* ============================================================
    SCREEN: NEW REMINDER (+ edit mode)
    ============================================================ */
-let creating = { task: '', whenDay: 'Today', alert: 'In 30 minutes', pickedWhen: null, pickedWhenISO: null, pickedAlert: null, repeat: 'Never', customDays: [], editId: null, voiceClip: null, headsUpMinutes: 15 };
+let creating = { task: '', whenDay: 'Today', alert: 'In 30 minutes', pickedWhen: null, pickedWhenISO: null, pickedAlert: null, repeat: 'Never', customDays: [], editId: null, voiceClip: null, headsUpMinutes: 15, deleteAfterRing: false };
+
+function blankCreating() {
+  return {
+    task: '',
+    whenDay: 'Today',
+    alert: state.settings.defaultTiming === 'In 1 hour' ? 'In 1 hour' : 'In 30 minutes',
+    pickedWhen: null,
+    pickedWhenISO: null,
+    pickedAlert: null,
+    repeat: 'Never',
+    customDays: [],
+    editId: null,
+    voiceClip: null,
+    headsUpMinutes: state.settings.headsUpMinutes,
+    deleteAfterRing: !!state.settings.deleteAfterRing
+  };
+}
 
 function screenCreate() {
   const c = creating;
@@ -5008,8 +5027,8 @@ function screenCreate() {
         <div class="field-group" style="margin-top:8px;">
           <div class="field-label">${T('whatToRemember')}</div>
           <div class="input-wrap" style="margin-top:12px;">
-            <input class="text-input mt-24-input" id="taskInput" style="margin-top:0;padding-right:52px;" placeholder="${T('placeholderTask')}" value="${esc(c.task)}" data-action-input="task" enterkeyhint="done" autocapitalize="sentences" autocomplete="off">
-            <button class="mic-btn" data-action="start-dictation" aria-label="Dictate with voice">${I.mic(18)}</button>
+            <input class="text-input mt-24-input" id="taskInput" style="margin-top:0;" placeholder="${T('placeholderTask')}" value="${esc(c.task)}" data-action-input="task" enterkeyhint="done" autocapitalize="sentences" autocomplete="off">
+            <button class="mic-btn" data-action="start-dictation" aria-label="${esc(T('speakReminder'))}">${I.mic(16)}<span>${esc(T('speakShort'))}</span></button>
           </div>
           <div id="nlpChipWrap">${nlpSuggestion ? `<div class="nlp-suggestion-chip" data-action="apply-nlp">${I.sparkle(13)}<span>${T('detected') || 'Detected'}: <strong>${esc(nlpSuggestion.summary)}</strong> · ${T('tapToApply') || 'Tap to apply'}</span></div>` : ''}</div>
           ${vnHTML}
@@ -5040,6 +5059,13 @@ function screenCreate() {
           </div>
           ${isCustomRepeat && typeof c.repeat === 'object' ? `<div class="field-label" style="margin-top:12px;color:var(--ink-40);font-size:13.5px;">${T('custom')}: ${c.repeat.days.map(d => fullDayName(d)).join(', ')}</div>` : ''}
           ${cycleEditor}
+        </div>
+        <div class="field-group">
+          <div class="settings-row">
+            <span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.trash(18)}</span><span>${esc(T('deleteAfterRing'))}</span></span>
+            <button class="toggle ${c.deleteAfterRing ? 'on' : ''}" data-action="toggle-delete-after" aria-label="${esc(T('deleteAfterRing'))}"><span class="knob"></span></button>
+          </div>
+          <div class="field-label" style="margin-top:8px;color:var(--ink-40);font-size:13.5px;">${esc(T('deleteAfterRingSub'))}</div>
         </div>
       </div>
       <div class="action-dock"><button class="btn primary" data-action="save-reminder">${T('saveReminder')}</button></div>
@@ -5099,12 +5125,12 @@ function saveReminder() {
   const voiceClip = creating.voiceClip || null;
   if (creating.editId) {
     const r = find(creating.editId);
-    Object.assign(r, { task, when, remindLabel, repeat, voiceClip, headsUpMinutes: creating.headsUpMinutes, status: 'upcoming' });
+    Object.assign(r, { task, when, remindLabel, repeat, voiceClip, headsUpMinutes: creating.headsUpMinutes, deleteAfterRing: !!creating.deleteAfterRing, status: 'upcoming' });
     scheduleNativeReminder(r);
     toast('Reminder updated.');
     acknowledgeAction('updated', fmtTime(when));
   } else {
-    const newR = { id: uid(), task, when, remindLabel, repeat, voiceClip, headsUpMinutes: creating.headsUpMinutes, status: 'upcoming', created: Date.now() };
+    const newR = { id: uid(), task, when, remindLabel, repeat, voiceClip, headsUpMinutes: creating.headsUpMinutes, deleteAfterRing: !!creating.deleteAfterRing, status: 'upcoming', created: Date.now() };
     state.reminders.push(newR);
     scheduleNativeReminder(newR);
     log({ task }, 'created');
@@ -5259,7 +5285,6 @@ function screenSettings() {
         <div class="settings-row" data-action="go-voice" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.volume(18)}</span><span>${T('voice')}</span></span><span class="row-end"><span class="value">${esc(speech.voiceLabel())}</span>${I.arrow(15)}</span></div>
         <div class="settings-row" data-action="go-theme" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.palette(18)}</span><span>${T('appearance') || 'Appearance'}</span></span><span class="row-end"><span class="value">${themeLabel(s.theme || 'system')}</span>${I.arrow(15)}</span></div>
         <div class="settings-row" data-action="go-timing" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.bell(18)}</span><span>${esc(T('headsUpTitle'))}</span></span><span class="row-end"><span class="value">${esc(Number(s.headsUpMinutes) ? T('headsUpMinutes', s.headsUpMinutes) : T('headsUpOff'))}</span>${I.arrow(15)}</span></div>
-        <div class="settings-row"><span class="label">${esc(T('deleteAfterRing'))}</span><button class="toggle ${s.deleteAfterRing ? 'on' : ''}" data-action="toggle-delete-after" aria-label="${esc(T('deleteAfterRing'))}"><span class="knob"></span></button></div>
         <div class="settings-row" data-action="go-language" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.globe(18)}</span><span>${T('language')}</span></span><span class="row-end"><span class="value">${LANGUAGES[s.lang || 'en'] || 'English'}</span>${I.arrow(15)}</span></div>
         <div class="settings-row" data-action="go-permissions" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.shield(18)}</span><span>${T('permissions')}</span></span><span class="row-end"><span class="value">${T('manage')}</span>${I.arrow(15)}</span></div>
         <div class="settings-row" data-action="go-about" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.info(18)}</span><span>${T('aboutRecall')}</span></span><span class="row-end"><span class="value">${I.arrow(15)}</span></span></div>
@@ -5381,8 +5406,6 @@ function screenTiming() {
         <div class="chip-row tight" style="margin-top:12px;">
           ${[0, 10, 15, 20, 30].map(n => `<button class="chip${Number(s.headsUpMinutes) === n ? ' selected' : ''}" data-action="pick-headsup-default" data-mins="${n}">${esc(n ? T('headsUpMinutes', n) : T('headsUpOff'))}</button>`).join('')}
         </div>
-        <div class="settings-row" style="margin-top:28px;"><span class="label">${esc(T('deleteAfterRing'))}</span><button class="toggle ${s.deleteAfterRing ? 'on' : ''}" data-action="toggle-delete-after" aria-label="${esc(T('deleteAfterRing'))}"><span class="knob"></span></button></div>
-        <div class="field-label" style="margin-top:8px;color:var(--ink-40);font-size:13.5px;">${esc(T('deleteAfterRingSub'))}</div>
       </div>
     </div>` };
 }
@@ -6078,9 +6101,7 @@ function openCreateMenuSheet() {
     const act = opt.dataset.createAction;
     el.remove();
     if (act === 'reminder') {
-      if (state.settings.defaultTiming === 'In 30 minutes') creating = { task: '', whenDay: 'Today', alert: 'In 30 minutes', pickedWhen: null, pickedWhenISO: null, pickedAlert: null, repeat: 'Never', customDays: [], editId: null, voiceClip: null, headsUpMinutes: state.settings.headsUpMinutes };
-      else if (state.settings.defaultTiming === 'In 1 hour') creating = { task: '', whenDay: 'Today', alert: 'In 1 hour', pickedWhen: null, pickedWhenISO: null, pickedAlert: null, repeat: 'Never', customDays: [], editId: null, voiceClip: null, headsUpMinutes: state.settings.headsUpMinutes };
-      else creating = { task: '', whenDay: 'Today', alert: 'In 30 minutes', pickedWhen: null, pickedWhenISO: null, pickedAlert: null, repeat: 'Never', customDays: [], editId: null, voiceClip: null, headsUpMinutes: state.settings.headsUpMinutes };
+      creating = blankCreating();
       nlpSuggestion = null;
       go('create');
     } else if (act === 'thought') {
@@ -6995,13 +7016,14 @@ function completeReminder(id, silent = false, fromVoice = false) {
     if (r.repeat && r.repeat !== 'Never') {
       const nxt = nextWhen(reminderDueAt(r), r.repeat);
       if (nxt && nxt > Date.now()) {
-        const nextR = { id: uid(), task: r.task, when: nxt, remindLabel: r.remindLabel, repeat: r.repeat, voiceClip: r.voiceClip || null, headsUpMinutes: r.headsUpMinutes, status: 'upcoming', created: Date.now() };
+        const nextR = { id: uid(), task: r.task, when: nxt, remindLabel: r.remindLabel, repeat: r.repeat, voiceClip: r.voiceClip || null, headsUpMinutes: r.headsUpMinutes, deleteAfterRing: r.deleteAfterRing, status: 'upcoming', created: Date.now() };
         state.reminders.push(nextR);
         scheduleNativeReminder(nextR);
         state.log.push({ type: 'created', task: r.task, at: Date.now(), hour: new Date().getHours() });
       }
     }
-    if (state.settings.deleteAfterRing && (!r.repeat || r.repeat === 'Never')) {
+    const removeAfter = r.deleteAfterRing != null ? !!r.deleteAfterRing : !!state.settings.deleteAfterRing;
+    if (removeAfter && (!r.repeat || r.repeat === 'Never')) {
       state.reminders = state.reminders.filter(x => String(x.id) !== String(r.id));
     } else {
       r.status = 'completed';
@@ -7042,7 +7064,8 @@ function editReminder(id) {
     pickedAlert: r.remindLabel === 'At the time' ? d.getTime() : null,
     repeat: r.repeat, customDays: typeof r.repeat === 'object' && Array.isArray(r.repeat.days) && typeof r.repeat.days[0] === 'number' ? r.repeat.days.slice() : [],
     voiceClip: r.voiceClip || null,
-    headsUpMinutes: r.headsUpMinutes != null ? r.headsUpMinutes : state.settings.headsUpMinutes
+    headsUpMinutes: r.headsUpMinutes != null ? r.headsUpMinutes : state.settings.headsUpMinutes,
+    deleteAfterRing: r.deleteAfterRing != null ? !!r.deleteAfterRing : !!state.settings.deleteAfterRing
   };
   go('create');
 }
@@ -7114,9 +7137,7 @@ screensEl.addEventListener('click', e => {
     back();
   }
   else if (a === 'go-new') {
-    if (state.settings.defaultTiming === 'In 30 minutes') creating = { task: '', whenDay: 'Today', alert: 'In 30 minutes', pickedWhen: null, pickedWhenISO: null, pickedAlert: null, repeat: 'Never', customDays: [], editId: null, voiceClip: null, headsUpMinutes: state.settings.headsUpMinutes };
-    else if (state.settings.defaultTiming === 'In 1 hour') creating = { task: '', whenDay: 'Today', alert: 'In 1 hour', pickedWhen: null, pickedWhenISO: null, pickedAlert: null, repeat: 'Never', customDays: [], editId: null, voiceClip: null, headsUpMinutes: state.settings.headsUpMinutes };
-    else creating = { task: '', whenDay: 'Today', alert: 'In 30 minutes', pickedWhen: null, pickedWhenISO: null, pickedAlert: null, repeat: 'Never', customDays: [], editId: null, voiceClip: null, headsUpMinutes: state.settings.headsUpMinutes };
+    creating = blankCreating();
     nlpSuggestion = null;
     go('create');
   }
@@ -7303,7 +7324,12 @@ screensEl.addEventListener('click', e => {
   else if (a === 'confirm-delete') confirmDelete(id);
   else if (a === 'snooze') snoozeSheet(id);
   else if (a === 'toggle-delete-after') {
-    state.settings.deleteAfterRing = !state.settings.deleteAfterRing; save(); render();
+    const inp = $('#taskInput');
+    if (inp) creating.task = inp.value;
+    creating.deleteAfterRing = !creating.deleteAfterRing;
+    state.settings.deleteAfterRing = !!creating.deleteAfterRing;
+    save();
+    render();
   }
   else if (a === 'toggle-setting') {
     state.settings.voice = !state.settings.voice; save(); render();
@@ -7852,19 +7878,7 @@ function startSplash() {
 
 function openWakeVoiceCapture() {
   try { window.Capacitor?.Plugins?.RecallAlarm?.ackVoiceWake?.(); } catch (e) {}
-  creating = {
-    task: '',
-    whenDay: 'Today',
-    alert: state.settings.defaultTiming === 'In 1 hour' ? 'In 1 hour' : 'In 30 minutes',
-    pickedWhen: null,
-    pickedWhenISO: null,
-    pickedAlert: null,
-    repeat: 'Never',
-    customDays: [],
-    editId: null,
-    voiceClip: null,
-    headsUpMinutes: state.settings.headsUpMinutes
-  };
+  creating = blankCreating();
   nlpSuggestion = null;
   go('create');
   setTimeout(() => startDictation(), 380);

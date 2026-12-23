@@ -441,12 +441,13 @@ html[data-theme="dark"] .empty-search .art-dark{display:block;}
 .text-input::placeholder{color:var(--ink-40);}
 .text-input:focus{border-color:var(--ink);}
 .input-wrap{position:relative;}
-.input-wrap .text-input{padding-right:52px;}
+.input-wrap .text-input{padding-right:96px;}
 .mic-btn{
   position:absolute;right:9px;top:50%;transform:translateY(-50%);
-  width:36px;height:36px;border-radius:50%;
+  min-width:36px;height:36px;padding:0 10px;border-radius:18px;
   background:var(--press);color:var(--ink);
-  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;gap:5px;flex-shrink:0;
+  font-size:12.5px;font-weight:600;
   transition:background .15s, color .15s;
 }
 .mic-btn:active{transform:translateY(-50%) scale(.94);}
@@ -1168,6 +1169,9 @@ html[data-theme="dark"] .empty-search .art-dark{display:block;}
 .screen[data-screen="settings"] .screen-scroll,
 .screen[data-screen="focus"] .screen-scroll{
   padding-bottom:116px !important;
+}
+.screen[data-screen="create"] .screen-scroll{
+  padding-bottom:calc(176px + env(safe-area-inset-bottom, 0px));
 }
 .fab{
   display:none !important;
