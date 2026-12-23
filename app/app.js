@@ -4763,12 +4763,19 @@ function screenVoice() {
 }
 
 /* ============================================================
-   SCREEN: DEFAULT REMINDER TIMING (dedicated page)
+   SCREEN: LANGUAGE AND DEFAULT REMINDER TIMING
    ============================================================ */
+function choiceListHTML(rows) {
+  return `<div class="choice-list">${rows}</div>`;
+}
+function choiceRowHTML(action, attrs, label, selected) {
+  return `<button class="choice-row${selected ? ' selected' : ''}" data-action="${action}" ${attrs} aria-pressed="${selected ? 'true' : 'false'}"><span class="label">${esc(label)}</span><span class="choice-mark">${selected ? I.check(16) : ''}</span></button>`;
+}
+
 function screenLanguage() {
   const cur = state.settings.lang || 'en';
   const opts = Object.entries(LANGUAGES).map(([k, label]) =>
-    `<button class="sheet-option" data-action="pick-lang" data-lang="${k}"><span>${label}</span>${cur === k ? I.check(14) : ''}</button>`).join('');
+    choiceRowHTML('pick-lang', `data-lang="${k}"`, label, cur === k)).join('');
   return { label: 'language', html: `
     <div class="screen" data-screen="language">
       <div class="app-header">
@@ -4777,7 +4784,7 @@ function screenLanguage() {
         <span class="header-spacer"></span>
       </div>
       <div class="screen-scroll" style="padding-top:8px;padding-bottom:40px;">
-        <div class="sheet-page">${opts}</div>
+        ${choiceListHTML(opts)}
       </div>
     </div>` };
 }
@@ -4790,7 +4797,7 @@ function screenTiming() {
     'In 1 hour': T('in1Hour')
   };
   const opts = ['At the time', 'In 30 minutes', 'In 1 hour'].map(v =>
-    `<button class="sheet-option" data-action="pick-timing" data-timing="${v}"><span>${timingLabels[v] || v}</span>${s.defaultTiming === v ? I.check(14) : ''}</button>`).join('');
+    choiceRowHTML('pick-timing', `data-timing="${v}"`, timingLabels[v] || v, s.defaultTiming === v)).join('');
   return { label: 'timing', html: `
     <div class="screen" data-screen="timing">
       <div class="app-header">
@@ -4799,7 +4806,7 @@ function screenTiming() {
         <span class="header-spacer"></span>
       </div>
       <div class="screen-scroll" style="padding-top:8px;">
-        <div class="sheet-page">${opts}</div>
+        ${choiceListHTML(opts)}
       </div>
     </div>` };
 }

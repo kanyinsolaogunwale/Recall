@@ -38,7 +38,7 @@ input{font-family:inherit;outline:none;}
 
 /* every tappable div gets the hand cursor, like the buttons */
 .settings-row[data-action], .reminder-row, .week-card, .wd-circle,
-.vp-card, [role="button"], .sheet-option, .dlg-toggle, .dlg-btn, .cal-day, .cal-arrow, .cal-year{cursor:pointer;}
+.vp-card, [role="button"], .sheet-option, .choice-row, .dlg-toggle, .dlg-btn, .cal-day, .cal-arrow, .cal-year{cursor:pointer;}
 
 .stage{height:100%;width:100%;display:flex;align-items:center;justify-content:center;}
 .device{
@@ -563,12 +563,38 @@ html[data-font="system"] .detail-head h1{
 .voice-rows .settings-row:last-child{border-bottom:none;}
 .muted-tag{font-size:11px;color:var(--ink-30);border:1px solid var(--line-soft);border-radius:8px;padding:2px 6px;margin-left:8px;white-space:nowrap;}
 
-/* on-page picker list (Default reminder timing) — same look as the sheet menu, as a page card */
-.sheet-page{
-  background:var(--surface);border:1px solid var(--line-soft);border-radius:16px;
-  padding:6px 20px 12px;margin-top:14px;
+/* on-page picker list: same card and rows as Settings and Voice */
+.choice-list{
+  margin-top:8px;
+  background:var(--surface);
+  border:1px solid var(--line-soft);
+  border-radius:14px;
+  padding:0 18px;
+  overflow:hidden;
 }
-.sheet-page .sheet-option{display:flex;justify-content:space-between;align-items:center;text-align:left;cursor:pointer;}
+.choice-row{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:18px 0;
+  border-bottom:1px solid var(--line-soft);
+  font-size:16px;
+  font-weight:400;
+  text-align:left;
+  color:var(--ink);
+  background:transparent;
+}
+.choice-row:last-child{border-bottom:none;}
+.choice-row .label{font-size:16px;min-width:0;}
+.choice-row.selected .label{font-weight:600;}
+.choice-mark{
+  width:22px;height:22px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--accent);
+}
+.choice-row svg{color:var(--accent);flex-shrink:0;}
 
 /* ---------- shared dialog bits (time / date / custom repeat sheets) ---------- */
 .dlg-head{display:flex;align-items:center;justify-content:space-between;}
@@ -666,12 +692,12 @@ html[data-font="system"] .detail-head h1{
 /* ---------- mobile feel ---------- */
 /* every control reacts the instant it is pressed, never on release */
 .reminder-row, .week-card, .settings-row[data-action], .chip,
-.vp-card, .btn, .fab, .round-btn, .check-btn, .cal-day, .sheet-option, .wd-circle{
+.vp-card, .btn, .fab, .round-btn, .check-btn, .cal-day, .sheet-option, .choice-row, .wd-circle{
   transition:transform .12s ease, background-color .12s ease, opacity .12s ease;
   touch-action:manipulation;
 }
 .reminder-row:active, .week-card:active{background:var(--press);transform:scale(.995);}
-.settings-row[data-action]:active{opacity:.55;}
+.settings-row[data-action]:active, .choice-row:active{opacity:.55;}
 .btn:active{opacity:.72;transform:scale(.99);}
 .round-btn:active, .check-btn:active, .cal-day:active, .wd-circle:active{transform:scale(.93);}
 /* leave room to scroll past the save dock / keyboard */

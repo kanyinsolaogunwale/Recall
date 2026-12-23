@@ -138,6 +138,13 @@ if (!appJs.includes('function screenLanguage(') || !appJs.includes("cur.name ===
 if (appJs.includes('function langSheet(') || appJs.includes("langSheet()")) {
   throw new Error('Language should not open as a modal sheet');
 }
+const languageScreen = appJs.match(/function screenLanguage\(\) \{([\s\S]*?)\n\}/);
+if (!languageScreen || !languageScreen[1].includes('choiceListHTML') || languageScreen[1].includes('sheet-option')) {
+  throw new Error('Language page should use the app choice list, not sheet options');
+}
+if (!appJs.includes('function choiceRowHTML(') || !appJs.includes('class="choice-mark"')) {
+  throw new Error('Language rows should keep the selected check on the trailing edge');
+}
 const voiceBodyMatch = appJs.match(/function voiceBodyHTML\(\) \{([\s\S]*?)\n\}/);
 if (voiceBodyMatch && (voiceBodyMatch[1].includes('data-action="open-language"') || voiceBodyMatch[1].includes('data-action="go-language"'))) {
   throw new Error('Language row should have been removed from voiceBodyHTML');
