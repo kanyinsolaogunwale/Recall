@@ -14,9 +14,12 @@ import android.app.KeyguardManager;
 import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.Configuration;
+import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Looper;
+import android.view.View;
 import android.view.WindowManager;
 import com.getcapacitor.BridgeActivity;
 
@@ -27,9 +30,42 @@ public class MainActivity extends BridgeActivity {
         keepAliveOnBackgroundFailure();
         registerPlugin(RecallAlarmPlugin.class);
         super.onCreate(savedInstanceState);
+        fillScreen();
         try {
             handleIncomingIntent(getIntent());
         } catch (Throwable ignored) {}
+    }
+
+    private void fillScreen() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            getWindow().setDecorFitsSystemWindows(false);
+        } else {
+            getWindow().getDecorView().setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+            );
+        }
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
+        getWindow().setNavigationBarColor(Color.TRANSPARENT);
+        boolean dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            android.view.WindowInsetsController controller = getWindow().getInsetsController();
+            if (controller != null && !dark) {
+                int light = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                    | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                controller.setSystemBarsAppearance(light, light);
+            }
+            return;
+        }
+        int flags = getWindow().getDecorView().getSystemUiVisibility();
+        if (!dark && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        }
+        if (!dark && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        }
+        getWindow().getDecorView().setSystemUiVisibility(flags);
     }
 
     private void keepAliveOnBackgroundFailure() {
@@ -2033,11 +2069,13 @@ def generate_icons():
         round_icon.paste(std_icon, (0, 0), mask=mask)
         round_icon.save(os.path.join(target_dir, 'ic_launcher_round.png'), 'PNG')
 
-        # Fill the adaptive canvas with the brand mark. A smaller inset made the
-        # launcher show a second clay shape around the real logo.
-        fg_canvas = Image.new('RGBA', (fg_size, fg_size), (0, 0, 0, 0))
-        scaled_mark = im.resize((fg_size, fg_size), Image.Resampling.LANCZOS)
-        fg_canvas.paste(scaled_mark, (0, 0), mask=scaled_mark)
+        # Adaptive icons crop the outer edge. Keep the brand mark inside the
+        # safe zone so the spiral keeps the same margin as the brand guidelines.
+        fg_canvas = Image.new('RGBA', (fg_size, fg_size), (196, 98, 78, 255))
+        inset = int(round(fg_size * 72 / 108))
+        scaled_mark = im.resize((inset, inset), Image.Resampling.LANCZOS)
+        offset = (fg_size - inset) // 2
+        fg_canvas.paste(scaled_mark, (offset, offset), scaled_mark)
         fg_canvas.save(os.path.join(target_dir, 'ic_launcher_foreground.png'), 'PNG')
 
         print(f"Generated icons for {folder}")
@@ -2186,6 +2224,27 @@ def generate_splash():
         canvas.paste(scaled, ((width - side) // 2, (height - side) // 2), scaled)
         canvas.save(os.path.join(target_dir, 'splash.png'), 'PNG')
         print(f"Generated splash for {folder}")
+
+
+def patch_theme():
+    styles_path = os.path.join('android', 'app', 'src', 'main', 'res', 'values', 'styles.xml')
+    if not os.path.exists(styles_path):
+        return
+    with open(styles_path, 'r', encoding='utf-8') as f:
+        content = f.read()
+    if 'android:statusBarColor' not in content:
+        content = content.replace(
+            '<item name="android:background">@null</item>',
+            '<item name="android:background">@null</item>\n'
+            '        <item name="android:statusBarColor">@android:color/transparent</item>\n'
+            '        <item name="android:navigationBarColor">@android:color/transparent</item>\n'
+            '        <item name="android:windowLightStatusBar">true</item>\n'
+            '        <item name="android:windowDrawsSystemBarBackgrounds">true</item>',
+            1,
+        )
+        with open(styles_path, 'w', encoding='utf-8') as f:
+            f.write(content)
+        print('Patched app theme so the screen fills behind the system bars.')
 
 
 def patch_colors():
@@ -2412,6 +2471,7 @@ if __name__ == '__main__':
     generate_splash()
     write_native_java_plugins()
     patch_manifest()
+    patch_theme()
     patch_colors()
     patch_speech_recognition_plugin()
     patch_gradle()

@@ -46,7 +46,7 @@ input{font-family:inherit;outline:none;}
   width:calc(100% / var(--font-scale, 1));
   max-width:calc(100% / var(--font-scale, 1));
   height:calc(100% / var(--font-scale, 1));
-  height:calc(100dvh / var(--font-scale, 1));
+  min-height:calc(100% / var(--font-scale, 1));
   background:var(--bg);
   color:var(--ink);
   overflow:hidden;
@@ -775,7 +775,7 @@ html[data-font="system"] .detail-head h1{
 /* opened from the home screen: fill the phone edge to edge, no desktop frame */
 @media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui){
   body{background:var(--bg);}
-  .device{max-width:none;height:calc(100dvh / var(--font-scale, 1));border-radius:0;box-shadow:none;}
+  .device{max-width:none;height:calc(100% / var(--font-scale, 1));border-radius:0;box-shadow:none;}
 }
 
 @media (prefers-reduced-motion: reduce){

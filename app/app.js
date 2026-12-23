@@ -4365,7 +4365,7 @@ function screenVault() {
   const empty = !thoughts.length;
   const body = empty
     ? `<div class="empty-state vault-empty">
-            <span class="empty-ic"><span class="ill-plate">${IL.vault}</span></span>
+            <span class="empty-ic">${IL.vault}</span>
         <div class="big">${esc(T('vaultEmpty') || 'Nothing saved here yet.')}</div>
         <div class="small">${esc(T('vaultHint') || 'Save a thought from a new reminder and it will wait here.')}</div>
       </div>`
@@ -4395,7 +4395,7 @@ function screenHome() {
           <div class="greeting" style="margin-top:6px;">${greeting()}, ${esc(st.name)}</div>
           <div class="date-line">${new Date(now).toLocaleDateString(langBcp, { weekday: 'long', month: 'long', day: 'numeric' })}</div>
           <div class="empty-state">
-            <span class="empty-ic"><span class="ill-plate">${IL.seeker}</span></span>
+            <span class="empty-ic">${IL.seeker}</span>
             <div class="big">${T('emptyTitle')}</div>
             <div class="small">${T('emptySub')}</div>
             <button class="btn primary empty-btn" data-action="go-new">${IL.plus(16)}<span>${T('addReminder')}</span></button>
