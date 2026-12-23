@@ -522,6 +522,11 @@ html[data-theme="dark"] .empty-search .art-dark{display:block;}
 
 /* ---------- stats (week) ---------- */
 .stat-row{display:flex;gap:10px;}
+.reflect-nav{display:flex;gap:10px;margin-top:12px;}
+.reflect-nav .btn{flex:1;min-height:44px;}
+.reflect-list{margin-top:10px;display:flex;flex-direction:column;gap:8px;}
+.reflect-item{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--line-soft);font-size:14.5px;}
+.reflect-item span:last-child{color:var(--ink-50);flex-shrink:0;}
 .stat-box{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:18px 10px;text-align:center;}
 .stat-box .num{font-size:24px;font-weight:700;}
 .stat-box .label{font-size:11px;color:var(--ink-50);text-transform:uppercase;letter-spacing:.4px;margin-top:4px;line-height:1.4;}

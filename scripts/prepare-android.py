@@ -164,6 +164,7 @@ public class RecallAlarmReceiver extends BroadcastReceiver {
     public static final String EXTRA_REMINDER_PITCH = "recall_reminder_pitch";
     public static final String EXTRA_REMINDER_VOICE_URI = "recall_reminder_voice_uri";
     public static final String EXTRA_REMINDER_PERSONALITY = "recall_reminder_personality";
+    public static final String EXTRA_HEADS_UP = "recall_heads_up";
     public static final String EXTRA_FROM_ALARM = "recall_from_alarm";
     public static final String EXTRA_QUICK_ACTION = "recall_quick_action";
 
@@ -259,6 +260,7 @@ public class RecallAlarmService extends Service {
 
     public static volatile boolean isSpeakingNativeAlarm = false;
     public static volatile String currentAlarmReminderId = null;
+    private boolean headsUpRun = false;
 
     private TextToSpeech serviceTts = null;
     private AudioManager audioManager = null;
@@ -330,6 +332,8 @@ public class RecallAlarmService extends Service {
         float pitch = intent.getFloatExtra(RecallAlarmReceiver.EXTRA_REMINDER_PITCH, 1.0f);
         String voiceURI = intent.getStringExtra(RecallAlarmReceiver.EXTRA_REMINDER_VOICE_URI);
         String personalityKey = intent.getStringExtra(RecallAlarmReceiver.EXTRA_REMINDER_PERSONALITY);
+        boolean headsUp = intent.getBooleanExtra(RecallAlarmReceiver.EXTRA_HEADS_UP, false);
+        headsUpRun = headsUp;
 
         if (task == null || task.isEmpty()) task = "SaidGently Reminder";
         if (body == null || body.isEmpty()) body = task;
@@ -339,6 +343,34 @@ public class RecallAlarmService extends Service {
         currentAlarmReminderId = reminderId;
         currentNotifId = (reminderId != null ? reminderId.hashCode() : (int) System.currentTimeMillis()) & 0x7fffffff;
         if (currentNotifId == 0) currentNotifId = 7001;
+        if (headsUp) currentNotifId = (currentNotifId ^ 0x51f15e) & 0x7fffffff;
+
+        if (headsUp) {
+            Intent openIntent = buildLaunchIntent(reminderId, task, body, null);
+            int headsFlags = PendingIntent.FLAG_UPDATE_CURRENT;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) headsFlags |= PendingIntent.FLAG_IMMUTABLE;
+            PendingIntent openPi = PendingIntent.getActivity(this, currentNotifId, openIntent, headsFlags);
+            Notification headsNote = new NotificationCompat.Builder(this, RecallAlarmReceiver.CHANNEL_ID)
+                .setSmallIcon(getApplicationInfo().icon)
+                .setContentTitle("SaidGently")
+                .setContentText(body)
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setCategory(NotificationCompat.CATEGORY_REMINDER)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setAutoCancel(true)
+                .setContentIntent(openPi)
+                .build();
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    startForeground(currentNotifId, headsNote, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+                } else {
+                    startForeground(currentNotifId, headsNote);
+                }
+            } catch (Throwable ignored) {}
+            speakImmediately(speechText, lang, rate, pitch, voiceURI, personalityKey);
+            return START_NOT_STICKY;
+        }
 
         acquireScreenWakeLock();
 
@@ -394,16 +426,16 @@ public class RecallAlarmService extends Service {
             showNativeOverlayTakeover(reminderId, task, body);
         }
 
-        // 3. Notify WebView immediately if running
+        // 3. Pause Wake Word listener if active so it doesn't fight for audio
+        RecallWakeService.pauseTemporarily();
+
+        // 4. Speak first so the screen knows native audio has started.
+        speakImmediately(speechText, lang, rate, pitch, voiceURI, personalityKey);
+
+        // 5. Notify WebView after speech has begun.
         if (reminderId != null && !reminderId.isEmpty()) {
             RecallAlarmPlugin.dispatchAlarmFired(reminderId, null);
         }
-
-        // 4. Pause Wake Word listener if active so it doesn't fight for audio
-        RecallWakeService.pauseTemporarily();
-
-        // 5. Immediately speak on ALARM stream overriding music/videos/other audio!
-        speakImmediately(speechText, lang, rate, pitch, voiceURI, personalityKey);
 
         return START_NOT_STICKY;
     }
@@ -621,31 +653,43 @@ public class RecallAlarmService extends Service {
         } catch (Exception ignored) {}
     }
 
+    private void ensureAlarmVolume() {
+        if (audioManager == null) return;
+        try {
+            int max = audioManager.getStreamMaxVolume(AudioManager.STREAM_ALARM);
+            int cur = audioManager.getStreamVolume(AudioManager.STREAM_ALARM);
+            if (max > 0 && cur <= 0) {
+                audioManager.setStreamVolume(AudioManager.STREAM_ALARM, Math.max(1, (max * 2) / 3), 0);
+            }
+        } catch (Exception ignored) {}
+    }
+
     private void speakImmediately(String text, String lang, float rate, float pitch, String voiceURI, String personalityKey) {
         isSpeakingNativeAlarm = true;
         requestAlarmFocus();
+        ensureAlarmVolume();
 
-        // Speak the packed voice only when it is already in memory. Loading it
-        // now would hold the reminder silent for several seconds.
         RecallNeuralTts neural = RecallNeuralTts.getInstance(this);
         if (personalityKey != null && !personalityKey.isEmpty()
                 && lang != null && lang.toLowerCase().startsWith("en")
-                && neural.isEngineReady(personalityKey)) {
+                && neural.isVoiceReady(personalityKey)) {
             neural.speakAsync(personalityKey, text, rate, true, () -> {
-                isSpeakingNativeAlarm = false;
-                abandonAlarmFocus();
-                RecallAlarmPlugin.dispatchAlarmSpeechDone(currentAlarmReminderId);
+                if (neural.didSpeak()) {
+                    finishAlarmSpeech();
+                    return;
+                }
+                speakWithDeviceVoice(text, lang, rate, pitch, voiceURI);
             });
             return;
         }
-        if (personalityKey != null && !personalityKey.isEmpty()) neural.warmAsync(personalityKey);
 
-        // Otherwise speak via Android native TextToSpeech on USAGE_ALARM
+        speakWithDeviceVoice(text, lang, rate, pitch, voiceURI);
+    }
+
+    private void speakWithDeviceVoice(String text, String lang, float rate, float pitch, String voiceURI) {
         serviceTts = new TextToSpeech(getApplicationContext(), status -> {
             if (status != TextToSpeech.SUCCESS || serviceTts == null) {
-                isSpeakingNativeAlarm = false;
-                abandonAlarmFocus();
-                RecallAlarmPlugin.dispatchAlarmSpeechDone(currentAlarmReminderId);
+                finishAlarmSpeech();
                 return;
             }
             try {
@@ -690,6 +734,11 @@ public class RecallAlarmService extends Service {
         isSpeakingNativeAlarm = false;
         abandonAlarmFocus();
         RecallAlarmPlugin.dispatchAlarmSpeechDone(currentAlarmReminderId);
+        if (headsUpRun) {
+            headsUpRun = false;
+            try { stopForeground(true); } catch (Exception ignored) {}
+            stopSelf();
+        }
     }
 
     private void cleanupAll() {
@@ -723,6 +772,7 @@ import android.content.Context;
 import android.content.res.AssetManager;
 import android.media.AudioAttributes;
 import android.media.AudioFormat;
+import android.media.AudioManager;
 import android.media.AudioTrack;
 import com.k2fsa.sherpa.onnx.GeneratedAudio;
 import com.k2fsa.sherpa.onnx.OfflineTts;
@@ -749,6 +799,30 @@ public class RecallNeuralTts {
 
     private RecallNeuralTts(Context ctx) {
         this.appContext = ctx.getApplicationContext();
+        clearStaleLoadMarkers();
+    }
+
+    private void clearStaleLoadMarkers() {
+        File[] files = appContext.getFilesDir().listFiles();
+        if (files == null) return;
+        for (File file : files) {
+            if (file != null && file.getName().startsWith("tts-loading-")) {
+                try { file.delete(); } catch (Exception ignored) {}
+            }
+        }
+    }
+
+    private void ensureAudible(boolean overrideAudio) {
+        try {
+            AudioManager audioManager = (AudioManager) appContext.getSystemService(Context.AUDIO_SERVICE);
+            if (audioManager == null) return;
+            int stream = overrideAudio ? AudioManager.STREAM_ALARM : AudioManager.STREAM_MUSIC;
+            int max = audioManager.getStreamMaxVolume(stream);
+            int cur = audioManager.getStreamVolume(stream);
+            if (max > 0 && cur <= 0) {
+                audioManager.setStreamVolume(stream, Math.max(1, (max * 2) / 3), 0);
+            }
+        } catch (Exception ignored) {}
     }
 
     public static RecallNeuralTts getInstance(Context ctx) {
@@ -840,7 +914,10 @@ public class RecallNeuralTts {
     public void warmAsync(String voiceKey) {
         final String key = (voiceKey == null || voiceKey.isEmpty()) ? "warm" : voiceKey;
         synthExecutor.execute(() -> {
-            try { getOrLoadEngine(key); } catch (Throwable ignored) {}
+            try {
+                ensureVoiceFiles(key);
+                getOrLoadEngine(key);
+            } catch (Throwable ignored) {}
         });
     }
 
@@ -903,7 +980,10 @@ public class RecallNeuralTts {
         config.setRuleFars("");
 
         File marker = loadMarker(voiceKey);
-        if (marker.exists()) return null;
+        // A leftover marker from an earlier launch must not skip the packed voice.
+        if (marker.exists()) {
+            try { marker.delete(); } catch (Exception ignored) {}
+        }
         OfflineTts engine;
         try {
             try { marker.createNewFile(); } catch (Exception ignored) {}
@@ -962,8 +1042,15 @@ public class RecallNeuralTts {
         return new AudioTrack(attrs, format, bufSize, AudioTrack.MODE_STREAM, android.media.AudioManager.AUDIO_SESSION_ID_GENERATE);
     }
 
+    private volatile boolean lastSpoke = false;
+
+    public boolean didSpeak() {
+        return lastSpoke;
+    }
+
     public void speakAsync(String voiceKey, String text, float speed, boolean overrideAudio, Runnable onDone) {
         stop();
+        lastSpoke = false;
         final int gen = playGeneration.incrementAndGet();
         synthExecutor.execute(() -> {
             AudioTrack track = null;
@@ -980,9 +1067,11 @@ public class RecallNeuralTts {
                 float safeSpeed = Math.max(0.6f, Math.min(1.6f, speed));
                 int sampleRate = engine.sampleRate();
                 if (sampleRate <= 0) sampleRate = 22050;
+                ensureAudible(overrideAudio);
                 track = openTrack(sampleRate, overrideAudio);
                 currentTrack = track;
                 final AudioTrack playing = track;
+                playing.play();
                 final int[] written = new int[] { 0 };
                 final boolean[] started = new boolean[] { false };
 
@@ -993,10 +1082,7 @@ public class RecallNeuralTts {
                     short[] pcm = toPcm(samples);
                     playing.write(pcm, 0, pcm.length);
                     written[0] += pcm.length;
-                    if (!started[0]) {
-                        playing.play();
-                        started[0] = true;
-                    }
+                    started[0] = true;
                     return 1;
                 });
 
@@ -1011,7 +1097,6 @@ public class RecallNeuralTts {
                         short[] pcm = toPcm(audio.getSamples());
                         playing.write(pcm, 0, pcm.length);
                         written[0] += pcm.length;
-                        playing.play();
                         started[0] = true;
                     }
                 }
@@ -1019,7 +1104,9 @@ public class RecallNeuralTts {
                 while (gen == playGeneration.get() && started[0] && playing.getPlaybackHeadPosition() < written[0]) {
                     try { Thread.sleep(20); } catch (InterruptedException ignored) { break; }
                 }
+                lastSpoke = started[0] && written[0] > 0;
             } catch (Throwable ignored) {
+                lastSpoke = false;
             } finally {
                 if (track != null && currentTrack == track) {
                     currentTrack = null;
@@ -1491,6 +1578,18 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
         super.handleOnDestroy();
     }
 
+    private void ensureSpeechVolume(boolean overrideAudio) {
+        if (audioManager == null) return;
+        try {
+            int stream = overrideAudio ? AudioManager.STREAM_ALARM : AudioManager.STREAM_MUSIC;
+            int max = audioManager.getStreamMaxVolume(stream);
+            int cur = audioManager.getStreamVolume(stream);
+            if (max > 0 && cur <= 0) {
+                audioManager.setStreamVolume(stream, Math.max(1, (max * 2) / 3), 0);
+            }
+        } catch (Exception ignored) {}
+    }
+
     private void requestAudioFocus(boolean overrideAudio) {
         if (audioManager == null) return;
         try {
@@ -1543,6 +1642,9 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
         Float pitch = call.getFloat("pitch", 1.0f);
         String voiceURI = call.getString("voiceURI", "");
         String personalityKey = call.getString("personalityKey", "warm");
+        Long headsUpWhen = call.getLong("headsUpWhen", 0L);
+        String headsUpSpeech = call.getString("headsUpSpeech", "");
+        String headsUpBody = call.getString("headsUpBody", "");
 
         if (id == null || id.isEmpty() || when == null || when <= 0L) {
             call.reject("Invalid alarm id or timestamp");
@@ -1598,9 +1700,67 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
             } catch (Exception ignored) {}
         }
 
+        cancelHeadsUp(ctx, id);
+        if (headsUpWhen != null && headsUpWhen > System.currentTimeMillis() && headsUpWhen < when) {
+            scheduleHeadsUp(ctx, id, headsUpWhen, task, headsUpBody, headsUpSpeech, lang, rate, pitch, voiceURI, personalityKey);
+        }
+
         JSObject res = new JSObject();
         res.put("scheduled", true);
         call.resolve(res);
+    }
+
+    private int headsUpReqCode(String id) {
+        int code = (id + ":soon").hashCode() & 0x7fffffff;
+        return code == 0 ? 7002 : code;
+    }
+
+    private void cancelHeadsUp(Context ctx, String id) {
+        int reqCode = headsUpReqCode(id);
+        AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+        if (am != null) {
+            Intent intent = new Intent(ctx, RecallAlarmReceiver.class);
+            intent.setAction("com.recall.app.HEADS_" + reqCode);
+            int piFlags = PendingIntent.FLAG_NO_CREATE;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) piFlags |= PendingIntent.FLAG_IMMUTABLE;
+            PendingIntent pi = PendingIntent.getBroadcast(ctx, reqCode, intent, piFlags);
+            if (pi != null) {
+                am.cancel(pi);
+                pi.cancel();
+            }
+        }
+        NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm != null) {
+            try { nm.cancel(reqCode); } catch (Exception ignored) {}
+        }
+    }
+
+    private void scheduleHeadsUp(Context ctx, String id, long when, String task, String body, String speechText, String lang, Float rate, Float pitch, String voiceURI, String personalityKey) {
+        AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        int reqCode = headsUpReqCode(id);
+        Intent intent = new Intent(ctx, RecallAlarmReceiver.class);
+        intent.setAction("com.recall.app.HEADS_" + reqCode);
+        intent.putExtra(RecallAlarmReceiver.EXTRA_REMINDER_ID, id);
+        intent.putExtra(RecallAlarmReceiver.EXTRA_REMINDER_TASK, task);
+        intent.putExtra(RecallAlarmReceiver.EXTRA_REMINDER_BODY, body == null || body.isEmpty() ? task : body);
+        intent.putExtra(RecallAlarmReceiver.EXTRA_REMINDER_SPEECH, speechText == null || speechText.isEmpty() ? task : speechText);
+        intent.putExtra(RecallAlarmReceiver.EXTRA_REMINDER_LANG, lang);
+        intent.putExtra(RecallAlarmReceiver.EXTRA_REMINDER_RATE, rate != null ? rate : 1.0f);
+        intent.putExtra(RecallAlarmReceiver.EXTRA_REMINDER_PITCH, pitch != null ? pitch : 1.0f);
+        intent.putExtra(RecallAlarmReceiver.EXTRA_REMINDER_VOICE_URI, voiceURI);
+        intent.putExtra(RecallAlarmReceiver.EXTRA_REMINDER_PERSONALITY, personalityKey);
+        intent.putExtra(RecallAlarmReceiver.EXTRA_HEADS_UP, true);
+        int piFlags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) piFlags |= PendingIntent.FLAG_IMMUTABLE;
+        PendingIntent pi = PendingIntent.getBroadcast(ctx, reqCode, intent, piFlags);
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pi);
+            } else {
+                am.setExact(AlarmManager.RTC_WAKEUP, when, pi);
+            }
+        } catch (Exception ignored) {}
     }
 
     @PluginMethod
@@ -1631,6 +1791,7 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
         if (nm != null) {
             try { nm.cancel(reqCode); } catch (Exception ignored) {}
         }
+        cancelHeadsUp(ctx, id);
         call.resolve();
     }
 
@@ -1693,24 +1854,34 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
         float safePitch = pitch != null ? pitch : 1.0f;
         boolean safeOverride = Boolean.TRUE.equals(overrideAudio);
 
-        // 1. Packed voice when it is already loaded. Otherwise speak with the
-        // device voice immediately and warm the packed voice for the next tap.
+        // Use the packed voice whenever it ships with the app, even if it still
+        // needs to load. Falling back first made the chosen voice sound different.
         RecallNeuralTts neural = RecallNeuralTts.getInstance(getContext());
         if (personalityKey != null && !personalityKey.isEmpty()
                 && lang != null && lang.toLowerCase().startsWith("en")
-                && neural.isEngineReady(personalityKey)) {
+                && neural.isVoiceReady(personalityKey)) {
             try { if (tts != null) tts.stop(); } catch (Exception ignored) {}
             requestAudioFocus(safeOverride);
+            ensureSpeechVolume(safeOverride);
             neural.speakAsync(personalityKey, text, safeRate, safeOverride, () -> {
+                if (neural.didSpeak()) {
+                    abandonAudioFocus();
+                    JSObject res = new JSObject();
+                    res.put("completed", true);
+                    res.put("engine", "neural");
+                    call.resolve(res);
+                    return;
+                }
                 abandonAudioFocus();
-                JSObject res = new JSObject();
-                res.put("completed", true);
-                res.put("engine", "neural");
-                call.resolve(res);
+                if (tts == null) initTtsEngine();
+                if (!ttsReady) {
+                    pendingSpeak = new Object[] { call, text, lang, safeRate, safePitch, voiceURI, safeOverride };
+                    return;
+                }
+                performSpeak(call, text, lang, safeRate, safePitch, voiceURI, safeOverride);
             });
             return;
         }
-        if (personalityKey != null && !personalityKey.isEmpty()) neural.warmAsync(personalityKey);
 
         // 2. Fallback to pre-warmed local Android TextToSpeech
         if (tts == null) initTtsEngine();
@@ -1746,6 +1917,7 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
             }
 
             requestAudioFocus(overrideAudio);
+            ensureSpeechVolume(overrideAudio);
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                 AudioAttributes attrs = new AudioAttributes.Builder()

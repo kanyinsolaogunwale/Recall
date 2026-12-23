@@ -203,7 +203,7 @@ const RANGES = { 'In 30 minutes': 30 * 6e4, 'In 1 hour': 60 * 6e4 };
 
 /* ---------- state ---------- */
 const defaults = () => ({
-  settings: { name: '', nameChosen: false, accountEmail: '', voice: true, personality: 'warm', lang: 'en', pace: 'normal', theme: 'system', themeExplicit: false, fontStyle: 'default', fontStep: 1, defaultTiming: 'At the time', notifications: false, seenBanner: false, seenPermissionPrompt: false, seenOnboarding: false },
+  settings: { name: '', nameChosen: false, accountEmail: '', voice: true, personality: 'warm', lang: 'en', pace: 'normal', theme: 'system', themeExplicit: false, fontStyle: 'default', fontStep: 1, defaultTiming: 'At the time', headsUpMinutes: 15, notifications: false, seenBanner: false, seenPermissionPrompt: false, seenOnboarding: false },
   reminders: [],
   thoughts: [],
   log: [],
@@ -237,6 +237,7 @@ if (state.settings.nameChosen !== true && String(state.settings.name || '').trim
 }
 if (typeof state.settings.name !== 'string') state.settings.name = '';
 if (typeof state.settings.accountEmail !== 'string') state.settings.accountEmail = '';
+if (![0, 10, 15, 20, 30].includes(Number(state.settings.headsUpMinutes))) state.settings.headsUpMinutes = 15;
 {
   const savedStep = Number(state.settings.fontStep);
   state.settings.fontStep = Number.isFinite(savedStep) ? Math.max(0, Math.min(3, Math.round(savedStep))) : 1;
@@ -507,6 +508,18 @@ const UI_STRINGS = {
     onboardAccountSave: 'Save and continue',
     profileTitle: 'Your name',
     profileSave: 'Save name',
+    headsUpTitle: 'Prepare ahead',
+    headsUpOff: 'Off',
+    headsUpMinutes: n => `${n} min before`,
+    headsUpBody: (mins, task) => `In ${mins} minutes: ${task}. A little time to get ready.`,
+    headsUpSpeech: (mins, task) => `In ${mins} minutes, it will be time to ${task}. You can start getting ready.`,
+    reflectWeek: 'Week',
+    reflectMonth: 'Month',
+    reflectYear: 'Year',
+    reflectEarlier: 'Earlier',
+    reflectLater: 'Later',
+    reflectDoneList: 'Completed',
+    reflectNoneDone: 'Nothing completed in this stretch yet.',
     addReminder: 'Add reminder',
     addReminderDesc: 'Spoken nudge at the exact moment you need it',
     startFocus: 'Start Focus',
@@ -668,12 +681,16 @@ const UI_STRINGS = {
     weekSoFarPlanned: n => `Week so far: ${n} reminders planned.`,
     completedWeekSummary: (done, total) => `You completed ${done} of the ${total} things you planned this week.`,
     completedWeekEmpty: "You haven't completed anything this week yet. Whenever you're ready, let's take on one small task together.",
+    spanSoFarPlanned: (n, period) => `${period} so far: ${n} reminders planned.`,
+    completedSpanSummary: (done, total, period) => `You completed ${done} of the ${total} things you planned this ${period}.`,
+    completedSpanEmpty: period => `You haven't completed anything this ${period} yet. Whenever you're ready, let's take on one small task together.`,
     insightEmpty: 'Complete reminders this week and your rounded-up summary will appear here.',
     insightMorning: 'Your mornings tend to go smoother than your evenings.',
     insightEvening: 'Your evenings tend to go smoother than your mornings.',
     insightEven: 'Mornings and evenings are about even so far.',
     insightFew: 'Steady steps add up. Every reminder you followed through on counts.',
     insightMany: 'You showed up with real consistency this week. Well done.',
+    insightManySpan: period => `You showed up with real consistency this ${period}. Well done.`,
     testAlertSpeech: 'This is a test reminder from SaidGently. Everything is set up and ready.',
     testAlertTitle: 'SaidGently Test Alert',
     testAlertBody: 'Your reminders will alert you like this. Tap to open.',
@@ -925,12 +942,16 @@ const UI_STRINGS = {
     weekSoFarPlanned: n => `Semana hasta ahora: ${n} recordatorios planificados.`,
     completedWeekSummary: (done, total) => `Completaste ${done} de las ${total} cosas que planeaste esta semana.`,
     completedWeekEmpty: "Aún no has completado nada esta semana. Cuando quieras, demos un pequeño paso juntos.",
+    spanSoFarPlanned: (n, period) => `${period} hasta ahora: ${n} recordatorios planificados.`,
+    completedSpanSummary: (done, total, period) => `Completaste ${done} de las ${total} cosas que planeaste este ${period}.`,
+    completedSpanEmpty: period => `Aún no has completado nada este ${period}. Cuando quieras, demos un pequeño paso juntos.`,
     insightEmpty: 'Completa recordatorios esta semana y aquí aparecerá tu resumen redondeado.',
     insightMorning: 'Tus mañanas suelen ir más fluidas que tus tardes.',
     insightEvening: 'Tus tardes suelen ir más fluidas que tus mañanas.',
     insightEven: 'Las mañanas y las tardes van bastante parejas hasta ahora.',
     insightFew: 'Los pasos constantes suman. Cada recordatorio que cumpliste cuenta.',
     insightMany: 'Mantuviste una gran constancia esta semana. Muy bien hecho.',
+    insightManySpan: period => `Mantuviste una gran constancia este ${period}. Muy bien hecho.`,
     testAlertSpeech: 'Este es un recordatorio de prueba de SaidGently. Todo está listo.',
     testAlertTitle: 'Alerta de prueba de SaidGently',
     testAlertBody: 'Así te avisarán tus recordatorios. Toca para abrir.',
@@ -1182,12 +1203,16 @@ const UI_STRINGS = {
     weekSoFarPlanned: n => `Semaine jusqu'ici : ${n} rappels prévus.`,
     completedWeekSummary: (done, total) => `Vous avez terminé ${done} sur les ${total} choses prévues cette semaine.`,
     completedWeekEmpty: "Vous n'avez encore rien terminé cette semaine. Dès que vous le souhaitez, commençons une petite tâche ensemble.",
+    spanSoFarPlanned: (n, period) => `${period} jusqu'ici : ${n} rappels prévus.`,
+    completedSpanSummary: (done, total, period) => `Vous avez terminé ${done} sur les ${total} choses prévues ce ${period}.`,
+    completedSpanEmpty: period => `Vous n'avez encore rien terminé ce ${period}. Dès que vous le souhaitez, commençons une petite tâche ensemble.`,
     insightEmpty: 'Complétez des rappels cette semaine et votre bilan apparaîtra ici.',
     insightMorning: 'Vos matinées ont tendance à être plus fluides que vos soirées.',
     insightEvening: 'Vos soirées ont tendance à être plus fluides que vos matinées.',
     insightEven: 'Matinées et soirées sont à peu près équilibrées jusqu’ici.',
     insightFew: 'Chaque petit pas compte. Bravo pour votre attention cette semaine.',
     insightMany: 'Vous avez fait preuve d’une belle régularité cette semaine. Bravo.',
+    insightManySpan: period => `Vous avez fait preuve d’une belle régularité ce ${period}. Bravo.`,
     testAlertSpeech: 'Ceci est un rappel de test de SaidGently. Tout est prêt.',
     testAlertTitle: 'Alerte de test SaidGently',
     testAlertBody: 'Vos rappels vous préviendront ainsi. Appuyez pour ouvrir.',
@@ -1439,12 +1464,16 @@ const UI_STRINGS = {
     weekSoFarPlanned: n => `Bisherige Woche: ${n} Erinnerungen geplant.`,
     completedWeekSummary: (done, total) => `Du hast ${done} von ${total} Dingen erledigt, die du diese Woche geplant hast.`,
     completedWeekEmpty: "Du hast diese Woche noch nichts erledigt. Wann immer du bereit bist, lass uns gemeinsam eine kleine Aufgabe angehen.",
+    spanSoFarPlanned: (n, period) => `${period} bisher: ${n} Erinnerungen geplant.`,
+    completedSpanSummary: (done, total, period) => `Du hast ${done} von ${total} Dingen erledigt, die du in diesem ${period} geplant hast.`,
+    completedSpanEmpty: period => `Du hast in diesem ${period} noch nichts erledigt. Wann immer du bereit bist, lass uns gemeinsam eine kleine Aufgabe angehen.`,
     insightEmpty: 'Erledige diese Woche Erinnerungen, und deine Zusammenfassung erscheint hier.',
     insightMorning: 'Deine Vormittage verlaufen meist reibungsloser als deine Abende.',
     insightEvening: 'Deine Abende verlaufen meist reibungsloser als deine Vormittage.',
     insightEven: 'Vormittage und Abende halten sich bisher die Waage.',
     insightFew: 'Kleine Schritte zählen. Jede erledigte Erinnerung ist ein Gewinn.',
     insightMany: 'Du warst diese Woche richtig konsequent. Großartige Arbeit.',
+    insightManySpan: period => `Du warst in diesem ${period} richtig konsequent. Großartige Arbeit.`,
     testAlertSpeech: 'Dies ist eine Testerinnerung von SaidGently. Alles ist eingerichtet.',
     testAlertTitle: 'SaidGently Testalarm',
     testAlertBody: 'So werden dich deine Erinnerungen benachrichtigen. Tippen zum Öffnen.',
@@ -1696,12 +1725,16 @@ const UI_STRINGS = {
     weekSoFarPlanned: n => `Semana até agora: ${n} lembretes planejados.`,
     completedWeekSummary: (done, total) => `Você concluiu ${done} das ${total} tarefas que planejou esta semana.`,
     completedWeekEmpty: "Você ainda não completou nada esta semana. Quando estiver pronto, vamos dar um pequeno passo juntos.",
+    spanSoFarPlanned: (n, period) => `${period} até agora: ${n} lembretes planejados.`,
+    completedSpanSummary: (done, total, period) => `Você concluiu ${done} das ${total} tarefas que planejou neste ${period}.`,
+    completedSpanEmpty: period => `Você ainda não completou nada neste ${period}. Quando estiver pronto, vamos dar um pequeno passo juntos.`,
     insightEmpty: 'Conclua lembretes esta semana e seu resumo consolidado aparecerá aqui.',
     insightMorning: 'Suas manhãs costumam fluir melhor do que suas noites.',
     insightEvening: 'Suas noites costumam fluir melhor do que suas manhãs.',
     insightEven: 'Manhãs e noites estão bem equilibradas até agora.',
     insightFew: 'Passos constantes fazem diferença. Cada lembrete concluído importa.',
     insightMany: 'Você manteve uma ótima consistência nesta semana. Parabéns.',
+    insightManySpan: period => `Você manteve uma ótima consistência neste ${period}. Parabéns.`,
     testAlertSpeech: 'Este é um lembrete de teste do SaidGently. Tudo está pronto.',
     testAlertTitle: 'Alerta de teste do SaidGently',
     testAlertBody: 'Seus lembretes vão te avisar assim. Toque para abrir.',
@@ -2500,7 +2533,7 @@ const speech = {
       if (alarmPlugin && typeof alarmPlugin.speakAlarm === 'function') {
         alarmPlugin.speakAlarm({
           text: cleanText,
-          lang: (v && v.lang) ? v.lang : langTag,
+          lang: langTag,
           rate: baseRate,
           pitch: basePitch,
           voiceURI: (v && v.voiceURI) ? v.voiceURI : '',
@@ -4186,19 +4219,38 @@ function stopWeekReflection() {
   updateWeekReflectionBtn();
 }
 
+function reflectBounds() {
+  const now = new Date();
+  let start;
+  let end;
+  if (reflectSpan === 'month') {
+    start = new Date(now.getFullYear(), now.getMonth() + reflectOffset, 1);
+    end = new Date(now.getFullYear(), now.getMonth() + reflectOffset + 1, 1);
+  } else if (reflectSpan === 'year') {
+    start = new Date(now.getFullYear() + reflectOffset, 0, 1);
+    end = new Date(now.getFullYear() + reflectOffset + 1, 0, 1);
+  } else {
+    const week = weekStart();
+    start = new Date(week + reflectOffset * 7 * DAY_MS);
+    end = new Date(start.getTime() + 7 * DAY_MS);
+  }
+  return { start: start.getTime(), end: Math.min(end.getTime(), Date.now() + 1), startDate: start, endDate: new Date(end.getTime() - DAY_MS) };
+}
+
 function speakWeekReflection() {
   const p = speech.personality();
-  const start = weekStart();
-  const inWeek = e => e.at >= start && e.at <= Date.now();
+  const range = reflectBounds();
+  const inWeek = e => e.at >= range.start && e.at < range.end;
   const created = state.log.filter(e => e.type === 'created' && inWeek(e)).length;
   const completed = state.log.filter(e => e.type === 'completed' && inWeek(e)).length;
   const name = String(state.settings.name || '').trim();
+  const period = reflectSpan === 'month' ? T('reflectMonth').toLowerCase() : reflectSpan === 'year' ? T('reflectYear').toLowerCase() : T('reflectWeek').toLowerCase();
   const summaryMsg = completed === 0
-    ? T('completedWeekEmpty')
-    : T('completedWeekSummary', completed, created || completed);
+    ? (reflectSpan === 'week' ? T('completedWeekEmpty') : T('completedSpanEmpty', period))
+    : (reflectSpan === 'week' ? T('completedWeekSummary', completed, created || completed) : T('completedSpanSummary', completed, created || completed, period));
   const insight = completed === 0
     ? ''
-    : (completed < 5 ? T('insightFew') : T('insightMany'));
+    : (completed < 5 ? T('insightFew') : (reflectSpan === 'week' ? T('insightMany') : T('insightManySpan', period)));
   const hello = name ? `${greeting()}, ${name}.` : `${greeting()}.`;
   const text = `${hello} ${summaryMsg}${insight ? ' ' + insight : ''}`;
   isPlayingWeekReflection = true;
@@ -4221,6 +4273,10 @@ function toggleWeekReflection() {
 
 /* ---------- engine ---------- */
 let active = null;                    // reminder currently on screen
+let activeSpeechStartedAt = 0;
+let activeNativeSpeech = false;
+let reflectSpan = 'week';
+let reflectOffset = 0;
 let nextAlarmTimer = null;            // precision timeout for exact-millisecond firing
 const GRACE_MS = 20 * 6e4;            // 20 min after alert time -> missed
 
@@ -4239,6 +4295,27 @@ function clearNativeAlarmFlags(id) {
   if (alarmPlugin && typeof alarmPlugin.clearAlarmFlags === 'function') {
     try { alarmPlugin.clearAlarmFlags({ id: String(id || '') }).catch(() => {}); } catch (e) {}
   }
+}
+
+function headsUpMinutesFor(r) {
+  const n = Number(r && r.headsUpMinutes != null ? r.headsUpMinutes : state.settings.headsUpMinutes);
+  return [10, 15, 20, 30].includes(n) ? n : 0;
+}
+function headsUpAt(r, due) {
+  const mins = headsUpMinutesFor(r);
+  if (!mins) return 0;
+  const at = due - mins * 6e4;
+  return at > Date.now() + 15000 ? at : 0;
+}
+function headsUpBody(r) {
+  const mins = headsUpMinutesFor(r);
+  return mins ? T('headsUpBody', mins, r.task) : '';
+}
+function headsUpSpeech(r) {
+  const mins = headsUpMinutesFor(r);
+  let task = conversationalizeTask(r.task, state.settings.lang || 'en');
+  if ((state.settings.lang || 'en') === 'en' && task) task = task.charAt(0).toLowerCase() + task.slice(1);
+  return mins ? T('headsUpSpeech', mins, task) : '';
 }
 
 function scheduleNativeReminder(r) {
@@ -4269,11 +4346,14 @@ function scheduleNativeReminder(r) {
         task: r.task || 'SaidGently Reminder',
         body: buildNotificationBody(r),
         speechText: speech.dueLine(fmtTime(due), r.task),
-        lang: (v && v.lang) ? v.lang : langTag,
+        lang: langTag,
         rate: baseRate,
         pitch: basePitch,
         voiceURI: (v && v.voiceURI) ? v.voiceURI : '',
-        personalityKey: speech.key()
+        personalityKey: speech.key(),
+        headsUpWhen: headsUpAt(r, due),
+        headsUpSpeech: headsUpSpeech(r),
+        headsUpBody: headsUpBody(r)
       }).catch(e => console.warn('RecallAlarm schedule error:', e));
     } catch (e) {}
   }
@@ -4746,7 +4826,7 @@ function screenFocus() {
 /* ============================================================
    SCREEN: NEW REMINDER (+ edit mode)
    ============================================================ */
-let creating = { task: '', whenDay: 'Today', alert: 'In 30 minutes', pickedWhen: null, pickedWhenISO: null, pickedAlert: null, repeat: 'Never', customDays: [], editId: null, voiceClip: null };
+let creating = { task: '', whenDay: 'Today', alert: 'In 30 minutes', pickedWhen: null, pickedWhenISO: null, pickedAlert: null, repeat: 'Never', customDays: [], editId: null, voiceClip: null, headsUpMinutes: 15 };
 
 function screenCreate() {
   const c = creating;
@@ -4820,6 +4900,10 @@ function screenCreate() {
             ${alertChip('In 1 hour')}${alertChip('In 30 minutes')}${alertChip('Pick a time')}
           </div>
           ${c.alert === 'Pick a time' && c.pickedAlert != null ? `<div class="chip-row compact" style="margin-top:10px;"><span class="chip selected" data-action="pick-time-again">${fmtTime(c.pickedAlert)}</span></div>` : ''}
+          <div class="field-label" style="margin-top:14px;">${esc(T('headsUpTitle'))}</div>
+          <div class="chip-row tight" style="margin-top:12px;">
+            ${[0, 10, 15, 20, 30].map(n => `<button class="chip${Number(c.headsUpMinutes) === n ? ' selected' : ''}" data-action="pick-headsup" data-mins="${n}">${esc(n ? T('headsUpMinutes', n) : T('headsUpOff'))}</button>`).join('')}
+          </div>
         </div>
         <div class="field-group">
           <div class="field-label">${T('repeat')}</div>
@@ -4876,12 +4960,12 @@ function saveReminder() {
   const voiceClip = creating.voiceClip || null;
   if (creating.editId) {
     const r = find(creating.editId);
-    Object.assign(r, { task, when, remindLabel, repeat, voiceClip, status: 'upcoming' });
+    Object.assign(r, { task, when, remindLabel, repeat, voiceClip, headsUpMinutes: creating.headsUpMinutes, status: 'upcoming' });
     scheduleNativeReminder(r);
     toast('Reminder updated.');
     acknowledgeAction('updated', fmtTime(when));
   } else {
-    const newR = { id: uid(), task, when, remindLabel, repeat, voiceClip, status: 'upcoming', created: Date.now() };
+    const newR = { id: uid(), task, when, remindLabel, repeat, voiceClip, headsUpMinutes: creating.headsUpMinutes, status: 'upcoming', created: Date.now() };
     state.reminders.push(newR);
     scheduleNativeReminder(newR);
     log({ task }, 'created');
@@ -4950,13 +5034,13 @@ function screenDetails(id) {
    SCREEN: YOUR WEEK
    ============================================================ */
 function screenWeek() {
-  const start = weekStart();
-  const inWeek = e => e.at >= start && e.at <= Date.now();
+  const range = reflectBounds();
+  const start = range.start;
+  const inWeek = e => e.at >= range.start && e.at < range.end;
   const created = state.log.filter(e => e.type === 'created' && inWeek(e)).length;
   const completed = state.log.filter(e => e.type === 'completed' && inWeek(e)).length;
   const snoozed = state.log.filter(e => e.type === 'snoozed' && inWeek(e)).length;
-  const missed = state.log.filter(e => e.type === 'missed' && inWeek(e)).length;
-  const end = new Date(start + 6 * DAY_MS);
+  const end = range.endDate;
   const morning = state.log.filter(e => e.type === 'completed' && inWeek(e) && e.hour < 12).length;
   const evening = state.log.filter(e => e.type === 'completed' && inWeek(e) && e.hour >= 18).length;
   const insight = completed === 0 ? T('insightEmpty') :
@@ -4985,9 +5069,15 @@ function screenWeek() {
       </div>`;
   }).join('');
 
+  const period = reflectSpan === 'month' ? T('reflectMonth').toLowerCase() : reflectSpan === 'year' ? T('reflectYear').toLowerCase() : T('reflectWeek').toLowerCase();
   const summaryMsg = completed
-    ? T('completedWeekSummary', completed, created)
-    : T('weekSoFarPlanned', created);
+    ? (reflectSpan === 'week' ? T('completedWeekSummary', completed, created) : T('completedSpanSummary', completed, created, period))
+    : (reflectSpan === 'week' ? T('weekSoFarPlanned', created) : T('spanSoFarPlanned', created, period));
+  const doneItems = state.log.filter(e => e.type === 'completed' && inWeek(e)).slice().reverse();
+  const doneList = doneItems.length
+    ? doneItems.map(e => `<div class="reflect-item"><span>${esc(e.task || '')}</span><span>${new Date(e.at).toLocaleDateString(langBcp, { month: 'short', day: 'numeric' })}</span></div>`).join('')
+    : `<div class="assistant-msg">${esc(T('reflectNoneDone'))}</div>`;
+  const spanChip = (span, label) => `<button class="chip${reflectSpan === span ? ' selected' : ''}" data-action="reflect-span" data-span="${span}">${esc(label)}</button>`;
 
   return { label: 'week', html: `
     <div class="screen" data-screen="week">
@@ -4995,16 +5085,20 @@ function screenWeek() {
         <span class="screen-title">${T('reflect')}</span>
       </div>
       <div class="screen-scroll" style="padding-bottom:40px;padding-top:8px;">
+        <div class="chip-row tight">
+          ${spanChip('week', T('reflectWeek'))}${spanChip('month', T('reflectMonth'))}${spanChip('year', T('reflectYear'))}
+        </div>
+        <div class="reflect-nav">
+          <button class="btn ghost" data-action="reflect-earlier">${esc(T('reflectEarlier'))}</button>
+          <button class="btn ghost" data-action="reflect-later" ${reflectOffset >= 0 ? 'disabled' : ''}>${esc(T('reflectLater'))}</button>
+        </div>
         <div class="greeting" style="font-size:24px;">${created} ${T('remindersCount')}</div>
-        <div class="date-line">${new Date(start).toLocaleDateString(langBcp, { month: 'short', day: 'numeric' })} – ${end.toLocaleDateString(langBcp, { month: 'short', day: 'numeric' })}</div>
+        <div class="date-line">${new Date(start).toLocaleDateString(langBcp, { month: 'short', day: 'numeric' })} - ${end.toLocaleDateString(langBcp, { month: 'short', day: 'numeric', year: 'numeric' })}</div>
         <div class="stat-row mt-24">
           <div class="stat-box"><div class="num">${completed}</div><div class="label">${T('completedStat')}</div></div>
           <div class="stat-box"><div class="num">${snoozed}</div><div class="label">${T('snoozedStat')}</div></div>
-          <div class="stat-box"><div class="num">${missed}</div><div class="label">${T('missedStat')}</div></div>
         </div>
-        <div class="momentum-row">
-          ${momentumDots}
-        </div>
+        ${reflectSpan === 'week' ? `<div class="momentum-row">${momentumDots}</div>` : ''}
         <div class="assistant-msg mt-32">
           ${summaryMsg}<br><br>
           ${insight}
@@ -5012,6 +5106,8 @@ function screenWeek() {
         <button class="btn primary mt-24" data-action="hear-week-reflection" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;">
           ${isPlayingWeekReflection ? I.pause(16) : I.play(16)}<span>${isPlayingWeekReflection ? T('pauseReflection') : T('hearReflection')}</span>
         </button>
+        <div class="section-title mt-32">${esc(T('reflectDoneList'))}</div>
+        <div class="reflect-list">${doneList}</div>
       </div>
     </div>` };
 }
@@ -5035,6 +5131,7 @@ function screenSettings() {
         <div class="settings-row" data-action="go-profile" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.sparkle(18)}</span><span>${esc(T('profileTitle'))}</span></span><span class="row-end"><span class="value">${esc(s.name || T('onboardNamePlaceholder'))}</span>${I.arrow(15)}</span></div>
         <div class="settings-row" data-action="go-voice" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.volume(18)}</span><span>${T('voice')}</span></span><span class="row-end"><span class="value">${esc(speech.voiceLabel())}</span>${I.arrow(15)}</span></div>
         <div class="settings-row" data-action="go-theme" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.palette(18)}</span><span>${T('appearance') || 'Appearance'}</span></span><span class="row-end"><span class="value">${themeLabel(s.theme || 'system')}</span>${I.arrow(15)}</span></div>
+        <div class="settings-row" data-action="go-timing" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.bell(18)}</span><span>${esc(T('headsUpTitle'))}</span></span><span class="row-end"><span class="value">${esc(Number(s.headsUpMinutes) ? T('headsUpMinutes', s.headsUpMinutes) : T('headsUpOff'))}</span>${I.arrow(15)}</span></div>
         <div class="settings-row" data-action="go-language" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.globe(18)}</span><span>${T('language')}</span></span><span class="row-end"><span class="value">${LANGUAGES[s.lang || 'en'] || 'English'}</span>${I.arrow(15)}</span></div>
         <div class="settings-row" data-action="go-permissions" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.shield(18)}</span><span>${T('permissions')}</span></span><span class="row-end"><span class="value">${T('manage')}</span>${I.arrow(15)}</span></div>
         <div class="settings-row" data-action="go-about" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.info(18)}</span><span>${T('aboutRecall')}</span></span><span class="row-end"><span class="value">${I.arrow(15)}</span></span></div>
@@ -5152,6 +5249,10 @@ function screenTiming() {
       </div>
       <div class="screen-scroll" style="padding-top:8px;">
         ${choiceListHTML(opts)}
+        <div class="section-title mt-32">${esc(T('headsUpTitle'))}</div>
+        <div class="chip-row tight" style="margin-top:12px;">
+          ${[0, 10, 15, 20, 30].map(n => `<button class="chip${Number(s.headsUpMinutes) === n ? ' selected' : ''}" data-action="pick-headsup-default" data-mins="${n}">${esc(n ? T('headsUpMinutes', n) : T('headsUpOff'))}</button>`).join('')}
+        </div>
       </div>
     </div>` };
 }
@@ -5717,8 +5818,15 @@ function openActive(r, opts = {}) {
     }, 350);
   };
 
+  activeSpeechStartedAt = Date.now();
+  activeNativeSpeech = !!opts.nativeSpeaking;
   if (opts.nativeSpeaking) {
-    // RecallAlarmService is already speaking this reminder natively at 0ms; wait for alarmSpeechDone event
+    // Native speech is underway. If it ends almost immediately, the voice did not play.
+    setTimeout(() => {
+      if (!active || String(active.id) !== String(r.id) || !activeNativeSpeech) return;
+      activeNativeSpeech = false;
+      speech.say(speech.dueLine(fmtTime(r.when), r.task), true, () => startListeningAfterSpeech(), { overrideAudio: true, skipEarcon: true });
+    }, 12000);
     return;
   }
 
@@ -5772,9 +5880,9 @@ function openCreateMenuSheet() {
     const act = opt.dataset.createAction;
     el.remove();
     if (act === 'reminder') {
-      if (state.settings.defaultTiming === 'In 30 minutes') creating = { task: '', whenDay: 'Today', alert: 'In 30 minutes', pickedWhen: null, pickedWhenISO: null, pickedAlert: null, repeat: 'Never', customDays: [], editId: null, voiceClip: null };
-      else if (state.settings.defaultTiming === 'In 1 hour') creating = { task: '', whenDay: 'Today', alert: 'In 1 hour', pickedWhen: null, pickedWhenISO: null, pickedAlert: null, repeat: 'Never', customDays: [], editId: null, voiceClip: null };
-      else creating = { task: '', whenDay: 'Today', alert: 'In 30 minutes', pickedWhen: null, pickedWhenISO: null, pickedAlert: null, repeat: 'Never', customDays: [], editId: null, voiceClip: null };
+      if (state.settings.defaultTiming === 'In 30 minutes') creating = { task: '', whenDay: 'Today', alert: 'In 30 minutes', pickedWhen: null, pickedWhenISO: null, pickedAlert: null, repeat: 'Never', customDays: [], editId: null, voiceClip: null, headsUpMinutes: state.settings.headsUpMinutes };
+      else if (state.settings.defaultTiming === 'In 1 hour') creating = { task: '', whenDay: 'Today', alert: 'In 1 hour', pickedWhen: null, pickedWhenISO: null, pickedAlert: null, repeat: 'Never', customDays: [], editId: null, voiceClip: null, headsUpMinutes: state.settings.headsUpMinutes };
+      else creating = { task: '', whenDay: 'Today', alert: 'In 30 minutes', pickedWhen: null, pickedWhenISO: null, pickedAlert: null, repeat: 'Never', customDays: [], editId: null, voiceClip: null, headsUpMinutes: state.settings.headsUpMinutes };
       nlpSuggestion = null;
       go('create');
     } else if (act === 'focus') {
@@ -6724,7 +6832,8 @@ function editReminder(id) {
     alert: r.remindLabel === 'At the time' ? 'Pick a time' : r.remindLabel,
     pickedAlert: r.remindLabel === 'At the time' ? d.getTime() : null,
     repeat: r.repeat, customDays: typeof r.repeat === 'object' ? r.repeat.days.slice() : [],
-    voiceClip: r.voiceClip || null
+    voiceClip: r.voiceClip || null,
+    headsUpMinutes: r.headsUpMinutes != null ? r.headsUpMinutes : state.settings.headsUpMinutes
   };
   go('create');
 }
@@ -6796,9 +6905,9 @@ screensEl.addEventListener('click', e => {
     back();
   }
   else if (a === 'go-new') {
-    if (state.settings.defaultTiming === 'In 30 minutes') creating = { task: '', whenDay: 'Today', alert: 'In 30 minutes', pickedWhen: null, pickedWhenISO: null, pickedAlert: null, repeat: 'Never', customDays: [], editId: null, voiceClip: null };
-    else if (state.settings.defaultTiming === 'In 1 hour') creating = { task: '', whenDay: 'Today', alert: 'In 1 hour', pickedWhen: null, pickedWhenISO: null, pickedAlert: null, repeat: 'Never', customDays: [], editId: null, voiceClip: null };
-    else creating = { task: '', whenDay: 'Today', alert: 'In 30 minutes', pickedWhen: null, pickedWhenISO: null, pickedAlert: null, repeat: 'Never', customDays: [], editId: null, voiceClip: null };
+    if (state.settings.defaultTiming === 'In 30 minutes') creating = { task: '', whenDay: 'Today', alert: 'In 30 minutes', pickedWhen: null, pickedWhenISO: null, pickedAlert: null, repeat: 'Never', customDays: [], editId: null, voiceClip: null, headsUpMinutes: state.settings.headsUpMinutes };
+    else if (state.settings.defaultTiming === 'In 1 hour') creating = { task: '', whenDay: 'Today', alert: 'In 1 hour', pickedWhen: null, pickedWhenISO: null, pickedAlert: null, repeat: 'Never', customDays: [], editId: null, voiceClip: null, headsUpMinutes: state.settings.headsUpMinutes };
+    else creating = { task: '', whenDay: 'Today', alert: 'In 30 minutes', pickedWhen: null, pickedWhenISO: null, pickedAlert: null, repeat: 'Never', customDays: [], editId: null, voiceClip: null, headsUpMinutes: state.settings.headsUpMinutes };
     nlpSuggestion = null;
     go('create');
   }
@@ -7086,6 +7195,29 @@ screensEl.addEventListener('click', e => {
     render();
     if (state.settings.voice) speech.say(speech.t('langConfirm'));
     toast(`Language set to ${LANGUAGES[el.dataset.lang]}.`);
+  }
+  else if (a === 'pick-headsup') {
+    creating.headsUpMinutes = Number(el.dataset.mins) || 0;
+    render();
+  }
+  else if (a === 'pick-headsup-default') {
+    state.settings.headsUpMinutes = Number(el.dataset.mins) || 0;
+    save();
+    syncAllNativeReminders();
+    render();
+  }
+  else if (a === 'reflect-span') {
+    reflectSpan = el.dataset.span || 'week';
+    reflectOffset = 0;
+    render();
+  }
+  else if (a === 'reflect-earlier') {
+    reflectOffset -= 1;
+    render();
+  }
+  else if (a === 'reflect-later') {
+    if (reflectOffset < 0) reflectOffset += 1;
+    render();
   }
   else if (a === 'pick-timing') {
     state.settings.defaultTiming = el.dataset.timing; save(); back();
@@ -7455,6 +7587,7 @@ function startSplash() {
     setTimeout(() => {
       splash.remove();
       maybeAskPermissions();
+      warmPackedVoice(state.settings.personality || 'warm');
     }, 280);
   }, hold);
 }
@@ -7471,7 +7604,8 @@ function openWakeVoiceCapture() {
     repeat: 'Never',
     customDays: [],
     editId: null,
-    voiceClip: null
+    voiceClip: null,
+    headsUpMinutes: state.settings.headsUpMinutes
   };
   nlpSuggestion = null;
   go('create');
@@ -7512,6 +7646,14 @@ if (window.Capacitor?.Plugins?.RecallAlarm) {
       alarmPlugin.addListener('alarmSpeechDone', data => {
         const reminderId = data?.reminderId;
         if (active && (!reminderId || String(active.id) === String(reminderId))) {
+          const spokeTooBriefly = activeNativeSpeech && (Date.now() - activeSpeechStartedAt < 900);
+          activeNativeSpeech = false;
+          if (spokeTooBriefly) {
+            speech.say(speech.dueLine(fmtTime(active.when), active.task), true, () => {
+              if (active) startActiveVoiceListener(active);
+            }, { overrideAudio: true, skipEarcon: true });
+            return;
+          }
           setTimeout(() => {
             if (active && (!reminderId || String(active.id) === String(reminderId))) {
               startActiveVoiceListener(active);
@@ -7577,6 +7719,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
   tick();
   refreshNativePermissions();
+  warmPackedVoice(state.settings.personality || 'warm');
   if (!active && !document.querySelector('#overlays > *')) render();
 });
 if (window.Capacitor?.Plugins?.App?.addListener) {

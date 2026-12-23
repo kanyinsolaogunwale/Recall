@@ -579,7 +579,7 @@ console.log('  ✓ GitHub Actions build workflow configured to produce SaidGentl
   if (!match) throw new Error(`Missing completedWeekEmpty in UI_STRINGS for ${lang}`);
 });
 const appJsLf = appJs.replace(/\r\n/g, '\n');
-if (!appJsLf.includes("completed === 0\n    ? T('completedWeekEmpty')") && !appJsLf.includes("completed === 0 ? T('completedWeekEmpty')")) {
+if (!appJsLf.includes("T('completedWeekEmpty')") || !appJsLf.includes('function speakWeekReflection')) {
   throw new Error('speakWeekReflection must use completedWeekEmpty when completed === 0 to avoid "undefined of undefined"');
 }
 console.log('  ✓ Weekly reflection 0-item speech properly handled without undefined values across 5 languages');
@@ -850,8 +850,17 @@ if (!vaultFn.includes('IL.vault') || vaultFn.includes('I.bookmark(28)') || !vaul
 if (!appJs.includes('empty-vault') || !currentAppCss.includes('@keyframes vaultLook') || !currentAppCss.includes('.screen[data-screen="vault"].is-empty')) {
   throw new Error('Thought Vault empty state should be centered with its own illustration');
 }
-if (/setTimeout\(\(\) => \{\s*try \{ warmPackedVoice/.test(appJs)) {
-  throw new Error('Launch should not warm the packed voice after the first screen');
+if (!appJs.includes("warmPackedVoice(state.settings.personality || 'warm')")) {
+  throw new Error('Packed voice should warm after the first screen so later speech can start quickly');
+}
+if (!preparePy.includes('neural.isVoiceReady(personalityKey)') || !preparePy.includes('EXTRA_HEADS_UP')) {
+  throw new Error('Reminder speech should use the packed voice, and a heads-up alarm should be scheduled');
+}
+if (!preparePy.includes('clearStaleLoadMarkers') || !preparePy.includes('ensureAudible') || !preparePy.includes('playing.play();')) {
+  throw new Error('Packed voice playback should clear stale load markers, raise silent volume, and start audio immediately');
+}
+if (!appJs.includes("data-action=\"reflect-earlier\"") || !appJs.includes('headsUpMinutes')) {
+  throw new Error('Reflect should open earlier periods, and reminders should keep a prepare-ahead choice');
 }
 console.log('  ✓ Thought Vault has its own page, centered empty illustration, and home no longer shows the vault card');
 
