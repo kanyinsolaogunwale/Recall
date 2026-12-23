@@ -9,35 +9,44 @@ const WAKE_OPEN = 'Open ' + APP_NAME;
 
 /* ---------- icons ---------- */
 /* I.* comes from reicon-icons.js, real Reicon artwork (https://reicon.dev, MIT).
-   The empty-state seeker is a custom illustration, kept here. */
+   Empty states and onboarding use original flat illustrations with ink outlines. */
+const ILL = {
+  ink: '#241C19',
+  clay: '#C4624E',
+  deep: '#8E3F34',
+  blush: '#F3D7CF',
+  cream: '#FBF6F1',
+  skin: '#E8B48A',
+  sage: '#7D9A78',
+  ochre: '#E0B15C',
+  paper: '#F7F1EA'
+};
+const illStroke = `stroke="${ILL.ink}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"`;
 const IL = {
-  seeker: `<svg class="empty-seeker" width="128" height="128" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <ellipse cx="78" cy="149" rx="32" ry="4.5" fill="var(--accent-soft)"/>
-    <g class="seeker-body">
-      <ellipse cx="64" cy="138" rx="8" ry="4.5" fill="var(--accent)"/>
-      <ellipse cx="86" cy="138" rx="8" ry="4.5" fill="var(--accent)"/>
-      <path d="M54 96c0-8 8-14 22-14s22 6 22 14v22c0 10-9 16-22 16s-22-6-22-16V96z" fill="var(--accent)"/>
-      <path d="M56 104c-7 3-11 9-9 15" stroke="var(--accent)" stroke-width="7.5" stroke-linecap="round"/>
-      <g class="seeker-head">
-        <circle cx="76" cy="58" r="24" fill="var(--accent)"/>
-        <path class="seeker-brow" d="M63 48c3-2.6 7.6-2.4 10.4.4" stroke="var(--on-accent)" stroke-width="2.2" stroke-linecap="round"/>
-        <path class="seeker-brow seeker-brow-r" d="M80 47c3.4-2 7.8-1 10.2 2" stroke="var(--on-accent)" stroke-width="2.2" stroke-linecap="round"/>
-        <g class="seeker-eyes">
-          <ellipse cx="68" cy="58" rx="3.6" ry="4.4" fill="var(--on-accent)"/>
-          <ellipse cx="85" cy="58" rx="3.6" ry="4.4" fill="var(--on-accent)"/>
-          <circle cx="69.3" cy="56.8" r="1.35" fill="var(--accent)"/>
-          <circle cx="86.3" cy="56.8" r="1.35" fill="var(--accent)"/>
-        </g>
-        <path d="M70 70c2.4.8 6.2.8 8.6 0" stroke="var(--on-accent)" stroke-width="2.2" stroke-linecap="round"/>
-      </g>
-      <g class="seeker-glass">
-        <path d="M94 100c8-2 16-8 22-16" stroke="var(--accent)" stroke-width="7.5" stroke-linecap="round"/>
-        <circle cx="118" cy="82" r="5" fill="var(--accent)"/>
-        <circle cx="128" cy="62" r="14" fill="var(--surface)" stroke="var(--ink)" stroke-width="3"/>
-        <path d="M128 76v12" stroke="var(--ink)" stroke-width="3.6" stroke-linecap="round"/>
-        <path d="M121.5 56c2.6-2.2 6.4-2.8 9.6-1.4" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round" opacity=".4"/>
-      </g>
-    </g>
+  seeker: `<svg class="empty-ill empty-seeker" width="260" height="196" viewBox="0 0 260 196" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <ellipse cx="130" cy="184" rx="96" ry="7" fill="${ILL.blush}"/>
+    <path d="M18 178h224" ${illStroke}/>
+    <circle cx="42" cy="46" r="16" fill="${ILL.ochre}" ${illStroke}/>
+    <path d="M196 28c18-10 40 2 40 20 0 14-12 24-26 22" fill="${ILL.sage}" ${illStroke}/>
+    <path d="M78 96c-18 4-30-4-34-18" stroke="${ILL.sage}" stroke-width="12" stroke-linecap="round"/>
+    <path d="M86 118h22v52H78c0-18 2-36 8-52z" fill="${ILL.deep}" ${illStroke}/>
+    <path d="M112 118h24l8 52h-30z" fill="${ILL.ink}" ${illStroke}/>
+    <path d="M70 168h36c5 0 8 3 8 7v3H66c0-6 2-10 4-10z" fill="${ILL.clay}" ${illStroke}/>
+    <path d="M112 168h40c6 0 10 3 10 8v2h-52c0-6 1-10 2-10z" fill="${ILL.clay}" ${illStroke}/>
+    <path d="M74 78c-4-8 2-16 12-16h36c12 0 20 8 20 18v42H78c-6 0-10-6-8-14z" fill="${ILL.clay}" ${illStroke}/>
+    <path d="M78 86c-14 10-18 26-12 40" stroke="${ILL.skin}" stroke-width="11" stroke-linecap="round"/>
+    <circle cx="66" cy="128" r="6.5" fill="${ILL.skin}" ${illStroke}/>
+    <path d="M142 92c18 4 28 14 34 28" stroke="${ILL.skin}" stroke-width="11" stroke-linecap="round"/>
+    <circle cx="178" cy="122" r="7" fill="${ILL.skin}" ${illStroke}/>
+    <circle cx="104" cy="48" r="24" fill="${ILL.skin}" ${illStroke}/>
+    <path d="M82 46c2-18 14-30 28-28 14 2 22 14 22 28-8-6-16-6-24-2-8 3-16 4-26 2z" fill="${ILL.ink}"/>
+    <circle cx="96" cy="50" r="2.2" fill="${ILL.ink}"/>
+    <circle cx="114" cy="50" r="2.2" fill="${ILL.ink}"/>
+    <path d="M98 60c4 3 10 3 14 0" ${illStroke}/>
+    <path d="M176 78h52v70h-52z" fill="${ILL.cream}" ${illStroke}/>
+    <path d="M188 96h28M188 110h28M188 124h18" stroke="${ILL.clay}" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M162 64c8 0 14 6 14 14" stroke="${ILL.clay}" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M168 54c12 1 22 10 22 22" stroke="${ILL.clay}" stroke-width="3.2" stroke-linecap="round"/>
   </svg>`,
   binoculars: '',
   /* the icon set's plus is a hairline cross that disappears at button sizes,
@@ -45,40 +54,110 @@ const IL = {
   plus: s => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5.4v13.2M5.4 12h13.2"/></svg>`
 };
 IL.binoculars = IL.seeker;
-/* Empty Thought Vault: the same clay character looking into an open keepsake box. */
-IL.vault = `<svg class="empty-vault" width="128" height="128" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <ellipse cx="80" cy="149" rx="36" ry="4.5" fill="var(--accent-soft)"/>
-    <g class="vault-box">
-      <path d="M86 108h46l-6 28H92z" fill="var(--accent)"/>
-      <path d="M90 112h38l-4 20H94z" fill="var(--surface)"/>
-      <path d="M84 104h50l4 8H80z" fill="var(--accent)"/>
-      <path class="vault-lid" d="M86 78h46l6 26H80z" fill="var(--accent)"/>
-      <path d="M92 84h34l3 14H89z" fill="var(--surface)" opacity=".55"/>
-    </g>
-    <g class="vault-body">
-      <ellipse cx="52" cy="138" rx="8" ry="4.5" fill="var(--accent)"/>
-      <ellipse cx="72" cy="138" rx="8" ry="4.5" fill="var(--accent)"/>
-      <path d="M42 96c0-8 8-14 22-14s22 6 22 14v22c0 10-9 16-22 16s-22-6-22-16V96z" fill="var(--accent)"/>
-      <path class="vault-arm" d="M84 108c8 2 14 8 16 16" stroke="var(--accent)" stroke-width="7.5" stroke-linecap="round"/>
-      <g class="vault-head">
-        <circle cx="64" cy="58" r="24" fill="var(--accent)"/>
-        <path d="M51 48c3-2.6 7.6-2.4 10.4.4" stroke="var(--on-accent)" stroke-width="2.2" stroke-linecap="round"/>
-        <path d="M68 47c3.4-2 7.8-1 10.2 2" stroke="var(--on-accent)" stroke-width="2.2" stroke-linecap="round"/>
-        <g class="vault-eyes">
-          <ellipse cx="56" cy="58" rx="3.6" ry="4.4" fill="var(--on-accent)"/>
-          <ellipse cx="73" cy="58" rx="3.6" ry="4.4" fill="var(--on-accent)"/>
-          <circle cx="57.4" cy="59.4" r="1.35" fill="var(--accent)"/>
-          <circle cx="74.4" cy="59.4" r="1.35" fill="var(--accent)"/>
-        </g>
-        <path d="M58 70c2.4.8 6.2.8 8.6 0" stroke="var(--on-accent)" stroke-width="2.2" stroke-linecap="round"/>
-      </g>
-    </g>
-    <g class="vault-thoughts">
-      <circle cx="118" cy="62" r="3.2" fill="var(--accent)" opacity=".55"/>
-      <circle cx="128" cy="50" r="4.4" fill="var(--accent)" opacity=".38"/>
-      <circle cx="136" cy="36" r="5.6" fill="var(--accent)" opacity=".22"/>
-    </g>
+IL.vault = `<svg class="empty-ill empty-vault" width="260" height="196" viewBox="0 0 260 196" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <ellipse cx="130" cy="184" rx="96" ry="7" fill="${ILL.blush}"/>
+    <path d="M18 178h224" ${illStroke}/>
+    <circle cx="38" cy="44" r="15" fill="${ILL.ochre}" ${illStroke}/>
+    <path d="M214 34c14-8 30 2 30 16 0 12-10 20-22 20" fill="${ILL.sage}" ${illStroke}/>
+    <path d="M148 102h78l-8 66h-64z" fill="${ILL.clay}" ${illStroke}/>
+    <path d="M158 114h58l-5 42h-48z" fill="${ILL.cream}" ${illStroke}/>
+    <path d="M140 90h94l6 16h-106z" fill="${ILL.deep}" ${illStroke}/>
+    <path d="M172 128h28v12h-28z" fill="${ILL.blush}" ${illStroke}/>
+    <path d="M58 124h22v46H52c0-16 2-32 6-46z" fill="${ILL.ink}" ${illStroke}/>
+    <path d="M84 124h24l6 46H86z" fill="${ILL.deep}" ${illStroke}/>
+    <path d="M46 168h34c5 0 8 3 8 7v3H42c0-6 2-10 4-10z" fill="${ILL.clay}" ${illStroke}/>
+    <path d="M86 168h36c6 0 10 3 10 8v2H84c0-6 1-10 2-10z" fill="${ILL.clay}" ${illStroke}/>
+    <path d="M48 82c-4-8 2-16 12-16h34c12 0 20 8 20 18v44H52c-6 0-10-6-8-14z" fill="${ILL.sage}" ${illStroke}/>
+    <path d="M48 90c-12 10-14 26-8 40" stroke="${ILL.skin}" stroke-width="11" stroke-linecap="round"/>
+    <circle cx="40" cy="132" r="6.5" fill="${ILL.skin}" ${illStroke}/>
+    <path d="M114 98c16 4 26 12 32 24" stroke="${ILL.skin}" stroke-width="11" stroke-linecap="round"/>
+    <circle cx="148" cy="124" r="7" fill="${ILL.skin}" ${illStroke}/>
+    <circle cx="82" cy="50" r="23" fill="${ILL.skin}" ${illStroke}/>
+    <path d="M61 48c2-16 13-28 26-26 13 1 21 13 21 26-8-5-16-5-22-2-8 3-16 3-25 2z" fill="${ILL.ink}"/>
+    <circle cx="74" cy="52" r="2.2" fill="${ILL.ink}"/>
+    <circle cx="90" cy="52" r="2.2" fill="${ILL.ink}"/>
+    <path d="M76 62c4 3 10 3 14 0" ${illStroke}/>
+    <path d="M168 48h42v30h-42z" fill="${ILL.cream}" ${illStroke}/>
+    <path d="M176 58h26M176 68h16" stroke="${ILL.clay}" stroke-width="3" stroke-linecap="round"/>
   </svg>`;
+IL.onboard = [
+  `<svg class="onboard-ill" width="280" height="210" viewBox="0 0 280 210" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <ellipse cx="140" cy="198" rx="104" ry="8" fill="${ILL.blush}"/>
+    <path d="M18 192h244" ${illStroke}/>
+    <circle cx="44" cy="48" r="17" fill="${ILL.ochre}" ${illStroke}/>
+    <path d="M214 30c18-10 40 2 40 20 0 14-12 24-26 22" fill="${ILL.sage}" ${illStroke}/>
+    <path d="M78 124h24v58H70c0-20 2-40 8-58z" fill="${ILL.deep}" ${illStroke}/>
+    <path d="M106 124h26l8 58h-32z" fill="${ILL.ink}" ${illStroke}/>
+    <path d="M62 180h38c5 0 8 3 8 8v2H58c0-6 2-10 4-10z" fill="${ILL.clay}" ${illStroke}/>
+    <path d="M108 180h42c6 0 10 3 10 8v2h-54c0-6 1-10 2-10z" fill="${ILL.clay}" ${illStroke}/>
+    <path d="M66 82c-4-8 2-16 12-16h40c12 0 22 8 22 20v42H70c-6 0-10-6-8-14z" fill="${ILL.clay}" ${illStroke}/>
+    <path d="M66 90c-14 10-18 28-12 44" stroke="${ILL.skin}" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="54" cy="136" r="7" fill="${ILL.skin}" ${illStroke}/>
+    <path d="M140 94c16-8 24-22 22-38" stroke="${ILL.skin}" stroke-width="12" stroke-linecap="round"/>
+    <path d="M154 28h26v44h-26z" fill="${ILL.ink}" ${illStroke}/>
+    <path d="M159 34h16v28h-16z" fill="${ILL.cream}"/>
+    <circle cx="167" cy="58" r="2" fill="${ILL.clay}"/>
+    <circle cx="160" cy="68" r="8" fill="${ILL.skin}" ${illStroke}/>
+    <circle cx="104" cy="50" r="26" fill="${ILL.skin}" ${illStroke}/>
+    <path d="M80 48c2-20 16-32 30-30 14 2 24 16 24 30-8-6-18-6-26-2-9 3-18 4-28 2z" fill="${ILL.ink}"/>
+    <circle cx="94" cy="52" r="2.4" fill="${ILL.ink}"/>
+    <circle cx="114" cy="52" r="2.4" fill="${ILL.ink}"/>
+    <path d="M96 64c5 4 12 4 17 0" ${illStroke}/>
+    <path d="M186 78c10 2 16 10 16 20" stroke="${ILL.clay}" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M194 64c16 2 28 14 28 30" stroke="${ILL.clay}" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M206 92h50v78h-50z" fill="${ILL.cream}" ${illStroke}/>
+    <path d="M218 112h28M218 128h28M218 144h18" stroke="${ILL.clay}" stroke-width="3.4" stroke-linecap="round"/>
+  </svg>`,
+  `<svg class="onboard-ill" width="280" height="210" viewBox="0 0 280 210" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <ellipse cx="140" cy="198" rx="104" ry="8" fill="${ILL.blush}"/>
+    <path d="M18 192h244" ${illStroke}/>
+    <circle cx="228" cy="52" r="26" fill="${ILL.cream}" ${illStroke}/>
+    <path d="M228 38v16l12 8" ${illStroke}/>
+    <path d="M36 70c-12 18-6 42 12 54" stroke="${ILL.ochre}" stroke-width="12" stroke-linecap="round"/>
+    <path d="M78 128h24v54H70c0-18 2-36 8-54z" fill="${ILL.ink}" ${illStroke}/>
+    <path d="M106 128h26l8 54h-32z" fill="${ILL.deep}" ${illStroke}/>
+    <path d="M62 180h38c5 0 8 3 8 8v2H58c0-6 2-10 4-10z" fill="${ILL.clay}" ${illStroke}/>
+    <path d="M108 180h42c6 0 10 3 10 8v2h-54c0-6 1-10 2-10z" fill="${ILL.clay}" ${illStroke}/>
+    <path d="M66 86c-4-8 2-16 12-16h38c12 0 22 8 22 20v42H70c-6 0-10-6-8-14z" fill="${ILL.sage}" ${illStroke}/>
+    <path d="M66 94c-14 10-16 28-10 42" stroke="${ILL.skin}" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="56" cy="138" r="7" fill="${ILL.skin}" ${illStroke}/>
+    <path d="M138 98c18 4 30 14 36 28" stroke="${ILL.skin}" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="176" cy="128" r="8" fill="${ILL.skin}" ${illStroke}/>
+    <circle cx="102" cy="52" r="25" fill="${ILL.skin}" ${illStroke}/>
+    <path d="M79 50c2-18 15-30 30-28 14 2 23 15 23 28-8-5-17-5-25-2-9 3-18 3-28 2z" fill="${ILL.ink}"/>
+    <circle cx="92" cy="54" r="2.4" fill="${ILL.ink}"/>
+    <circle cx="112" cy="54" r="2.4" fill="${ILL.ink}"/>
+    <path d="M94 66c5 4 12 4 17 0" ${illStroke}/>
+    <path d="M148 108c-10 4-14 14-12 24" stroke="${ILL.clay}" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M140 96c-14 6-20 20-18 34" stroke="${ILL.clay}" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M176 104h72v58h-72z" fill="${ILL.clay}" ${illStroke}/>
+    <path d="M190 122h44M190 138h30" stroke="${ILL.cream}" stroke-width="3.4" stroke-linecap="round"/>
+  </svg>`,
+  `<svg class="onboard-ill" width="280" height="210" viewBox="0 0 280 210" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <ellipse cx="140" cy="198" rx="104" ry="8" fill="${ILL.blush}"/>
+    <path d="M18 192h244" ${illStroke}/>
+    <path d="M196 42c16-8 34 2 34 16" stroke="${ILL.sage}" stroke-width="12" stroke-linecap="round"/>
+    <path d="M178 78h78v92h-78z" fill="${ILL.cream}" ${illStroke}/>
+    <path d="M190 94h22v22h-22zM220 94h22v22h-22zM190 124h22v22h-22zM220 124h22v22h-22z" fill="${ILL.blush}" ${illStroke}/>
+    <path d="M194 103l6 6 10-12" stroke="${ILL.clay}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M52 126h24v56H44c0-20 2-38 8-56z" fill="${ILL.deep}" ${illStroke}/>
+    <path d="M80 126h26l8 56H82z" fill="${ILL.ink}" ${illStroke}/>
+    <path d="M36 180h38c5 0 8 3 8 8v2H32c0-6 2-10 4-10z" fill="${ILL.clay}" ${illStroke}/>
+    <path d="M82 180h42c6 0 10 3 10 8v2H80c0-6 1-10 2-10z" fill="${ILL.clay}" ${illStroke}/>
+    <path d="M42 84c-4-8 2-16 12-16h38c12 0 22 8 22 20v42H46c-6 0-10-6-8-14z" fill="${ILL.clay}" ${illStroke}/>
+    <path d="M42 92c-14 10-16 28-10 42" stroke="${ILL.skin}" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="32" cy="136" r="7" fill="${ILL.skin}" ${illStroke}/>
+    <path d="M114 100c16 2 26 8 32 20" stroke="${ILL.skin}" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="148" cy="122" r="8" fill="${ILL.skin}" ${illStroke}/>
+    <circle cx="78" cy="52" r="25" fill="${ILL.skin}" ${illStroke}/>
+    <path d="M55 50c2-18 14-30 28-28 13 2 22 14 22 28-8-5-16-5-24-2-8 3-16 3-26 2z" fill="${ILL.ink}"/>
+    <circle cx="68" cy="54" r="2.3" fill="${ILL.ink}"/>
+    <circle cx="86" cy="54" r="2.3" fill="${ILL.ink}"/>
+    <path d="M70 66c4 3 11 3 15 0" ${illStroke}/>
+    <path d="M132 100h46v34h-46z" fill="${ILL.ochre}" ${illStroke}/>
+    <path d="M140 112h26M140 122h16" stroke="${ILL.ink}" stroke-width="3" stroke-linecap="round"/>
+  </svg>`
+];
 
 /* App seal: a reminder card written in sound waves. */
 function brandSeal(size) {
@@ -131,16 +210,20 @@ const RANGES = { 'In 30 minutes': 30 * 6e4, 'In 1 hour': 60 * 6e4 };
 
 /* ---------- state ---------- */
 const defaults = () => ({
-  settings: { name: 'Kanyinsola', voice: true, personality: 'warm', lang: 'en', pace: 'normal', theme: 'system', themeExplicit: false, fontStyle: 'default', fontStep: 1, defaultTiming: 'At the time', notifications: false, seenBanner: false, seenPermissionPrompt: false },
+  settings: { name: 'Kanyinsola', voice: true, personality: 'warm', lang: 'en', pace: 'normal', theme: 'system', themeExplicit: false, fontStyle: 'default', fontStep: 1, defaultTiming: 'At the time', notifications: false, seenBanner: false, seenPermissionPrompt: false, seenOnboarding: false },
   reminders: [],
   thoughts: [],
   log: [],
   activeId: null
 });
 let state = defaults();
+let hadSavedState = false;
+let savedOnboarding;
 try {
   const saved = JSON.parse(localStorage.getItem(LS_KEY));
   if (saved && saved.settings) {
+    hadSavedState = true;
+    savedOnboarding = saved.settings.seenOnboarding;
     state = Object.assign(defaults(), saved);
     if (!Array.isArray(state.thoughts)) state.thoughts = [];
     if (!saved.settings.themeExplicit) {
@@ -149,6 +232,9 @@ try {
   }
 } catch (e) {}
 state.settings = Object.assign(defaults().settings, state.settings);
+if (hadSavedState && savedOnboarding !== true && savedOnboarding !== false) {
+  state.settings.seenOnboarding = true;
+}
 if (state.settings.theme !== 'light' && state.settings.theme !== 'dark' && state.settings.theme !== 'system') {
   state.settings.theme = 'system';
 }
@@ -385,6 +471,17 @@ const UI_STRINGS = {
     tomorrow: 'Tomorrow',
     emptyTitle: 'Nothing planned yet.',
     emptySub: 'Add something you want SaidGently to remember.',
+    splashLine: 'A reminder, spoken once.',
+    onboardSkip: 'Skip',
+    onboardBack: 'Back',
+    onboardNext: 'Next',
+    onboardStart: 'Get started',
+    onboard1Title: 'Say it once',
+    onboard1Body: 'Tell SaidGently what you want to remember. Speak it, or type it.',
+    onboard2Title: 'Hear it gently',
+    onboard2Body: 'At the time you chose, SaidGently says the reminder in a calm voice.',
+    onboard3Title: 'Keep what matters',
+    onboard3Body: 'Save a thought for later, and look back on your week when you want.',
     addReminder: 'Add reminder',
     addReminderDesc: 'Spoken nudge at the exact moment you need it',
     startFocus: 'Start Focus',
@@ -614,6 +711,17 @@ const UI_STRINGS = {
     tomorrow: 'Mañana',
     emptyTitle: 'Nada planeado aún.',
     emptySub: 'Añade algo que quieras que SaidGently recuerde.',
+    splashLine: 'Un recordatorio, dicho una vez.',
+    onboardSkip: 'Saltar',
+    onboardBack: 'Atrás',
+    onboardNext: 'Siguiente',
+    onboardStart: 'Empezar',
+    onboard1Title: 'Dilo una vez',
+    onboard1Body: 'Cuéntale a SaidGently lo que quieres recordar. Habla o escríbelo.',
+    onboard2Title: 'Escúchalo con calma',
+    onboard2Body: 'A la hora que elegiste, SaidGently dice el recordatorio con una voz serena.',
+    onboard3Title: 'Guarda lo que importa',
+    onboard3Body: 'Guarda un pensamiento para después y mira tu semana cuando quieras.',
     addReminder: 'Añadir recordatorio',
     addReminderDesc: 'Aviso hablado en el momento exacto que lo necesitas',
     startFocus: 'Iniciar Enfoque',
@@ -843,6 +951,17 @@ const UI_STRINGS = {
     tomorrow: 'Demain',
     emptyTitle: 'Rien de prévu pour l’instant.',
     emptySub: 'Ajoutez ce que vous souhaitez que SaidGently vous rappelle.',
+    splashLine: 'Un rappel, dit une fois.',
+    onboardSkip: 'Passer',
+    onboardBack: 'Retour',
+    onboardNext: 'Suivant',
+    onboardStart: 'Commencer',
+    onboard1Title: 'Dites-le une fois',
+    onboard1Body: 'Dites à SaidGently ce que vous voulez retenir. Parlez, ou écrivez-le.',
+    onboard2Title: 'Entendez-le doucement',
+    onboard2Body: 'À l\'heure choisie, SaidGently dit le rappel d\'une voix calme.',
+    onboard3Title: 'Gardez ce qui compte',
+    onboard3Body: 'Gardez une pensée pour plus tard, et revoyez votre semaine quand vous voulez.',
     addReminder: 'Ajouter un rappel',
     addReminderDesc: 'Rappel vocal au moment précis où vous en avez besoin',
     startFocus: 'Démarrer Concentration',
@@ -1072,6 +1191,17 @@ const UI_STRINGS = {
     tomorrow: 'Morgen',
     emptyTitle: 'Noch nichts geplant.',
     emptySub: 'Füge etwas hinzu, an das SaidGently dich erinnern soll.',
+    splashLine: 'Eine Erinnerung, einmal gesagt.',
+    onboardSkip: 'Überspringen',
+    onboardBack: 'Zurück',
+    onboardNext: 'Weiter',
+    onboardStart: 'Loslegen',
+    onboard1Title: 'Sag es einmal',
+    onboard1Body: 'Sag SaidGently, woran du dich erinnern willst. Sprich es, oder tippe es.',
+    onboard2Title: 'Hör es sanft',
+    onboard2Body: 'Zur gewählten Zeit sagt SaidGently die Erinnerung mit ruhiger Stimme.',
+    onboard3Title: 'Behalte, was zählt',
+    onboard3Body: 'Speichere einen Gedanken für später und sieh dir deine Woche an, wann du willst.',
     addReminder: 'Erinnerung hinzufügen',
     addReminderDesc: 'Gesprochener Hinweis genau dann, wenn du ihn brauchst',
     startFocus: 'Fokus starten',
@@ -1301,6 +1431,17 @@ const UI_STRINGS = {
     tomorrow: 'Amanhã',
     emptyTitle: 'Nada planejado ainda.',
     emptySub: 'Adicione algo que você queira que o SaidGently lembre.',
+    splashLine: 'Um lembrete, dito uma vez.',
+    onboardSkip: 'Pular',
+    onboardBack: 'Voltar',
+    onboardNext: 'Próximo',
+    onboardStart: 'Começar',
+    onboard1Title: 'Diga uma vez',
+    onboard1Body: 'Conte ao SaidGently o que você quer lembrar. Fale, ou digite.',
+    onboard2Title: 'Ouça com calma',
+    onboard2Body: 'No horário que você escolheu, o SaidGently diz o lembrete com uma voz serena.',
+    onboard3Title: 'Guarde o que importa',
+    onboard3Body: 'Guarde um pensamento para depois e veja sua semana quando quiser.',
     addReminder: 'Adicionar lembrete',
     addReminderDesc: 'Aviso falado no momento exato em que você precisa',
     startFocus: 'Iniciar Foco',
@@ -4214,6 +4355,50 @@ function resetTo(name, data = {}) {
 /* ============================================================
    SCREEN: HOME
    ============================================================ */
+function screenOnboarding() {
+  const step = Math.max(0, Math.min(2, Number(navStack[navStack.length - 1]?.data?.step) || 0));
+  const titles = [T('onboard1Title'), T('onboard2Title'), T('onboard3Title')];
+  const bodies = [T('onboard1Body'), T('onboard2Body'), T('onboard3Body')];
+  const dots = [0, 1, 2].map(i => `<span class="onboard-dot${i === step ? ' on' : ''}"></span>`).join('');
+  const last = step === 2;
+  return { label: 'onboarding', html: `
+    <div class="screen onboard-screen" data-screen="onboarding">
+      <div class="onboard-top">
+        <span class="brand-lockup">${brandSeal(26)}<span class="wordmark">SaidGently</span></span>
+        <button class="onboard-skip" data-action="onboard-skip">${esc(T('onboardSkip'))}</button>
+      </div>
+      <div class="onboard-body">
+        <div class="ill-plate">${IL.onboard[step]}</div>
+        <h1 class="onboard-title">${esc(titles[step])}</h1>
+        <p class="onboard-copy">${esc(bodies[step])}</p>
+      </div>
+      <div class="onboard-foot">
+        <div class="onboard-dots" aria-hidden="true">${dots}</div>
+        <div class="onboard-actions">
+          ${step > 0 ? `<button class="btn ghost" data-action="onboard-back">${esc(T('onboardBack'))}</button>` : '<span></span>'}
+          <button class="btn primary" data-action="${last ? 'onboard-done' : 'onboard-next'}">${esc(last ? T('onboardStart') : T('onboardNext'))}</button>
+        </div>
+      </div>
+    </div>` };
+}
+
+function finishOnboarding() {
+  state.settings.seenOnboarding = true;
+  save();
+  navStack = [{ name: 'home', data: {} }];
+  render('back');
+  historyRoot();
+  maybeAskPermissions();
+}
+
+function maybeAskPermissions() {
+  if (document.getElementById('bootSplash')) return;
+  if (!state.settings.seenOnboarding) return;
+  if (!state.settings.seenPermissionPrompt && (!('Notification' in window) || Notification.permission !== 'granted')) {
+    openPermissionPromptSheet();
+  }
+}
+
 function screenVault() {
   const thoughts = Array.isArray(state.thoughts) ? state.thoughts : [];
   const items = thoughts.map(th => `
@@ -4228,7 +4413,7 @@ function screenVault() {
   const empty = !thoughts.length;
   const body = empty
     ? `<div class="empty-state vault-empty">
-        <span class="empty-ic">${IL.vault}</span>
+            <span class="empty-ic"><span class="ill-plate">${IL.vault}</span></span>
         <div class="big">${esc(T('vaultEmpty') || 'Nothing saved here yet.')}</div>
         <div class="small">${esc(T('vaultHint') || 'Save a thought from a new reminder and it will wait here.')}</div>
       </div>`
@@ -4258,7 +4443,7 @@ function screenHome() {
           <div class="greeting" style="margin-top:6px;">${greeting()}, ${esc(st.name)}</div>
           <div class="date-line">${new Date(now).toLocaleDateString(langBcp, { weekday: 'long', month: 'long', day: 'numeric' })}</div>
           <div class="empty-state">
-            <span class="empty-ic">${IL.seeker}</span>
+            <span class="empty-ic"><span class="ill-plate">${IL.seeker}</span></span>
             <div class="big">${T('emptyTitle')}</div>
             <div class="small">${T('emptySub')}</div>
             <button class="btn primary empty-btn" data-action="go-new">${IL.plus(16)}<span>${T('addReminder')}</span></button>
@@ -5491,6 +5676,7 @@ function updateBottomNav() {
                             curName === 'timing' ||
                             curName === 'about' ||
                             curName === 'permissions' ||
+                            curName === 'onboarding' ||
                             curName === 'active' ||
                             !!active;
 
@@ -5593,6 +5779,7 @@ function render(dir = 'push') {
   else if (cur.name === 'timing') body = screenTiming();
   else if (cur.name === 'about') body = screenAbout();
   else if (cur.name === 'permissions') body = screenPermissions();
+  else if (cur.name === 'onboarding') body = screenOnboarding();
   else body = screenHome();
   screensEl.innerHTML = `<div class="screen-wrap">` + body.html + `</div>`;
   const sc = screensEl.querySelector('.screen');
@@ -6389,7 +6576,17 @@ screensEl.addEventListener('click', e => {
   // while active takeover is open, only its own controls respond
   const takeoverAllowed = ['complete', 'snooze', 'not-today'];
   if (active && !takeoverAllowed.includes(a)) return;
-  if (a === 'go-new') {
+  if (a === 'onboard-next' || a === 'onboard-back') {
+    const cur = navStack[navStack.length - 1];
+    const step = Math.max(0, Math.min(2, Number(cur?.data?.step) || 0));
+    const next = a === 'onboard-next' ? Math.min(2, step + 1) : Math.max(0, step - 1);
+    navStack[navStack.length - 1] = { name: 'onboarding', data: { step: next } };
+    render(a === 'onboard-back' ? 'back' : 'push');
+  }
+  else if (a === 'onboard-skip' || a === 'onboard-done') {
+    finishOnboarding();
+  }
+  else if (a === 'go-new') {
     if (state.settings.defaultTiming === 'In 30 minutes') creating = { task: '', whenDay: 'Today', alert: 'In 30 minutes', pickedWhen: null, pickedWhenISO: null, pickedAlert: null, repeat: 'Never', customDays: [], editId: null, voiceClip: null };
     else if (state.settings.defaultTiming === 'In 1 hour') creating = { task: '', whenDay: 'Today', alert: 'In 1 hour', pickedWhen: null, pickedWhenISO: null, pickedAlert: null, repeat: 'Never', customDays: [], editId: null, voiceClip: null };
     else creating = { task: '', whenDay: 'Today', alert: 'In 30 minutes', pickedWhen: null, pickedWhenISO: null, pickedAlert: null, repeat: 'Never', customDays: [], editId: null, voiceClip: null };
@@ -7013,10 +7210,36 @@ try {
       active = null;
     }
   }
+  if (!state.settings.seenOnboarding && !active) {
+    navStack = [{ name: 'onboarding', data: { step: 0 } }];
+  }
   render();
   syncKeyboard();
+  startSplash();
 } catch (e) {
   try { render(); } catch (e2) {}
+}
+
+function startSplash() {
+  let splash = document.getElementById('bootSplash');
+  if (!splash) {
+    splash = document.createElement('div');
+    splash.id = 'bootSplash';
+    splash.className = 'splash-screen';
+    splash.innerHTML = `${brandSeal(88)}<div class="splash-name">SaidGently</div><div class="splash-line">${esc(T('splashLine') || 'A reminder, spoken once.')}</div>`;
+    document.getElementById('device')?.appendChild(splash);
+  } else {
+    const line = splash.querySelector('.splash-line');
+    if (line) line.textContent = T('splashLine') || 'A reminder, spoken once.';
+  }
+  const hold = active ? 400 : 1400;
+  setTimeout(() => {
+    splash.classList.add('leaving');
+    setTimeout(() => {
+      splash.remove();
+      maybeAskPermissions();
+    }, 280);
+  }, hold);
 }
 
 function openWakeVoiceCapture() {
@@ -7131,12 +7354,8 @@ if (window.Capacitor?.Plugins?.LocalNotifications) {
   } catch (e) {}
 }
 
-// First-time permission trigger: prompt new users gently on first opening
-setTimeout(() => {
-  if (!state.settings.seenPermissionPrompt && (!('Notification' in window) || Notification.permission !== 'granted')) {
-    openPermissionPromptSheet();
-  }
-}, 700);
+// First-time permission trigger waits until splash and onboarding are done.
+setTimeout(() => { maybeAskPermissions(); }, 1900);
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
   tick();

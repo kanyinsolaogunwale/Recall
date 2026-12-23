@@ -200,18 +200,21 @@ if (!appJs.includes('seenPermissionPrompt')) {
 console.log('  ✓ First-time onboarding permission trigger & dedicated Alerts & Phone Permissions page with "draw over apps" instructions verified');
 
 // 11. Test Empty Home Illustration & Spacing
-if (!appJs.includes('seeker:') || !appJs.includes('empty-seeker')) {
-  throw new Error('Empty-state seeker illustration not found in IL');
+if (!appJs.includes('seeker:') || !appJs.includes('empty-seeker') || !appJs.includes('empty-ill')) {
+  throw new Error('Empty-state illustration not found in IL');
 }
 if (!appJs.includes('IL.seeker') || appJs.includes('IL.zenBell')) {
-  throw new Error('Home empty state should use the seeker illustration');
+  throw new Error('Home empty state should use the illustrated empty scene');
+}
+if (!appJs.includes('IL.onboard') || !appJs.includes('function screenOnboarding(') || !appJs.includes('id="bootSplash"') && !fs.readFileSync('app/index.html', 'utf8').includes('id="bootSplash"')) {
+  throw new Error('Splash and onboarding screens are missing');
 }
 if (!currentAppCssCheck()) {
-  throw new Error('Seeker animation or reduced-motion fallback missing');
+  throw new Error('Illustration plate or reduced-motion fallback missing');
 }
 function currentAppCssCheck() {
   const css = fs.readFileSync('app/app.css', 'utf8');
-  return css.includes('@keyframes seekerLook') && css.includes('@keyframes seekerGlass') && css.includes('prefers-reduced-motion: reduce') && css.includes('.empty-seeker .seeker-body');
+  return css.includes('.ill-plate') && css.includes('.splash-screen') && css.includes('.onboard-screen') && css.includes('prefers-reduced-motion: reduce');
 }
 const currentAppCss = fs.readFileSync('app/app.css', 'utf8');
 const emptyBigMargin = currentAppCss.match(/\.empty-state \.big\{[^}]*margin-top:(\d+)px/);
@@ -225,7 +228,7 @@ if (!emptyBtnMargin || parseInt(emptyBtnMargin[1], 10) > 24) {
 if (!currentAppCss.includes('.screen-scroll.is-empty') || !currentAppCss.includes('margin:auto 0;')) {
   throw new Error('Empty state should be vertically and horizontally centered in screen-scroll');
 }
-console.log('  ✓ Empty-state seeker illustration, spacing, and centered layout verified');
+console.log('  ✓ Empty-state illustrations, splash, onboarding, spacing, and centered layout verified');
 
 // 12. Test UI Translation System (T helper & UI_STRINGS)
 if (!appJs.includes('const UI_STRINGS = {') || !appJs.includes('function T(key')) {
