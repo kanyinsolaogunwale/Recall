@@ -8,11 +8,11 @@ Open `brand/myngian-brand-guidelines.html` for the visual book. Use Download PDF
 
 Myngian. An old English word for remind, recall, or admonish. Written as one word. Domain `myngian.com`. Handle `@myngian`.
 
-The product keeps what you tell it, then brings it back when you need it. Most reminder brands use a checkmark and a loud color. Myngian uses a cream twin-fold M on a quiet clay squircle, so it reads as a kept reminder, not a score.
+The product keeps what you tell it, then brings it back when you need it. Most reminder brands use a checkmark and a loud color. Myngian uses a cream curly-wave M on a quiet clay squircle, so it reads as a spoken reminder, not a score.
 
 ## Mark
 
-A cream M with a second fold nested inside, on a Voice Clay squircle. The outer fold is what you tell the app. The inner fold is what comes back when you need it.
+A cream M drawn as curly sound-wave strokes, on a Voice Clay squircle. The letter is the name. The curves are the voice that brings a reminder back.
 
 Files in `brand/assets/`:
 
@@ -22,7 +22,7 @@ Files in `brand/assets/`:
 - `myngian-symbol.svg` the M alone
 - `myngian-lockup.svg` mark plus the name
 
-Do not add a check, a bell, a brain, a clock, or a shadow. Keep the twin fold.
+Do not add a check, a bell, a brain, a clock, or a shadow. Keep the curly-wave M.
 
 ## Color
 

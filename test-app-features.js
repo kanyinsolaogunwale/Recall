@@ -443,8 +443,8 @@ if (THEMES.dark.bg !== '#241C19' || THEMES.dark.ink !== '#FBF6F1') {
 if (!appCss.includes("font-family:'Fraunces',Georgia,serif") || !appCss.includes('.greeting{font-family:') || !appCss.includes('.screen-title{font-family:')) {
   throw new Error('Titles are not set in Fraunces');
 }
-if (!appJs.includes('fill="#C4624E"') || !appJs.includes('rx="116" fill="#C4624E"') || !appJs.includes('stroke="#FBF6F1"') || !appJs.includes('M124 352 V184 L256 304 L388 184 V352')) {
-  throw new Error('App seal is not the Myngian cream twin-fold M on a Voice Clay squircle');
+if (!appJs.includes('fill="#C4624E"') || !appJs.includes('rx="116" fill="#C4624E"') || !appJs.includes('stroke="#FBF6F1"') || !appJs.includes('M154 354 C128 312 180 274 154 230 C132 192 164 160 178 180')) {
+  throw new Error('App seal is not the Myngian cream curly-wave M on a Voice Clay squircle');
 }
 if (appJs.includes('x="128" y="88" width="256" height="336"') || appJs.includes('stroke="#C4624E" stroke-width="24"')) {
   throw new Error('App seal still uses the reminder card mark');

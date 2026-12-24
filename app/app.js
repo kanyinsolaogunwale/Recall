@@ -152,9 +152,9 @@ IL.onboard = [
   </svg>`
 ];
 
-/* App seal: a cream twin-fold M on a Voice Clay squircle. */
+/* App seal: a cream curly-wave M on a Voice Clay squircle. */
 function brandSeal(size) {
-  return `<svg class="brand-seal" width="${size}" height="${size}" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="116" fill="#C4624E"/><path d="M124 352 V184 L256 304 L388 184 V352" fill="none" stroke="#FBF6F1" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/><path d="M188 340 V236 L256 300 L324 236 V340" fill="none" stroke="#FBF6F1" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  return `<svg class="brand-seal" width="${size}" height="${size}" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="116" fill="#C4624E"/><path d="M154 354 C128 312 180 274 154 230 C132 192 164 160 178 180" fill="none" stroke="#FBF6F1" stroke-width="36" stroke-linecap="round"/><path d="M178 180 C206 188 222 300 256 328 C290 300 306 188 334 180" fill="none" stroke="#FBF6F1" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/><path d="M334 180 C348 160 380 192 358 230 C332 274 384 312 358 354" fill="none" stroke="#FBF6F1" stroke-width="36" stroke-linecap="round"/></svg>`;
 }
 
 /* ---------- constants ---------- */
