@@ -937,6 +937,9 @@ console.log('  ✓ Local-first voice scoring and packed offline neural voices ve
 if (!preparePy.includes('RecallAlarmService.java') || !preparePy.includes('RecallWakeService.java')) {
   throw new Error('prepare-android.py missing RecallAlarmService.java or RecallWakeService.java');
 }
+if (!preparePy.includes('def patch_strings') || !preparePy.includes('app_name')) {
+  throw new Error('prepare-android.py should write the Myngian launcher name');
+}
 if (!preparePy.includes('recall-debug.keystore') || !fs.existsSync(path.join(__dirname, 'scripts/recall-debug.keystore'))) {
   throw new Error('Persistent recall-debug.keystore missing for in-place APK upgrades without data loss');
 }

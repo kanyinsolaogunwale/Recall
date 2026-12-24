@@ -2417,6 +2417,19 @@ def generate_splash():
         print(f"Generated splash for {folder}")
 
 
+def patch_strings():
+    strings_path = os.path.join('android', 'app', 'src', 'main', 'res', 'values', 'strings.xml')
+    if not os.path.exists(strings_path):
+        return
+    with open(strings_path, 'r', encoding='utf-8') as f:
+        content = f.read()
+    content = re.sub(r'<string name="app_name">[^<]*</string>', f'<string name="app_name">{APP_NAME}</string>', content, count=1)
+    content = re.sub(r'<string name="title_activity_main">[^<]*</string>', f'<string name="title_activity_main">{APP_NAME}</string>', content, count=1)
+    with open(strings_path, 'w', encoding='utf-8') as f:
+        f.write(content)
+    print(f'Patched Android strings to {APP_NAME}.')
+
+
 def patch_theme():
     styles_path = os.path.join('android', 'app', 'src', 'main', 'res', 'values', 'styles.xml')
     if not os.path.exists(styles_path):
@@ -2662,6 +2675,7 @@ if __name__ == '__main__':
     generate_splash()
     write_native_java_plugins()
     patch_manifest()
+    patch_strings()
     patch_theme()
     patch_colors()
     patch_speech_recognition_plugin()
