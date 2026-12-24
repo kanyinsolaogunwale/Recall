@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="160" viewBox="0 0 720 160" role="img" aria-label="Myngian">
+  <title>Myngian</title>
+  <g transform="translate(0,16) scale(0.25)">
+    <rect width="512" height="512" rx="116" fill="#C4624E"/>
+    <path d="M124 352 V184 L256 304 L388 184 V352" fill="none" stroke="#FBF6F1" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M188 340 V236 L256 300 L324 236 V340" fill="none" stroke="#FBF6F1" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="156" y="98" fill="#241C19" font-family="Fraunces, Georgia, serif" font-size="48" font-weight="560">Myngian</text>
+</svg>

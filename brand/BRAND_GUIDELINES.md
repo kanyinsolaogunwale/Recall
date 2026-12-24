@@ -1,32 +1,28 @@
-# SaidGently
+# Myngian
 
-A reminder, spoken once.
+Tell it once. Remember it when you need it.
 
-Open `brand/saidgently-brand-guidelines.html` for the visual book. Use Download PDF on that page, then choose Save as PDF. This page is the short version.
+Open `brand/myngian-brand-guidelines.html` for the visual book. Use Download PDF on that page, then choose Save as PDF. This page is the short version.
 
 ## Name
 
-SaidGently. Said Gently, written as one word. Domain `saidgently.com`. Handle `@saidgently` everywhere except TikTok. TikTok handle `@saidgentlyapp`.
+Myngian. An old English word for remind, recall, or admonish. Written as one word. Domain `myngian.com`. Handle `@myngian`.
 
-The product speaks one reminder and stops. The name says that. Most reminder brands use a checkmark and a loud color (Todoist red, TickTick amber, Any.do and Things blue). SaidGently uses a cream spiral on a quiet clay squircle, so it reads as a spoken reminder, not a score.
-
-`saidgently.com` was unregistered at the .com registry on 21 December 2026, so Hostinger can register it. Their checker needs an account token. The registry result is the one that counts.
-
-`@saidgently` had no account on YouTube, Pinterest, Facebook, LinkedIn, or Bluesky. TikTok already has `@saidgently`, so TikTok uses `@saidgentlyapp`. X, Instagram, and Threads could not be confirmed. Register the name before announcing it.
+The product keeps what you tell it, then brings it back when you need it. Most reminder brands use a checkmark and a loud color. Myngian uses a cream twin-fold M on a quiet clay squircle, so it reads as a kept reminder, not a score.
 
 ## Mark
 
-A cream spiral of three nested strokes on a Voice Clay squircle. The spiral opens to the right. It means the app speaks one reminder, then stops.
+A cream M with a second fold nested inside, on a Voice Clay squircle. The outer fold is what you tell the app. The inner fold is what comes back when you need it.
 
 Files in `brand/assets/`:
 
-- `saidgently-mark.svg` app icon and avatar
-- `saidgently-mark-ink.svg` same mark on ink
-- `saidgently-mark-maskable.svg` full-bleed icon
-- `saidgently-symbol.svg` spiral alone
-- `saidgently-lockup.svg` mark plus the name
+- `myngian-mark.svg` app icon and avatar
+- `myngian-mark-ink.svg` same mark on ink
+- `myngian-mark-maskable.svg` full-bleed icon
+- `myngian-symbol.svg` the M alone
+- `myngian-lockup.svg` mark plus the name
 
-Do not add a check, a bell, letters, or a shadow. Do not redraw the spiral.
+Do not add a check, a bell, a brain, a clock, or a shadow. Keep the twin fold.
 
 ## Color
 

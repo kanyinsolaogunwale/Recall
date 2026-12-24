@@ -1,9 +1,9 @@
 /* ============================================================
-   SaidGently - working mobile app built from the Figma file "SaidGently"
+   Myngian - working mobile app built from the Figma file "Myngian"
    ============================================================ */
 'use strict';
 
-const APP_NAME = 'SaidGently';
+const APP_NAME = 'Myngian';
 const WAKE_HEY = 'Hey ' + APP_NAME;
 const WAKE_OPEN = 'Open ' + APP_NAME;
 
@@ -152,9 +152,9 @@ IL.onboard = [
   </svg>`
 ];
 
-/* App seal: a cream spiral on a Voice Clay squircle. */
+/* App seal: a cream twin-fold M on a Voice Clay squircle. */
 function brandSeal(size) {
-  return `<svg class="brand-seal" width="${size}" height="${size}" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="116" fill="#C4624E"/><path d="M271.1 139.9 L296.9 140.5 L307.6 143.2 L315.7 143.2 L324.8 144.8 L328.6 147.5 L337.2 148.6 L342.6 151.9 L348.0 152.9 L357.6 157.3 L379.7 172.5 L385.6 180.6 L385.6 184.9 L384.0 187.1 L377.5 189.3 L344.7 173.0 L330.8 168.7 L302.3 164.3 L273.7 164.3 L243.1 168.1 L227.5 172.5 L220.0 173.0 L215.7 175.7 L195.8 181.7 L169.4 195.3 L152.7 207.7 L141.4 219.1 L132.3 231.6 L127.5 241.4 L122.6 257.1 L122.6 273.4 L124.2 283.1 L132.3 301.0 L139.8 310.8 L151.1 321.6 L172.6 334.1 L183.9 338.4 L194.7 340.1 L199.0 342.8 L229.6 345.5 L272.7 342.8 L281.8 339.5 L294.2 338.4 L298.5 335.7 L308.2 334.1 L331.3 325.4 L355.5 312.4 L369.5 302.6 L398.0 273.9 L400.7 272.8 L406.6 273.4 L410.4 275.5 L410.9 284.7 L393.7 310.2 L380.8 323.3 L368.9 332.5 L338.8 349.8 L318.4 358.5 L310.3 359.6 L306.0 362.3 L294.7 363.9 L284.0 367.7 L253.3 372.1 L207.6 371.0 L201.1 368.3 L189.8 367.7 L180.2 363.9 L170.5 362.3 L151.1 353.6 L133.9 342.2 L120.5 330.3 L108.1 314.6 L99.5 295.1 L95.7 280.4 L94.7 259.3 L99.5 237.0 L108.6 218.0 L117.2 205.6 L130.2 192.0 L147.4 179.0 L179.6 161.1 L214.6 148.6 L228.0 147.0 L234.5 144.3 L270.5 140.5 L271.1 139.9 Z" fill="#FBF6F1"/><path d="M267.3 187.1 L300.6 187.1 L322.7 191.5 L345.8 201.2 L350.7 207.2 L349.6 213.2 L346.4 215.9 L341.0 215.9 L330.2 212.1 L306.6 208.3 L287.2 207.7 L254.4 211.5 L217.3 221.3 L193.1 234.3 L182.3 244.1 L175.3 253.3 L172.1 267.4 L174.3 276.1 L181.2 285.3 L188.2 290.7 L213.0 299.4 L259.2 299.4 L268.9 296.1 L284.0 295.1 L290.4 291.8 L299.6 290.7 L304.9 287.5 L311.4 286.4 L329.7 277.2 L356.6 258.2 L361.9 259.3 L364.6 263.6 L363.6 270.1 L357.6 277.7 L341.5 292.3 L317.8 306.4 L297.4 314.6 L286.1 316.2 L278.6 319.5 L255.5 322.2 L252.2 323.8 L228.0 324.3 L198.5 320.0 L183.9 315.1 L164.6 303.2 L152.2 288.0 L146.8 271.7 L146.8 261.4 L150.6 246.8 L160.3 231.1 L168.9 222.4 L180.7 213.7 L207.1 200.7 L214.6 199.1 L218.9 196.3 L230.2 194.7 L234.5 192.0 L252.8 190.4 L258.7 187.7 L266.8 187.7 L267.3 187.1 Z" fill="#FBF6F1"/><path d="M273.7 230.0 L293.1 230.0 L302.3 231.6 L308.2 235.9 L309.2 238.1 L308.2 240.8 L300.1 243.0 L286.7 243.0 L272.7 245.7 L260.3 246.2 L253.8 248.9 L243.1 250.6 L230.2 257.6 L229.1 262.5 L230.7 264.1 L234.5 265.2 L260.8 264.1 L265.1 262.0 L275.9 260.9 L292.0 256.0 L307.1 248.9 L310.9 248.9 L315.2 252.2 L313.0 257.6 L300.1 267.4 L291.0 271.7 L285.0 272.8 L280.7 275.5 L255.5 280.9 L223.2 281.5 L215.1 280.4 L205.4 275.5 L201.7 270.6 L200.1 260.9 L202.8 253.8 L207.6 248.9 L215.1 244.1 L238.8 235.4 L252.2 233.8 L258.7 231.1 L273.2 230.5 L273.7 230.0 Z" fill="#FBF6F1"/></svg>`;
+  return `<svg class="brand-seal" width="${size}" height="${size}" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="116" fill="#C4624E"/><path d="M124 352 V184 L256 304 L388 184 V352" fill="none" stroke="#FBF6F1" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/><path d="M188 340 V236 L256 300 L324 236 V340" fill="none" stroke="#FBF6F1" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
 
 /* ---------- constants ---------- */
@@ -526,20 +526,20 @@ const UI_STRINGS = {
     today: 'Today',
     tomorrow: 'Tomorrow',
     emptyTitle: 'Nothing planned yet.',
-    emptySub: 'Add something you want SaidGently to remember.',
-    splashLine: 'A reminder, spoken once.',
+    emptySub: 'Add something you want Myngian to remember.',
+    splashLine: 'Tell it once. Remember it when you need it.',
     onboardSkip: 'Skip',
     onboardBack: 'Back',
     onboardNext: 'Next',
     onboardStart: 'Get started',
     onboard1Title: 'Say it once',
-    onboard1Body: 'Tell SaidGently what you want to remember. Speak it, or type it.',
+    onboard1Body: 'Tell Myngian what you want to remember. Speak it, or type it.',
     onboard2Title: 'Hear it gently',
-    onboard2Body: 'At the time you chose, SaidGently says the reminder in a calm voice.',
+    onboard2Body: 'At the time you chose, Myngian says the reminder in a calm voice.',
     onboard3Title: 'Keep what matters',
     onboard3Body: 'Save a thought for later, and look back on your week when you want.',
     onboardProfileTitle: 'What should we call you?',
-    onboardProfileBody: 'Your name stays on this phone. SaidGently uses it only when it greets you.',
+    onboardProfileBody: 'Your name stays on this phone. Myngian uses it only when it greets you.',
     onboardNameLabel: 'Your name',
     onboardNamePlaceholder: 'Type your name',
     onboardNameNeeded: 'Add your name to continue.',
@@ -612,7 +612,7 @@ const UI_STRINGS = {
     language: 'Language',
     notificationAlerts: 'Notification alerts',
     alertsPermissions: 'Alerts & phone permissions',
-    aboutRecall: 'About SaidGently',
+    aboutRecall: 'About Myngian',
     allowed: 'Allowed',
     howToAllow: 'How to allow',
     notifOffBanner: 'Notifications are off. Tap to view phone setup & permissions.',
@@ -625,7 +625,7 @@ const UI_STRINGS = {
     focusPaused: 'Focus paused',
     focusComplete: 'Focus session complete',
     focusMindfulTitle: 'Mindful Focus',
-    focusMindfulDesc: 'SaidGently protects your concentration with synthesized soothing soundscapes. When you finish, you can return to your tasks refreshed.',
+    focusMindfulDesc: 'Myngian protects your concentration with synthesized soothing soundscapes. When you finish, you can return to your tasks refreshed.',
     yourWeek: 'Your week',
     remindersCount: 'reminders',
     completedStat: 'COMPLETED',
@@ -636,7 +636,7 @@ const UI_STRINGS = {
     playingReflectionToast: name => `Playing weekly reflection in ${name}’s voice…`,
     reflectionPausedToast: 'Weekly reflection paused.',
     mindfulMomentum: 'Mindful Momentum',
-    mindfulMomentumDesc: 'SaidGently measures presence, not perfection. Whether you completed, snoozed, or rescheduled, you gave conscious attention to what matters in your life.',
+    mindfulMomentumDesc: 'Myngian measures presence, not perfection. Whether you completed, snoozed, or rescheduled, you gave conscious attention to what matters in your life.',
     newReminder: 'New reminder',
     whatToRemember: 'What do you want to remember?',
     when: 'When',
@@ -665,7 +665,7 @@ const UI_STRINGS = {
     voiceDesc_mellow: 'Soft mellow',
     aboutTagline: 'Quiet reminders & mindful focus',
     philosophy: 'Philosophy',
-    philosophyDesc: 'SaidGently is a calm reminder companion designed to protect your attention. Instead of loud alarms, streak counters, or overwhelming task lists, SaidGently speaks to you in a human voice at the exact moment you planned, nudging you once, cleanly, without guilt or clutter.',
+    philosophyDesc: 'Myngian is a calm reminder companion designed to protect your attention. Instead of loud alarms, streak counters, or overwhelming task lists, Myngian speaks to you in a human voice at the exact moment you planned, nudging you once, cleanly, without guilt or clutter.',
     coreFeatures: 'Core Features',
     featVoiceTitle: 'Spoken Reminders & Voice Memos',
     featVoiceDesc: 'Phrased with natural cadence and tone, or recorded in your own voice as personal audio memos.',
@@ -673,7 +673,7 @@ const UI_STRINGS = {
     featSoundDesc: 'Procedurally synthesized audio (Brown Noise, Soft Rain, Lo-Fi Warmth, Forest Stream) to keep you centered while focusing.',
     featReflectTitle: 'Anti-Guilt Reflection',
     featReflectDesc: 'A weekly summary that honors presence rather than perfection, whether you completed, snoozed, or rescheduled.',
-    connectSocial: 'Connect With SaidGently',
+    connectSocial: 'Connect With Myngian',
     craftedForCalm: 'Crafted with care for calm minds.',
     minutes: 'minutes',
     soundBrownNoise: 'Brown Noise',
@@ -726,10 +726,10 @@ const UI_STRINGS = {
     normal: 'Normal',
     fast: 'Fast',
     defaultTiming: 'Default reminder timing',
-    whatRecallDoes: 'What SaidGently Does',
-    aboutRecallDesc: 'SaidGently is a calm reminder companion designed to protect your attention. Instead of loud alarms, streak counters, or overwhelming task lists, SaidGently speaks to you in a human voice at the exact moment you planned, nudging you once, cleanly, without guilt or clutter.',
+    whatRecallDoes: 'What Myngian Does',
+    aboutRecallDesc: 'Myngian is a calm reminder companion designed to protect your attention. Instead of loud alarms, streak counters, or overwhelming task lists, Myngian speaks to you in a human voice at the exact moment you planned, nudging you once, cleanly, without guilt or clutter.',
     allowReminderAlerts: 'Allow reminder alerts',
-    allowAlertsDesc: "Let SaidGently wake your screen and alert your phone when it's time for what matters in your day.",
+    allowAlertsDesc: "Let Myngian wake your screen and alert your phone when it's time for what matters in your day.",
     alertOnLockScreen: 'Alerts on lock screen & over other apps',
     spokenAndVoiceMemos: 'Spoken voice reminders & personal voice memos',
     allowAlertsBtn: 'Allow reminder alerts',
@@ -756,8 +756,8 @@ const UI_STRINGS = {
     insightFew: 'Steady steps add up. Every reminder you followed through on counts.',
     insightMany: 'You showed up with real consistency this week. Well done.',
     insightManySpan: period => `You showed up with real consistency this ${period}. Well done.`,
-    testAlertSpeech: 'This is a test reminder from SaidGently. Everything is set up and ready.',
-    testAlertTitle: 'SaidGently Test Alert',
+    testAlertSpeech: 'This is a test reminder from Myngian. Everything is set up and ready.',
+    testAlertTitle: 'Myngian Test Alert',
     testAlertBody: 'Your reminders will alert you like this. Tap to open.',
     saveToVault: 'Save to Thought Vault',
     savedThoughts: 'Thought Vault',
@@ -779,15 +779,15 @@ const UI_STRINGS = {
     soundLoFiDesc: 'Warm analog chords for creative flow',
     soundStreamDesc: 'Crisp natural babbling water through woodland',
     soundSilentDesc: 'Peaceful silent countdown without ambient audio',
-    alertsPermissionsDesc: 'Make sure SaidGently has permission to alert you and show reminders on your phone when due.',
+    alertsPermissionsDesc: 'Make sure Myngian has permission to alert you and show reminders on your phone when due.',
     howToAllowAndDraw: 'How to allow & draw over apps',
     androidPermHeading: 'Android (Display Over Apps & Background)',
     ifPromptMissed: 'If prompt was missed',
     androidStep1: 'Tap the lock icon beside the website address in Chrome > Permissions > Notifications > Allow.',
     displayOverApps: 'Display over other apps',
-    androidStep2: 'Open phone Settings > Apps > Chrome (or SaidGently) > Display over other apps (or Appear on top) > Allow.',
+    androidStep2: 'Open phone Settings > Apps > Chrome (or Myngian) > Display over other apps (or Appear on top) > Allow.',
     neverMissAlerts: 'Never miss alerts',
-    androidStep3: "In Settings > Apps > Chrome (or SaidGently) > Battery, select Unrestricted so Android doesn't sleep SaidGently when locked.",
+    androidStep3: "In Settings > Apps > Chrome (or Myngian) > Battery, select Unrestricted so Android doesn't sleep Myngian when locked.",
     iosPermHeading: 'iPhone (Lock Screen & Banners)',
     iosStep1: 'Go to iPhone Settings > Safari (or Chrome) > Notifications and enable Allow Notifications.',
     iosStep2: 'Ensure Lock Screen, Notification Center, and Banners are all checked.',
@@ -798,7 +798,7 @@ const UI_STRINGS = {
     detected: 'Detected',
     tapToApply: 'Tap to apply',
     permissions: 'Permissions',
-    permDesc: 'Enable permissions to let SaidGently alert you on time, listen hands-free, and stay active in the background.',
+    permDesc: 'Enable permissions to let Myngian alert you on time, listen hands-free, and stay active in the background.',
     permNotifications: 'Notification alerts',
     permNotificationsSub: 'Rings, chimes, and banners when your reminders are due',
     permMic: 'Microphone & voice commands',
@@ -820,20 +820,20 @@ const UI_STRINGS = {
     today: 'Hoy',
     tomorrow: 'Mañana',
     emptyTitle: 'Nada planeado aún.',
-    emptySub: 'Añade algo que quieras que SaidGently recuerde.',
-    splashLine: 'Un recordatorio, dicho una vez.',
+    emptySub: 'Añade algo que quieras que Myngian recuerde.',
+    splashLine: 'Dilo una vez. Recuérdalo cuando lo necesites.',
     onboardSkip: 'Saltar',
     onboardBack: 'Atrás',
     onboardNext: 'Siguiente',
     onboardStart: 'Empezar',
     onboard1Title: 'Dilo una vez',
-    onboard1Body: 'Cuéntale a SaidGently lo que quieres recordar. Habla o escríbelo.',
+    onboard1Body: 'Cuéntale a Myngian lo que quieres recordar. Habla o escríbelo.',
     onboard2Title: 'Escúchalo con calma',
-    onboard2Body: 'A la hora que elegiste, SaidGently dice el recordatorio con una voz serena.',
+    onboard2Body: 'A la hora que elegiste, Myngian dice el recordatorio con una voz serena.',
     onboard3Title: 'Guarda lo que importa',
     onboard3Body: 'Guarda un pensamiento para después y mira tu semana cuando quieras.',
     onboardProfileTitle: '¿Cómo te llamamos?',
-    onboardProfileBody: 'Tu nombre se queda en este teléfono. SaidGently lo usa solo para saludarte.',
+    onboardProfileBody: 'Tu nombre se queda en este teléfono. Myngian lo usa solo para saludarte.',
     onboardNameLabel: 'Tu nombre',
     onboardNamePlaceholder: 'Escribe tu nombre',
     onboardNameNeeded: 'Añade tu nombre para continuar.',
@@ -878,7 +878,7 @@ const UI_STRINGS = {
     language: 'Idioma',
     notificationAlerts: 'Alertas de notificación',
     alertsPermissions: 'Alertas y permisos del teléfono',
-    aboutRecall: 'Acerca de SaidGently',
+    aboutRecall: 'Acerca de Myngian',
     allowed: 'Permitido',
     howToAllow: 'Cómo activar',
     notifOffBanner: 'Notificaciones desactivadas. Toca para ver permisos.',
@@ -891,7 +891,7 @@ const UI_STRINGS = {
     focusPaused: 'Enfoque en pausa',
     focusComplete: 'Sesión de enfoque completada',
     focusMindfulTitle: 'Enfoque consciente',
-    focusMindfulDesc: 'SaidGently protege tu concentración con paisajes sonoros relajantes. Cuando termines, podrás volver a tus tareas con energía renovada.',
+    focusMindfulDesc: 'Myngian protege tu concentración con paisajes sonoros relajantes. Cuando termines, podrás volver a tus tareas con energía renovada.',
     yourWeek: 'Tu semana',
     remindersCount: 'recordatorios',
     completedStat: 'COMPLETADOS',
@@ -902,7 +902,7 @@ const UI_STRINGS = {
     playingReflectionToast: name => `Reproduciendo reflexión semanal con la voz de ${name}…`,
     reflectionPausedToast: 'Reflexión semanal pausada.',
     mindfulMomentum: 'Impulso consciente',
-    mindfulMomentumDesc: 'SaidGently valora la presencia, no la perfección. Ya sea completado, pospuesto o reprogramado, prestaste atención a lo que importa.',
+    mindfulMomentumDesc: 'Myngian valora la presencia, no la perfección. Ya sea completado, pospuesto o reprogramado, prestaste atención a lo que importa.',
     newReminder: 'Nuevo recordatorio',
     whatToRemember: '¿Qué quieres recordar?',
     when: 'Cuándo',
@@ -931,7 +931,7 @@ const UI_STRINGS = {
     voiceDesc_mellow: 'Suave y relajada',
     aboutTagline: 'Recordatorios serenos y enfoque consciente',
     philosophy: 'Filosofía',
-    philosophyDesc: 'SaidGently es un compañero de recordatorios sereno diseñado para proteger tu atención. Sin alarmas estridentes ni listas abrumadoras, te habla con voz humana en el momento exacto.',
+    philosophyDesc: 'Myngian es un compañero de recordatorios sereno diseñado para proteger tu atención. Sin alarmas estridentes ni listas abrumadoras, te habla con voz humana en el momento exacto.',
     coreFeatures: 'Características principales',
     featVoiceTitle: 'Recordatorios de voz y notas de audio',
     featVoiceDesc: 'Fraseados con ritmo natural o grabados con tu propia voz.',
@@ -939,7 +939,7 @@ const UI_STRINGS = {
     featSoundDesc: 'Sonidos sintetizados para mantenerte centrado.',
     featReflectTitle: 'Reflexión sin culpas',
     featReflectDesc: 'Un resumen semanal que celebra tu presencia sobre la perfección.',
-    connectSocial: 'Conecta con SaidGently',
+    connectSocial: 'Conecta con Myngian',
     craftedForCalm: 'Hecho con cuidado para mentes tranquilas.',
     minutes: 'minutos',
     soundBrownNoise: 'Ruido marrón',
@@ -990,10 +990,10 @@ const UI_STRINGS = {
     normal: 'Normal',
     fast: 'Rápido',
     defaultTiming: 'Horario predeterminado',
-    whatRecallDoes: 'Qué hace SaidGently',
-    aboutRecallDesc: 'SaidGently es un compañero de recordatorios sereno diseñado para proteger tu atención. Sin alarmas estridentes ni listas abrumadoras, te habla con voz humana en el momento exacto.',
+    whatRecallDoes: 'Qué hace Myngian',
+    aboutRecallDesc: 'Myngian es un compañero de recordatorios sereno diseñado para proteger tu atención. Sin alarmas estridentes ni listas abrumadoras, te habla con voz humana en el momento exacto.',
     allowReminderAlerts: 'Permitir alertas de recordatorio',
-    allowAlertsDesc: 'Deja que SaidGently active tu pantalla y te avise en tu teléfono a tiempo.',
+    allowAlertsDesc: 'Deja que Myngian active tu pantalla y te avise en tu teléfono a tiempo.',
     alertOnLockScreen: 'Alertas en pantalla de bloqueo y sobre otras apps',
     spokenAndVoiceMemos: 'Recordatorios de voz hablados y notas personales',
     allowAlertsBtn: 'Permitir alertas de recordatorio',
@@ -1020,8 +1020,8 @@ const UI_STRINGS = {
     insightFew: 'Los pasos constantes suman. Cada recordatorio que cumpliste cuenta.',
     insightMany: 'Mantuviste una gran constancia esta semana. Muy bien hecho.',
     insightManySpan: period => `Mantuviste una gran constancia este ${period}. Muy bien hecho.`,
-    testAlertSpeech: 'Este es un recordatorio de prueba de SaidGently. Todo está listo.',
-    testAlertTitle: 'Alerta de prueba de SaidGently',
+    testAlertSpeech: 'Este es un recordatorio de prueba de Myngian. Todo está listo.',
+    testAlertTitle: 'Alerta de prueba de Myngian',
     testAlertBody: 'Así te avisarán tus recordatorios. Toca para abrir.',
     saveToVault: 'Guardar en Bóveda de Ideas',
     savedThoughts: 'Bóveda de Ideas',
@@ -1042,15 +1042,15 @@ const UI_STRINGS = {
     soundLoFiDesc: 'Acordes analógicos cálidos para fluir creativamente',
     soundStreamDesc: 'Agua cristalina que fluye suavemente entre los bosques',
     soundSilentDesc: 'Cuenta regresiva silenciosa y serena sin sonido ambiente',
-    alertsPermissionsDesc: 'Asegúrate de que SaidGently tenga permiso para avisarte y mostrar recordatorios en tu teléfono a tiempo.',
+    alertsPermissionsDesc: 'Asegúrate de que Myngian tenga permiso para avisarte y mostrar recordatorios en tu teléfono a tiempo.',
     howToAllowAndDraw: 'Cómo permitir y mostrar sobre otras apps',
     androidPermHeading: 'Android (Mostrar sobre otras apps y segundo plano)',
     ifPromptMissed: 'Si no viste el aviso',
     androidStep1: 'Toca el icono del candado junto a la dirección web en Chrome > Permisos > Notificaciones > Permitir.',
     displayOverApps: 'Mostrar sobre otras aplicaciones',
-    androidStep2: 'Abre Ajustes del teléfono > Aplicaciones > Chrome (o SaidGently) > Mostrar sobre otras aplicaciones > Permitir.',
+    androidStep2: 'Abre Ajustes del teléfono > Aplicaciones > Chrome (o Myngian) > Mostrar sobre otras aplicaciones > Permitir.',
     neverMissAlerts: 'Nunca te pierdas las alertas',
-    androidStep3: 'En Ajustes > Aplicaciones > Chrome (o SaidGently) > Batería, selecciona Sin restricciones para que Android no suspenda SaidGently cuando esté bloqueado.',
+    androidStep3: 'En Ajustes > Aplicaciones > Chrome (o Myngian) > Batería, selecciona Sin restricciones para que Android no suspenda Myngian cuando esté bloqueado.',
     iosPermHeading: 'iPhone (Pantalla de bloqueo y tiras)',
     iosStep1: 'Ve a Ajustes de iPhone > Safari (o Chrome) > Notificaciones y activa Permitir notificaciones.',
     iosStep2: 'Asegúrate de que Pantalla bloqueada, Centro de notificaciones y Tiras estén seleccionados.',
@@ -1061,7 +1061,7 @@ const UI_STRINGS = {
     detected: 'Detectado',
     tapToApply: 'Toca para aplicar',
     permissions: 'Permisos',
-    permDesc: 'Activa los permisos para que SaidGently te avise a tiempo, escuche con manos libres y siga activo en segundo plano.',
+    permDesc: 'Activa los permisos para que Myngian te avise a tiempo, escuche con manos libres y siga activo en segundo plano.',
     permNotifications: 'Alertas de notificación',
     permNotificationsSub: 'Sonidos, timbres y avisos cuando vencen tus recordatorios',
     permMic: 'Micrófono y comandos de voz',
@@ -1083,20 +1083,20 @@ const UI_STRINGS = {
     today: "Aujourd'hui",
     tomorrow: 'Demain',
     emptyTitle: 'Rien de prévu pour l’instant.',
-    emptySub: 'Ajoutez ce que vous souhaitez que SaidGently vous rappelle.',
-    splashLine: 'Un rappel, dit une fois.',
+    emptySub: 'Ajoutez ce que vous souhaitez que Myngian vous rappelle.',
+    splashLine: 'Dites-le une fois. Retenez-le au moment utile.',
     onboardSkip: 'Passer',
     onboardBack: 'Retour',
     onboardNext: 'Suivant',
     onboardStart: 'Commencer',
     onboard1Title: 'Dites-le une fois',
-    onboard1Body: 'Dites à SaidGently ce que vous voulez retenir. Parlez, ou écrivez-le.',
+    onboard1Body: 'Dites à Myngian ce que vous voulez retenir. Parlez, ou écrivez-le.',
     onboard2Title: 'Entendez-le doucement',
-    onboard2Body: 'À l\'heure choisie, SaidGently dit le rappel d\'une voix calme.',
+    onboard2Body: 'À l\'heure choisie, Myngian dit le rappel d\'une voix calme.',
     onboard3Title: 'Gardez ce qui compte',
     onboard3Body: 'Gardez une pensée pour plus tard, et revoyez votre semaine quand vous voulez.',
     onboardProfileTitle: 'Comment vous appeler ?',
-    onboardProfileBody: "Votre nom reste sur ce téléphone. SaidGently l'utilise seulement pour vous saluer.",
+    onboardProfileBody: "Votre nom reste sur ce téléphone. Myngian l'utilise seulement pour vous saluer.",
     onboardNameLabel: 'Votre nom',
     onboardNamePlaceholder: 'Écrivez votre nom',
     onboardNameNeeded: 'Ajoutez votre nom pour continuer.',
@@ -1141,7 +1141,7 @@ const UI_STRINGS = {
     language: 'Langue',
     notificationAlerts: 'Alertes de notification',
     alertsPermissions: 'Alertes et autorisations téléphone',
-    aboutRecall: 'À propos de SaidGently',
+    aboutRecall: 'À propos de Myngian',
     allowed: 'Autorisé',
     howToAllow: 'Comment activer',
     notifOffBanner: 'Notifications désactivées. Touchez pour configurer.',
@@ -1154,7 +1154,7 @@ const UI_STRINGS = {
     focusPaused: 'Concentration en pause',
     focusComplete: 'Session de concentration terminée',
     focusMindfulTitle: 'Concentration sereine',
-    focusMindfulDesc: 'SaidGently protège votre attention avec des ambiances sonores apaisantes. À la fin, reprenez vos activités l’esprit serein.',
+    focusMindfulDesc: 'Myngian protège votre attention avec des ambiances sonores apaisantes. À la fin, reprenez vos activités l’esprit serein.',
     yourWeek: 'Votre semaine',
     remindersCount: 'rappels',
     completedStat: 'TERMINÉS',
@@ -1165,7 +1165,7 @@ const UI_STRINGS = {
     playingReflectionToast: name => `Lecture de la réflexion hebdomadaire avec la voix de ${name}…`,
     reflectionPausedToast: 'Réflexion hebdomadaire mise en pause.',
     mindfulMomentum: 'Élan bienveillant',
-    mindfulMomentumDesc: 'SaidGently privilégie la présence plutôt que la perfection. Que vous ayez terminé, reporté ou reprogrammé, vous y avez accordé votre attention.',
+    mindfulMomentumDesc: 'Myngian privilégie la présence plutôt que la perfection. Que vous ayez terminé, reporté ou reprogrammé, vous y avez accordé votre attention.',
     newReminder: 'Nouveau rappel',
     whatToRemember: 'Que souhaitez-vous retenir ?',
     when: 'Quand',
@@ -1194,7 +1194,7 @@ const UI_STRINGS = {
     voiceDesc_mellow: 'Douce et paisible',
     aboutTagline: 'Rappels sereins & concentration bienveillante',
     philosophy: 'Philosophie',
-    philosophyDesc: 'SaidGently est un compagnon de rappel calme conçu pour préserver votre attention. Sans alarmes agressives ni listes interminables, il vous parle d’une voix humaine au moment opportun.',
+    philosophyDesc: 'Myngian est un compagnon de rappel calme conçu pour préserver votre attention. Sans alarmes agressives ni listes interminables, il vous parle d’une voix humaine au moment opportun.',
     coreFeatures: 'Fonctionnalités clés',
     featVoiceTitle: 'Rappels parlés & mémos vocaux',
     featVoiceDesc: 'Rythme naturel ou enregistrements avec votre propre voix.',
@@ -1202,7 +1202,7 @@ const UI_STRINGS = {
     featSoundDesc: 'Sons apaisants pour rester concentré.',
     featReflectTitle: 'Réflexion sans culpabilité',
     featReflectDesc: 'Un résumé qui honore votre présence plutôt que la perfection.',
-    connectSocial: 'Rejoindre SaidGently',
+    connectSocial: 'Rejoindre Myngian',
     craftedForCalm: 'Conçu avec soin pour les esprits calmes.',
     minutes: 'minutes',
     soundBrownNoise: 'Bruit brun',
@@ -1253,10 +1253,10 @@ const UI_STRINGS = {
     normal: 'Normal',
     fast: 'Rapide',
     defaultTiming: 'Heure de rappel par défaut',
-    whatRecallDoes: 'Ce que fait SaidGently',
-    aboutRecallDesc: "SaidGently est un compagnon de rappel calme conçu pour préserver votre attention. Sans alarmes agressives ni listes interminables, il vous parle d'une voix humaine au moment opportun.",
+    whatRecallDoes: 'Ce que fait Myngian',
+    aboutRecallDesc: "Myngian est un compagnon de rappel calme conçu pour préserver votre attention. Sans alarmes agressives ni listes interminables, il vous parle d'une voix humaine au moment opportun.",
     allowReminderAlerts: 'Autoriser les alertes de rappel',
-    allowAlertsDesc: 'Laissez SaidGently réveiller votre écran et vous alerter au bon moment.',
+    allowAlertsDesc: 'Laissez Myngian réveiller votre écran et vous alerter au bon moment.',
     alertOnLockScreen: "Alertes sur écran verrouillé et sur d'autres applications",
     spokenAndVoiceMemos: 'Rappels vocaux et mémos personnels',
     allowAlertsBtn: 'Autoriser les alertes',
@@ -1283,8 +1283,8 @@ const UI_STRINGS = {
     insightFew: 'Chaque petit pas compte. Bravo pour votre attention cette semaine.',
     insightMany: 'Vous avez fait preuve d’une belle régularité cette semaine. Bravo.',
     insightManySpan: period => `Vous avez fait preuve d’une belle régularité ce ${period}. Bravo.`,
-    testAlertSpeech: 'Ceci est un rappel de test de SaidGently. Tout est prêt.',
-    testAlertTitle: 'Alerte de test SaidGently',
+    testAlertSpeech: 'Ceci est un rappel de test de Myngian. Tout est prêt.',
+    testAlertTitle: 'Alerte de test Myngian',
     testAlertBody: 'Vos rappels vous préviendront ainsi. Appuyez pour ouvrir.',
     saveToVault: 'Enregistrer dans le Coffre d’Idées',
     savedThoughts: 'Coffre d’Idées',
@@ -1305,15 +1305,15 @@ const UI_STRINGS = {
     soundLoFiDesc: 'Accords analogiques chaleureux pour le flux créatif',
     soundStreamDesc: 'Murmure d’eau cristalline s’écoulant à travers la forêt',
     soundSilentDesc: 'Compte à rebours silencieux et paisible sans son d’ambiance',
-    alertsPermissionsDesc: 'Assurez-vous que SaidGently a la permission de vous alerter et d’afficher des rappels sur votre téléphone au bon moment.',
+    alertsPermissionsDesc: 'Assurez-vous que Myngian a la permission de vous alerter et d’afficher des rappels sur votre téléphone au bon moment.',
     howToAllowAndDraw: 'Comment autoriser et afficher par-dessus les applications',
     androidPermHeading: 'Android (Afficher sur d’autres applis & arrière-plan)',
     ifPromptMissed: 'Si l’invite a été manquée',
     androidStep1: 'Appuyez sur le cadenas à côté de l’adresse dans Chrome > Autorisations > Notifications > Autoriser.',
     displayOverApps: 'Afficher par-dessus d’autres applications',
-    androidStep2: 'Ouvrez Paramètres du téléphone > Applis > Chrome (ou SaidGently) > Afficher par-dessus d’autres applis > Autoriser.',
+    androidStep2: 'Ouvrez Paramètres du téléphone > Applis > Chrome (ou Myngian) > Afficher par-dessus d’autres applis > Autoriser.',
     neverMissAlerts: 'Ne manquez aucune alerte',
-    androidStep3: 'Dans Paramètres > Applis > Chrome (ou SaidGently) > Batterie, choisissez Non restreinte pour éviter la mise en veille de SaidGently.',
+    androidStep3: 'Dans Paramètres > Applis > Chrome (ou Myngian) > Batterie, choisissez Non restreinte pour éviter la mise en veille de Myngian.',
     iosPermHeading: 'iPhone (Écran verrouillé & bannières)',
     iosStep1: 'Allez dans Réglages iPhone > Safari (ou Chrome) > Notifications et activez Autoriser les notifications.',
     iosStep2: 'Vérifiez que Écran verrouillé, Centre de notifications et Bannières soient cochés.',
@@ -1324,7 +1324,7 @@ const UI_STRINGS = {
     detected: 'Détecté',
     tapToApply: 'Appuyez pour appliquer',
     permissions: 'Autorisations',
-    permDesc: 'Activez les autorisations pour permettre à SaidGently de vous alerter à temps, d’écouter les commandes et de rester actif.',
+    permDesc: 'Activez les autorisations pour permettre à Myngian de vous alerter à temps, d’écouter les commandes et de rester actif.',
     permNotifications: 'Alertes de notification',
     permNotificationsSub: 'Sons, carillons et bannières quand vos rappels arrivent à échéance',
     permMic: 'Microphone et commandes vocales',
@@ -1346,20 +1346,20 @@ const UI_STRINGS = {
     today: 'Heute',
     tomorrow: 'Morgen',
     emptyTitle: 'Noch nichts geplant.',
-    emptySub: 'Füge etwas hinzu, an das SaidGently dich erinnern soll.',
-    splashLine: 'Eine Erinnerung, einmal gesagt.',
+    emptySub: 'Füge etwas hinzu, an das Myngian dich erinnern soll.',
+    splashLine: 'Einmal sagen. Behalten, wenn du es brauchst.',
     onboardSkip: 'Überspringen',
     onboardBack: 'Zurück',
     onboardNext: 'Weiter',
     onboardStart: 'Loslegen',
     onboard1Title: 'Sag es einmal',
-    onboard1Body: 'Sag SaidGently, woran du dich erinnern willst. Sprich es, oder tippe es.',
+    onboard1Body: 'Sag Myngian, woran du dich erinnern willst. Sprich es, oder tippe es.',
     onboard2Title: 'Hör es sanft',
-    onboard2Body: 'Zur gewählten Zeit sagt SaidGently die Erinnerung mit ruhiger Stimme.',
+    onboard2Body: 'Zur gewählten Zeit sagt Myngian die Erinnerung mit ruhiger Stimme.',
     onboard3Title: 'Behalte, was zählt',
     onboard3Body: 'Speichere einen Gedanken für später und sieh dir deine Woche an, wann du willst.',
     onboardProfileTitle: 'Wie sollen wir dich nennen?',
-    onboardProfileBody: 'Dein Name bleibt auf diesem Telefon. SaidGently nutzt ihn nur zur Begrüßung.',
+    onboardProfileBody: 'Dein Name bleibt auf diesem Telefon. Myngian nutzt ihn nur zur Begrüßung.',
     onboardNameLabel: 'Dein Name',
     onboardNamePlaceholder: 'Schreib deinen Namen',
     onboardNameNeeded: 'Füge deinen Namen hinzu, um weiterzugehen.',
@@ -1404,7 +1404,7 @@ const UI_STRINGS = {
     language: 'Sprache',
     notificationAlerts: 'Benachrichtigungsalarme',
     alertsPermissions: 'Alarme & Geräteberechtigungen',
-    aboutRecall: 'Über SaidGently',
+    aboutRecall: 'Über Myngian',
     allowed: 'Erlaubt',
     howToAllow: 'Wie aktivieren',
     notifOffBanner: 'Benachrichtigungen aus. Tippen für Berechtigungen.',
@@ -1417,7 +1417,7 @@ const UI_STRINGS = {
     focusPaused: 'Fokus pausiert',
     focusComplete: 'Fokus-Sitzung abgeschlossen',
     focusMindfulTitle: 'Achtsamer Fokus',
-    focusMindfulDesc: 'SaidGently schützt deine Konzentration mit sanften Klängen. Danach kannst du erfrischt weitermachen.',
+    focusMindfulDesc: 'Myngian schützt deine Konzentration mit sanften Klängen. Danach kannst du erfrischt weitermachen.',
     yourWeek: 'Deine Woche',
     remindersCount: 'Erinnerungen',
     completedStat: 'ERLEDIGT',
@@ -1428,7 +1428,7 @@ const UI_STRINGS = {
     playingReflectionToast: name => `Wochenrückblick wird mit der Stimme von ${name} abgespielt…`,
     reflectionPausedToast: 'Wochenrückblick pausiert.',
     mindfulMomentum: 'Achtsame Dynamik',
-    mindfulMomentumDesc: 'SaidGently misst Präsenz, nicht Perfektion. Ob erledigt oder verschoben – du hast Wichtigem Aufmerksamkeit geschenkt.',
+    mindfulMomentumDesc: 'Myngian misst Präsenz, nicht Perfektion. Ob erledigt oder verschoben – du hast Wichtigem Aufmerksamkeit geschenkt.',
     newReminder: 'Neue Erinnerung',
     whatToRemember: 'Woran möchtest du dich erinnern?',
     when: 'Wann',
@@ -1457,7 +1457,7 @@ const UI_STRINGS = {
     voiceDesc_mellow: 'Sanft und entspannt',
     aboutTagline: 'Ruhige Erinnerungen & achtsamer Fokus',
     philosophy: 'Philosophie',
-    philosophyDesc: 'SaidGently ist ein ruhiger Begleiter gegen Alltagsstress. Statt lauter Wecker spricht SaidGently in menschlicher Stimme zur geplanten Zeit.',
+    philosophyDesc: 'Myngian ist ein ruhiger Begleiter gegen Alltagsstress. Statt lauter Wecker spricht Myngian in menschlicher Stimme zur geplanten Zeit.',
     coreFeatures: 'Hauptfunktionen',
     featVoiceTitle: 'Gesprochene Erinnerungen & Audionotizen',
     featVoiceDesc: 'Natürlicher Tonfall oder eigene Sprachaufnahmen.',
@@ -1465,7 +1465,7 @@ const UI_STRINGS = {
     featSoundDesc: 'Sanfte Töne für tiefe Konzentration.',
     featReflectTitle: 'Rückblick ohne Druck',
     featReflectDesc: 'Ein Wochenrückblick, der Präsenz vor Perfektion stellt.',
-    connectSocial: 'SaidGently Community',
+    connectSocial: 'Myngian Community',
     craftedForCalm: 'Mit Sorgfalt für ruhige Gedanken gestaltet.',
     minutes: 'Minuten',
     soundBrownNoise: 'Braunes Rauschen',
@@ -1516,10 +1516,10 @@ const UI_STRINGS = {
     normal: 'Normal',
     fast: 'Schnell',
     defaultTiming: 'Standard-Erinnerungszeit',
-    whatRecallDoes: 'Was SaidGently macht',
-    aboutRecallDesc: 'SaidGently ist ein ruhiger Begleiter gegen Alltagsstress. Statt lauter Wecker spricht SaidGently in menschlicher Stimme zur geplanten Zeit.',
+    whatRecallDoes: 'Was Myngian macht',
+    aboutRecallDesc: 'Myngian ist ein ruhiger Begleiter gegen Alltagsstress. Statt lauter Wecker spricht Myngian in menschlicher Stimme zur geplanten Zeit.',
     allowReminderAlerts: 'Erinnerungsalarme erlauben',
-    allowAlertsDesc: 'Lass SaidGently deinen Bildschirm aktivieren und dich rechtzeitig erinnern.',
+    allowAlertsDesc: 'Lass Myngian deinen Bildschirm aktivieren und dich rechtzeitig erinnern.',
     alertOnLockScreen: 'Alarme auf Sperrbildschirm & über anderen Apps',
     spokenAndVoiceMemos: 'Gesprochene Erinnerungen & persönliche Notizen',
     allowAlertsBtn: 'Erinnerungsalarme erlauben',
@@ -1546,8 +1546,8 @@ const UI_STRINGS = {
     insightFew: 'Kleine Schritte zählen. Jede erledigte Erinnerung ist ein Gewinn.',
     insightMany: 'Du warst diese Woche richtig konsequent. Großartige Arbeit.',
     insightManySpan: period => `Du warst in diesem ${period} richtig konsequent. Großartige Arbeit.`,
-    testAlertSpeech: 'Dies ist eine Testerinnerung von SaidGently. Alles ist eingerichtet.',
-    testAlertTitle: 'SaidGently Testalarm',
+    testAlertSpeech: 'Dies ist eine Testerinnerung von Myngian. Alles ist eingerichtet.',
+    testAlertTitle: 'Myngian Testalarm',
     testAlertBody: 'So werden dich deine Erinnerungen benachrichtigen. Tippen zum Öffnen.',
     saveToVault: 'Im Gedankenspeicher ablegen',
     savedThoughts: 'Gedankenspeicher',
@@ -1568,15 +1568,15 @@ const UI_STRINGS = {
     soundLoFiDesc: 'Warme analoge Akkorde für kreativen Fluss',
     soundStreamDesc: 'Klares, plätscherndes Quellwasser im Wald',
     soundSilentDesc: 'Ruhiger, stiller Countdown ohne Hintergrundklänge',
-    alertsPermissionsDesc: 'Stelle sicher, dass SaidGently die Berechtigung hat, dich zu erinnern und Alarme auf deinem Telefon anzuzeigen.',
+    alertsPermissionsDesc: 'Stelle sicher, dass Myngian die Berechtigung hat, dich zu erinnern und Alarme auf deinem Telefon anzuzeigen.',
     howToAllowAndDraw: 'So erlaubst du Alarme & das Überlagern anderer Apps',
     androidPermHeading: 'Android (Über anderen Apps anzeigen & Hintergrund)',
     ifPromptMissed: 'Falls Aufforderung verpasst wurde',
     androidStep1: 'Tippe auf das Schlosssymbol neben der Webadresse in Chrome > Berechtigungen > Benachrichtigungen > Zulassen.',
     displayOverApps: 'Über anderen Apps einblenden',
-    androidStep2: 'Öffne Einstellungen > Apps > Chrome (oder SaidGently) > Über anderen Apps anzeigen > Zulassen.',
+    androidStep2: 'Öffne Einstellungen > Apps > Chrome (oder Myngian) > Über anderen Apps anzeigen > Zulassen.',
     neverMissAlerts: 'Keine Alarme verpassen',
-    androidStep3: 'In Einstellungen > Apps > Chrome (oder SaidGently) > Akku, wähle Uneingeschränkt, damit Android SaidGently im Ruhezustand nicht pausiert.',
+    androidStep3: 'In Einstellungen > Apps > Chrome (oder Myngian) > Akku, wähle Uneingeschränkt, damit Android Myngian im Ruhezustand nicht pausiert.',
     iosPermHeading: 'iPhone (Sperrbildschirm & Banner)',
     iosStep1: 'Gehe zu iPhone Einstellungen > Safari (oder Chrome) > Benachrichtigungen und aktiviere Mitteilungen erlauben.',
     iosStep2: 'Stelle sicher, dass Sperrbildschirm, Mitteilungszentrale und Banner aktiviert sind.',
@@ -1587,7 +1587,7 @@ const UI_STRINGS = {
     detected: 'Erkannt',
     tapToApply: 'Tippen zum Anwenden',
     permissions: 'Berechtigungen',
-    permDesc: 'Aktivieren Sie Berechtigungen, damit SaidGently Sie pünktlich erinnert, per Sprache gesteuert werden kann und im Hintergrund aktiv bleibt.',
+    permDesc: 'Aktivieren Sie Berechtigungen, damit Myngian Sie pünktlich erinnert, per Sprache gesteuert werden kann und im Hintergrund aktiv bleibt.',
     permNotifications: 'Benachrichtigungsalarme',
     permNotificationsSub: 'Töne, Klänge und Banner, wenn Ihre Erinnerungen fällig sind',
     permMic: 'Mikrofon & Sprachbefehle',
@@ -1609,20 +1609,20 @@ const UI_STRINGS = {
     today: 'Hoje',
     tomorrow: 'Amanhã',
     emptyTitle: 'Nada planejado ainda.',
-    emptySub: 'Adicione algo que você queira que o SaidGently lembre.',
-    splashLine: 'Um lembrete, dito uma vez.',
+    emptySub: 'Adicione algo que você queira que o Myngian lembre.',
+    splashLine: 'Diga uma vez. Lembre quando precisar.',
     onboardSkip: 'Pular',
     onboardBack: 'Voltar',
     onboardNext: 'Próximo',
     onboardStart: 'Começar',
     onboard1Title: 'Diga uma vez',
-    onboard1Body: 'Conte ao SaidGently o que você quer lembrar. Fale, ou digite.',
+    onboard1Body: 'Conte ao Myngian o que você quer lembrar. Fale, ou digite.',
     onboard2Title: 'Ouça com calma',
-    onboard2Body: 'No horário que você escolheu, o SaidGently diz o lembrete com uma voz serena.',
+    onboard2Body: 'No horário que você escolheu, o Myngian diz o lembrete com uma voz serena.',
     onboard3Title: 'Guarde o que importa',
     onboard3Body: 'Guarde um pensamento para depois e veja sua semana quando quiser.',
     onboardProfileTitle: 'Como devemos chamar você?',
-    onboardProfileBody: 'Seu nome fica neste telefone. O SaidGently usa só para cumprimentar você.',
+    onboardProfileBody: 'Seu nome fica neste telefone. O Myngian usa só para cumprimentar você.',
     onboardNameLabel: 'Seu nome',
     onboardNamePlaceholder: 'Digite seu nome',
     onboardNameNeeded: 'Adicione seu nome para continuar.',
@@ -1667,7 +1667,7 @@ const UI_STRINGS = {
     language: 'Idioma',
     notificationAlerts: 'Alertas de notificação',
     alertsPermissions: 'Alertas e permissões',
-    aboutRecall: 'Sobre o SaidGently',
+    aboutRecall: 'Sobre o Myngian',
     allowed: 'Permitido',
     howToAllow: 'Como ativar',
     notifOffBanner: 'Notificações desativadas. Toque para configurar.',
@@ -1680,7 +1680,7 @@ const UI_STRINGS = {
     focusPaused: 'Foco pausado',
     focusComplete: 'Sessão de foco concluída',
     focusMindfulTitle: 'Foco consciente',
-    focusMindfulDesc: 'SaidGently protege sua concentração com sons calmantes. Ao terminar, volte às suas tarefas renovado.',
+    focusMindfulDesc: 'Myngian protege sua concentração com sons calmantes. Ao terminar, volte às suas tarefas renovado.',
     yourWeek: 'Sua semana',
     remindersCount: 'lembretes',
     completedStat: 'CONCLUÍDOS',
@@ -1691,7 +1691,7 @@ const UI_STRINGS = {
     playingReflectionToast: name => `A reproduzir reflexão semanal na voz de ${name}…`,
     reflectionPausedToast: 'Reflexão semanal em pausa.',
     mindfulMomentum: 'Momento consciente',
-    mindfulMomentumDesc: 'SaidGently valoriza presença, não perfeição. Quer tenha completado ou adiado, você deu atenção ao que importa.',
+    mindfulMomentumDesc: 'Myngian valoriza presença, não perfeição. Quer tenha completado ou adiado, você deu atenção ao que importa.',
     newReminder: 'Novo lembrete',
     whatToRemember: 'O que você quer lembrar?',
     when: 'Quando',
@@ -1720,7 +1720,7 @@ const UI_STRINGS = {
     voiceDesc_mellow: 'Suave e tranquila',
     aboutTagline: 'Lembretes serenos & foco consciente',
     philosophy: 'Filosofia',
-    philosophyDesc: 'SaidGently é um companheiro sereno feito para proteger sua atenção. Sem alarmes invasivos, fala com voz humana na hora certa.',
+    philosophyDesc: 'Myngian é um companheiro sereno feito para proteger sua atenção. Sem alarmes invasivos, fala com voz humana na hora certa.',
     coreFeatures: 'Recursos principais',
     featVoiceTitle: 'Lembretes falados & notas de voz',
     featVoiceDesc: 'Cadência natural ou gravados com sua própria voz.',
@@ -1728,7 +1728,7 @@ const UI_STRINGS = {
     featSoundDesc: 'Áudios calmantes para foco profundo.',
     featReflectTitle: 'Reflexão sem culpa',
     featReflectDesc: 'Um resumo que celebra a presença acima da perfeição.',
-    connectSocial: 'Conecte-se com o SaidGently',
+    connectSocial: 'Conecte-se com o Myngian',
     craftedForCalm: 'Feito com carinho para mentes calmas.',
     minutes: 'minutos',
     soundBrownNoise: 'Ruído marrom',
@@ -1779,10 +1779,10 @@ const UI_STRINGS = {
     normal: 'Normal',
     fast: 'Rápido',
     defaultTiming: 'Horário padrão de lembrete',
-    whatRecallDoes: 'O que o SaidGently faz',
-    aboutRecallDesc: 'SaidGently é um companheiro sereno feito para proteger sua atenção. Sem alarmes invasivos, fala com voz humana na hora certa.',
+    whatRecallDoes: 'O que o Myngian faz',
+    aboutRecallDesc: 'Myngian é um companheiro sereno feito para proteger sua atenção. Sem alarmes invasivos, fala com voz humana na hora certa.',
     allowReminderAlerts: 'Permitir alertas de lembrete',
-    allowAlertsDesc: 'Deixe o SaidGently ativar sua tela e alertá-lo na hora certa.',
+    allowAlertsDesc: 'Deixe o Myngian ativar sua tela e alertá-lo na hora certa.',
     alertOnLockScreen: 'Alertas na tela de bloqueio e sobre outros apps',
     spokenAndVoiceMemos: 'Lembretes falados e notas pessoais',
     allowAlertsBtn: 'Permitir alertas',
@@ -1809,8 +1809,8 @@ const UI_STRINGS = {
     insightFew: 'Passos constantes fazem diferença. Cada lembrete concluído importa.',
     insightMany: 'Você manteve uma ótima consistência nesta semana. Parabéns.',
     insightManySpan: period => `Você manteve uma ótima consistência neste ${period}. Parabéns.`,
-    testAlertSpeech: 'Este é um lembrete de teste do SaidGently. Tudo está pronto.',
-    testAlertTitle: 'Alerta de teste do SaidGently',
+    testAlertSpeech: 'Este é um lembrete de teste do Myngian. Tudo está pronto.',
+    testAlertTitle: 'Alerta de teste do Myngian',
     testAlertBody: 'Seus lembretes vão te avisar assim. Toque para abrir.',
     saveToVault: 'Salvar no Cofre de Ideias',
     savedThoughts: 'Cofre de Ideias',
@@ -1831,15 +1831,15 @@ const UI_STRINGS = {
     soundLoFiDesc: 'Acordes analógicos suaves para fluxo criativo',
     soundStreamDesc: 'Água cristalina correndo suavemente pela floresta',
     soundSilentDesc: 'Contagem regressiva silenciosa e serena sem áudio ambiente',
-    alertsPermissionsDesc: 'Verifique se o SaidGently tem permissão para alertá-lo e exibir lembretes no seu telefone na hora certa.',
+    alertsPermissionsDesc: 'Verifique se o Myngian tem permissão para alertá-lo e exibir lembretes no seu telefone na hora certa.',
     howToAllowAndDraw: 'Como permitir e exibir sobre outros apps',
     androidPermHeading: 'Android (Exibir sobre outros apps e segundo plano)',
     ifPromptMissed: 'Se perdeu o aviso',
     androidStep1: 'Toque no ícone de cadeado ao lado do endereço no Chrome > Permissões > Notificações > Permitir.',
     displayOverApps: 'Aparecer sobre outros apps',
-    androidStep2: 'Abra Ajustes do celular > Aplicativos > Chrome (ou SaidGently) > Exibir sobre outros aplicativos > Permitir.',
+    androidStep2: 'Abra Ajustes do celular > Aplicativos > Chrome (ou Myngian) > Exibir sobre outros aplicativos > Permitir.',
     neverMissAlerts: 'Nunca perca os alertas',
-    androidStep3: 'Em Ajustes > Apps > Chrome (ou SaidGently) > Bateria, selecione Irrestrito para que o Android não suspenda o SaidGently.',
+    androidStep3: 'Em Ajustes > Apps > Chrome (ou Myngian) > Bateria, selecione Irrestrito para que o Android não suspenda o Myngian.',
     iosPermHeading: 'iPhone (Tela bloqueada e banners)',
     iosStep1: 'Vá em Ajustes do iPhone > Safari (ou Chrome) > Notificações e ative Permitir Notificações.',
     iosStep2: 'Certifique-se de que Tela Bloqueada, Central de Notificações e Banners estejam marcados.',
@@ -1850,7 +1850,7 @@ const UI_STRINGS = {
     detected: 'Detectado',
     tapToApply: 'Toque para aplicar',
     permissions: 'Permissões',
-    permDesc: 'Ative as permissões para que o SaidGently alerte no horário, ouça comandos por voz e continue ativo em segundo plano.',
+    permDesc: 'Ative as permissões para que o Myngian alerte no horário, ouça comandos por voz e continue ativo em segundo plano.',
     permNotifications: 'Alertas de notificação',
     permNotificationsSub: 'Sons, toques e avisos quando seus lembretes chegarem',
     permMic: 'Microfone e comandos de voz',
@@ -4459,7 +4459,7 @@ function scheduleNativeReminder(r) {
       alarmPlugin.scheduleAlarm({
         id: String(r.id),
         when: due,
-        task: r.task || 'SaidGently Reminder',
+        task: r.task || 'Myngian Reminder',
         body: buildNotificationBody(r),
         speechText: speech.dueLine(fmtTime(due), r.task),
         lang: langTag,
@@ -4481,7 +4481,7 @@ function scheduleNativeReminder(r) {
       LN.schedule({
         notifications: [{
           id: notifId,
-          title: 'SaidGently',
+          title: 'Myngian',
           body: buildNotificationBody(r),
           schedule: {
             at: new Date(due),
@@ -4715,7 +4715,7 @@ function screenOnboarding() {
   return { label: 'onboarding', html: `
     <div class="screen onboard-screen" data-screen="onboarding">
       <div class="onboard-top">
-        <span class="brand-lockup">${brandSeal(26)}<span class="wordmark">SaidGently</span></span>
+        <span class="brand-lockup">${brandSeal(26)}<span class="wordmark">Myngian</span></span>
         ${step <= 2 ? `<button class="onboard-skip" data-action="onboard-skip">${esc(T('onboardSkip'))}</button>` : '<span></span>'}
       </div>
       <div class="onboard-body${step >= 3 ? ' onboard-form' : ''}">
@@ -5206,6 +5206,13 @@ function screenWeek() {
   const completed = state.log.filter(e => e.type === 'completed' && inWeek(e)).length;
   const snoozed = state.log.filter(e => e.type === 'snoozed' && inWeek(e)).length;
   const end = range.endDate;
+  const morning = state.log.filter(e => e.type === 'completed' && inWeek(e) && e.hour < 12).length;
+  const evening = state.log.filter(e => e.type === 'completed' && inWeek(e) && e.hour >= 18).length;
+  const insight = completed === 0 ? T('insightEmpty') :
+    morning > evening ? T('insightMorning') :
+    evening > morning ? T('insightEvening') :
+    T('insightEven');
+
   const langBcp = LANG_BCP[state.settings.lang || 'en'] || undefined;
   const todayIdx = (new Date().getDay() + 6) % 7;
   const completedDays = new Set(
@@ -5223,6 +5230,7 @@ function screenWeek() {
         <div class="momentum-dot ${isDone ? 'active' : ''} ${isToday ? 'today' : ''}">
           ${isDone ? I.check(13) : label}
         </div>
+        <span class="momentum-day-label">${label}</span>
       </div>`;
   }).join('');
 
@@ -5245,21 +5253,25 @@ function screenWeek() {
         <div class="chip-row tight">
           ${spanChip('week', T('reflectWeek'))}${spanChip('month', T('reflectMonth'))}${spanChip('year', T('reflectYear'))}
         </div>
-        <div class="reflect-period">
-          <button class="round-btn" data-action="reflect-earlier" aria-label="${esc(T('reflectEarlier'))}">${I.back(18)}</button>
-          <div class="reflect-period-label">${new Date(start).toLocaleDateString(langBcp, { month: 'short', day: 'numeric' })} - ${end.toLocaleDateString(langBcp, { month: 'short', day: 'numeric', year: 'numeric' })}</div>
-          <button class="round-btn" data-action="reflect-later" aria-label="${esc(T('reflectLater'))}" ${reflectOffset >= 0 ? 'disabled' : ''}>${I.arrow(18)}</button>
+        <div class="reflect-nav">
+          <button class="btn ghost" data-action="reflect-earlier">${esc(T('reflectEarlier'))}</button>
+          <button class="btn ghost" data-action="reflect-later" ${reflectOffset >= 0 ? 'disabled' : ''}>${esc(T('reflectLater'))}</button>
         </div>
-        <div class="stat-row">
+        <div class="greeting" style="font-size:24px;">${created} ${T('remindersCount')}</div>
+        <div class="date-line">${new Date(start).toLocaleDateString(langBcp, { month: 'short', day: 'numeric' })} - ${end.toLocaleDateString(langBcp, { month: 'short', day: 'numeric', year: 'numeric' })}</div>
+        <div class="stat-row mt-24">
           <div class="stat-box"><div class="num">${completed}</div><div class="label">${T('completedStat')}</div></div>
           <div class="stat-box"><div class="num">${snoozed}</div><div class="label">${T('snoozedStat')}</div></div>
         </div>
         ${reflectSpan === 'week' ? `<div class="momentum-row">${momentumDots}</div>` : ''}
-        <div class="assistant-msg">${esc(summaryMsg)}</div>
-        <button class="btn primary" data-action="hear-week-reflection" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;">
+        <div class="assistant-msg mt-32">
+          ${summaryMsg}<br><br>
+          ${insight}
+        </div>
+        <button class="btn primary mt-24" data-action="hear-week-reflection" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;">
           ${isPlayingWeekReflection ? I.pause(16) : I.play(16)}<span>${isPlayingWeekReflection ? T('pauseReflection') : T('hearReflection')}</span>
         </button>
-        <div class="section-title">${esc(T('reflectDoneList'))}</div>
+        <div class="section-title mt-32">${esc(T('reflectDoneList'))}</div>
         <div class="reflect-list">${doneList}</div>
       </div>
     </div>` };
@@ -5434,7 +5446,7 @@ function screenAbout() {
           <div class="about-app-icon">
             ${brandSeal(64)}
           </div>
-          <div class="about-app-title">SaidGently</div>
+          <div class="about-app-title">Myngian</div>
           <div class="about-app-tagline">${T('aboutTagline')}</div>
           <div class="about-badge">
             <span class="about-badge-dot"></span>
@@ -5479,23 +5491,23 @@ function screenAbout() {
         <div class="about-section">
           <div class="about-section-heading">${T('connectSocial')}</div>
           <div class="about-social-grid">
-            <a class="about-social-card" href="https://x.com/saidgently" target="_blank" rel="noopener" aria-label="SaidGently on X">
+            <a class="about-social-card" href="https://x.com/myngian" target="_blank" rel="noopener" aria-label="Myngian on X">
               ${socIcons.x}
               <span class="about-social-label">X</span>
             </a>
-            <a class="about-social-card" href="https://www.instagram.com/saidgently" target="_blank" rel="noopener" aria-label="SaidGently on Instagram">
+            <a class="about-social-card" href="https://www.instagram.com/myngian" target="_blank" rel="noopener" aria-label="Myngian on Instagram">
               ${socIcons.insta}
               <span class="about-social-label">Instagram</span>
             </a>
-            <a class="about-social-card" href="https://www.tiktok.com/@saidgentlyapp" target="_blank" rel="noopener" aria-label="SaidGently on TikTok">
+            <a class="about-social-card" href="https://www.tiktok.com/@myngianapp" target="_blank" rel="noopener" aria-label="Myngian on TikTok">
               ${socIcons.tiktok}
               <span class="about-social-label">TikTok</span>
             </a>
-            <a class="about-social-card" href="https://github.com" target="_blank" rel="noopener" aria-label="SaidGently GitHub">
+            <a class="about-social-card" href="https://github.com" target="_blank" rel="noopener" aria-label="Myngian GitHub">
               ${socIcons.github}
               <span class="about-social-label">GitHub</span>
             </a>
-            <a class="about-social-card" href="https://discord.com" target="_blank" rel="noopener" aria-label="SaidGently Discord Community">
+            <a class="about-social-card" href="https://discord.com" target="_blank" rel="noopener" aria-label="Myngian Discord Community">
               ${socIcons.discord}
               <span class="about-social-label">Discord</span>
             </a>
@@ -5504,7 +5516,7 @@ function screenAbout() {
 
         <div class="about-footer">
           <div>${T('craftedForCalm')}</div>
-          <div style="margin-top:4px;font-size:11px;">© 2026 SaidGently. All rights reserved.</div>
+          <div style="margin-top:4px;font-size:11px;">© 2026 Myngian. All rights reserved.</div>
         </div>
       </div>
     </div>` };
@@ -5766,8 +5778,8 @@ function screenPermissions() {
           ${permRow('notifications', I.bell(20), T('permNotifications'), T('permNotificationsSub'), notifActive)}
           ${permRow('microphone', I.mic(20), T('permMic'), T('permMicSub'), micActive)}
           ${permRow('overlay', I.overlay(20), T('permOverlay'), T('permOverlaySub'), overlayActive)}
-          ${permRow('fullScreenIntent', I.maximize(20), 'Full-screen alarm takeover', 'Allows SaidGently to wake your screen and appear immediately over the lock screen when a reminder is due.', fsiActive)}
-          ${permRow('exactAlarm', I.bell(20), 'Exact reminder times', 'Lets SaidGently ring at the minute you chose, even when the phone is resting.', exactActive)}
+          ${permRow('fullScreenIntent', I.maximize(20), 'Full-screen alarm takeover', 'Allows Myngian to wake your screen and appear immediately over the lock screen when a reminder is due.', fsiActive)}
+          ${permRow('exactAlarm', I.bell(20), 'Exact reminder times', 'Lets Myngian ring at the minute you chose, even when the phone is resting.', exactActive)}
           ${permRow('battery', I.battery(20), T('permBattery'), T('permBatterySub'), batteryActive)}
           ${permRow('voiceWake', I.radio(20), `Hands-free "${WAKE_HEY}"`, `Listen in the background so you can say "${WAKE_HEY}" or "${WAKE_OPEN}" anytime to open quick voice capture.`, wakeActive)}
         </div>
@@ -6418,7 +6430,7 @@ function remindAgainSheet(id) {
     scheduleNativeReminder(r);
     el.remove(); save(); scheduleNextInAppAlarm(); render();
     const whenText = t.dataset.again.toLowerCase();
-    toast(`Okay. SaidGently will remind you again ${whenText}.`);
+    toast(`Okay. Myngian will remind you again ${whenText}.`);
     acknowledgeAction('remindAgain', whenText);
   });
 }
@@ -6655,9 +6667,9 @@ function startDictation() {
   }
 }
 function aboutSheet() {
-  sheet(`<div class="sheet-handle"></div><div class="sheet-title">About SaidGently</div>
+  sheet(`<div class="sheet-handle"></div><div class="sheet-title">About Myngian</div>
     <p style="font-size:14.5px;line-height:1.6;color:var(--ink-60);margin-top:6px;">
-      SaidGently is a quiet reminder companion. It says things to you in a human voice at the moment you planned, nudging you once, cleanly, without streaks, points or clutter.<br><br>Version 1.0 · Built from the SaidGently design file.</p>`);
+      Myngian is a quiet reminder companion. It says things to you in a human voice at the moment you planned, nudging you once, cleanly, without streaks, points or clutter.<br><br>Version 1.0 · Built from the Myngian design file.</p>`);
 }
 
 /* ---------- first-time permission onboarding trigger ---------- */
@@ -6719,7 +6731,7 @@ function openPermissionPromptSheet() {
         render();
         el.remove();
         if (granted) {
-          toast('Alerts enabled! SaidGently is ready.');
+          toast('Alerts enabled! Myngian is ready.');
         } else {
           toast('Notifications blocked. You can allow them in Settings.');
         }
@@ -7170,7 +7182,7 @@ screensEl.addEventListener('click', e => {
         state.settings.seenPermissionPrompt = true;
         save();
         render();
-        toast(granted ? 'Notifications allowed! SaidGently is ready.' : 'Notifications not granted.');
+        toast(granted ? 'Notifications allowed! Myngian is ready.' : 'Notifications not granted.');
       }).catch(() => {
         if ('Notification' in window) {
           Notification.requestPermission().then(p => {
@@ -7180,7 +7192,7 @@ screensEl.addEventListener('click', e => {
             state.settings.perms.notifications = granted;
             state.settings.seenBanner = true;
             save(); render();
-            toast(granted ? 'Notifications allowed! SaidGently is ready.' : 'Notifications blocked.');
+            toast(granted ? 'Notifications allowed! Myngian is ready.' : 'Notifications blocked.');
           });
         }
       });
@@ -7193,7 +7205,7 @@ screensEl.addEventListener('click', e => {
         state.settings.seenBanner = true;
         save();
         render();
-        toast(granted ? 'Notifications allowed! SaidGently is ready.' : 'Notifications blocked.');
+        toast(granted ? 'Notifications allowed! Myngian is ready.' : 'Notifications blocked.');
       });
     } else {
       toast('Notifications not supported in this browser.');
@@ -7673,7 +7685,7 @@ function notifyIfNeeded(r) {
     return;
   }
 
-  const title = 'SaidGently';
+  const title = 'Myngian';
   const options = {
     body: buildNotificationBody(r),
     icon: 'icons/icon-192.png',
@@ -7859,11 +7871,11 @@ function startSplash() {
     splash = document.createElement('div');
     splash.id = 'bootSplash';
     splash.className = 'splash-screen';
-    splash.innerHTML = `${brandSeal(88)}<div class="splash-name">SaidGently</div><div class="splash-line">${esc(T('splashLine') || 'A reminder, spoken once.')}</div>`;
+    splash.innerHTML = `${brandSeal(88)}<div class="splash-name">Myngian</div><div class="splash-line">${esc(T('splashLine') || 'Tell it once. Remember it when you need it.')}</div>`;
     document.getElementById('device')?.appendChild(splash);
   } else {
     const line = splash.querySelector('.splash-line');
-    if (line) line.textContent = T('splashLine') || 'A reminder, spoken once.';
+    if (line) line.textContent = T('splashLine') || 'Tell it once. Remember it when you need it.';
   }
   const hold = active ? 400 : 1400;
   setTimeout(() => {

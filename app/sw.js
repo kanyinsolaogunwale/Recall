@@ -1,5 +1,5 @@
-// SaidGently service worker. Keeps the app offline and opens notification taps.
-const CACHE_NAME = 'recall-v40';
+// Myngian service worker. Keeps the app offline and opens notification taps.
+const CACHE_NAME = 'recall-v41';
 const ASSETS = [
   './',
   './index.html',

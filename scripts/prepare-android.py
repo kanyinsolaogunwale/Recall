@@ -5,7 +5,7 @@ import subprocess
 from PIL import Image, ImageDraw
 
 PACKAGE_NAME = "com.recall.app"
-APP_NAME = "SaidGently"
+APP_NAME = "Myngian"
 PACKAGE_PATH = os.path.join("android", "app", "src", "main", "java", "com", "recall", "app")
 
 MAIN_ACTIVITY_JAVA = """package com.recall.app;
@@ -335,7 +335,7 @@ public class RecallAlarmService extends Service {
         boolean headsUp = intent.getBooleanExtra(RecallAlarmReceiver.EXTRA_HEADS_UP, false);
         headsUpRun = headsUp;
 
-        if (task == null || task.isEmpty()) task = "SaidGently Reminder";
+        if (task == null || task.isEmpty()) task = "Myngian Reminder";
         if (body == null || body.isEmpty()) body = task;
         if (speechText == null || speechText.isEmpty()) speechText = body;
         if (lang == null || lang.isEmpty()) lang = "en-US";
@@ -352,7 +352,7 @@ public class RecallAlarmService extends Service {
             PendingIntent openPi = PendingIntent.getActivity(this, currentNotifId, openIntent, headsFlags);
             Notification headsNote = new NotificationCompat.Builder(this, RecallAlarmReceiver.CHANNEL_ID)
                 .setSmallIcon(getApplicationInfo().icon)
-                .setContentTitle("SaidGently")
+                .setContentTitle("Myngian")
                 .setContentText(body)
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -389,7 +389,7 @@ public class RecallAlarmService extends Service {
 
         Notification notification = new NotificationCompat.Builder(this, RecallAlarmReceiver.CHANNEL_ID)
             .setSmallIcon(getApplicationInfo().icon)
-            .setContentTitle("SaidGently")
+            .setContentTitle("Myngian")
             .setContentText(body)
             .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
             .setPriority(NotificationCompat.PRIORITY_MAX)
@@ -1310,10 +1310,13 @@ public class RecallWakeService extends Service {
         String brandSpacedCompact = brandSpaced.replace(" ", "");
         boolean named = compact.contains(brandCompact) || compact.contains(brandSpacedCompact) || low.contains(brandSpaced);
         boolean recall = compact.contains("recall");
-        if (!named && !recall) return false;
+        boolean saidGently = compact.contains("saidgently");
+        if (!named && !recall && !saidGently) return false;
         if (low.contains("hey") || low.contains("open") || low.contains("okay") || low.contains("ok")) return true;
         return low.equals(brand) || low.equals(brandSpaced) || compact.equals(brandCompact) || compact.equals("recall")
-            || low.startsWith(brand + " ") || low.startsWith(brandSpaced + " ") || low.startsWith("recall ");
+            || compact.equals("saidgently")
+            || low.startsWith(brand + " ") || low.startsWith(brandSpaced + " ") || low.startsWith("recall ")
+            || low.startsWith("saidgently ") || low.startsWith("said gently ");
     }
 
     private Intent wakeLaunchIntent() {
@@ -1618,7 +1621,7 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
     public void scheduleAlarm(PluginCall call) {
         String id = call.getString("id", "");
         long when = readEpochMs(call, "when");
-        String task = call.getString("task", "SaidGently Reminder");
+        String task = call.getString("task", "Myngian Reminder");
         String body = call.getString("body", task);
         String speechText = call.getString("speechText", body);
         String lang = call.getString("lang", "en-US");
@@ -2533,9 +2536,9 @@ def patch_gradle():
     content = re.sub(r'versionName\s+"[^"]+"', f'versionName "1.{vcode}"', content, count=1)
 
     if 'archivesBaseName' in content:
-        content = re.sub(r'setProperty\("archivesBaseName",\s*"[^"]+"\)', 'setProperty("archivesBaseName", "SaidGently")', content, count=1)
+        content = re.sub(r'setProperty\("archivesBaseName",\s*"[^"]+"\)', 'setProperty("archivesBaseName", "Myngian")', content, count=1)
     else:
-        content = re.sub(r'(defaultConfig\s*\{)', r'\1\n        setProperty("archivesBaseName", "SaidGently")', content, count=1)
+        content = re.sub(r'(defaultConfig\s*\{)', r'\1\n        setProperty("archivesBaseName", "Myngian")', content, count=1)
 
     if has_ks and 'recall-debug.keystore' not in content:
         signing_block = """

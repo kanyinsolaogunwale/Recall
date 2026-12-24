@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Myngian returning M">
+  <title>Returning M</title>
+  <rect width="512" height="512" rx="116" fill="#C4624E"/>
+  <path d="M138 356 V172 L256 300 L374 172 V300" fill="none" stroke="#FBF6F1" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M374 300 C374 348 346 368 308 352" fill="none" stroke="#FBF6F1" stroke-width="44" stroke-linecap="round"/>
+</svg>

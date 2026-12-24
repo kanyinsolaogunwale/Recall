@@ -435,16 +435,16 @@ if (Object.keys(THEMES).sort().join(',') !== 'dark,light') {
   throw new Error('Appearance should keep only the light and dark colour themes');
 }
 if (THEMES.light.bg !== '#F7F1EA' || THEMES.light.ink !== '#241C19' || THEMES.light.accent !== '#8E3F34' || THEMES.light.surface !== '#FBF6F1') {
-  throw new Error('Light theme does not use the SaidGently paper, cream, ink, and deep clay colours');
+  throw new Error('Light theme does not use the Myngian paper, cream, ink, and deep clay colours');
 }
 if (THEMES.dark.bg !== '#241C19' || THEMES.dark.ink !== '#FBF6F1') {
-  throw new Error('Dark theme does not use the SaidGently ink and cream colours');
+  throw new Error('Dark theme does not use the Myngian ink and cream colours');
 }
 if (!appCss.includes("font-family:'Fraunces',Georgia,serif") || !appCss.includes('.greeting{font-family:') || !appCss.includes('.screen-title{font-family:')) {
   throw new Error('Titles are not set in Fraunces');
 }
-if (!appJs.includes('fill="#C4624E"') || !appJs.includes('rx="116" fill="#C4624E"') || !appJs.includes('fill="#FBF6F1"')) {
-  throw new Error('App seal is not the SaidGently cream spiral on a Voice Clay squircle');
+if (!appJs.includes('fill="#C4624E"') || !appJs.includes('rx="116" fill="#C4624E"') || !appJs.includes('stroke="#FBF6F1"') || !appJs.includes('M124 352 V184 L256 304 L388 184 V352')) {
+  throw new Error('App seal is not the Myngian cream twin-fold M on a Voice Clay squircle');
 }
 if (appJs.includes('x="128" y="88" width="256" height="336"') || appJs.includes('stroke="#C4624E" stroke-width="24"')) {
   throw new Error('App seal still uses the reminder card mark');
@@ -566,12 +566,12 @@ if (!detailsActionRowMatch) {
 }
 console.log('  ✓ Reminder details screen "Hear reminder" and "Delete reminder" buttons aligned side-by-side horizontally');
 
-// 33. Test APK build artifact renamed to SaidGently.apk
+// 33. Test APK build artifact renamed to Myngian.apk
 const workflowYml = fs.readFileSync(path.join(__dirname, '.github/workflows/build-apk.yml'), 'utf8');
-if (!workflowYml.includes('path: SaidGently.apk') || workflowYml.includes('Recall.apk')) {
-  throw new Error('build-apk.yml does not upload SaidGently.apk as artifact path');
+if (!workflowYml.includes('path: Myngian.apk') || workflowYml.includes('Recall.apk')) {
+  throw new Error('build-apk.yml does not upload Myngian.apk as artifact path');
 }
-console.log('  ✓ GitHub Actions build workflow configured to produce SaidGently.apk');
+console.log('  ✓ GitHub Actions build workflow configured to produce Myngian.apk');
 
 // 34. Test Weekly Reflection 0-Item Speech & Localized Empty State
 ['en', 'es', 'fr', 'de', 'pt'].forEach(lang => {
@@ -943,7 +943,7 @@ if (!preparePy.includes('recall-debug.keystore') || !fs.existsSync(path.join(__d
 if (!appJs.includes('openWakeVoiceCapture') || !appJs.includes('voiceWakeTriggered') || !appJs.includes('alarmSpeechDone')) {
   throw new Error('app.js missing voiceWakeTriggered or alarmSpeechDone handlers');
 }
-if (!appJs.includes("const APP_NAME = 'SaidGently'") || !appJs.includes('WAKE_HEY') || !appJs.includes('WAKE_OPEN')) {
+if (!appJs.includes("const APP_NAME = 'Myngian'") || !appJs.includes('WAKE_HEY') || !appJs.includes('WAKE_OPEN')) {
   throw new Error('Voice wake phrases should follow the app brand name');
 }
 if (appJs.includes('Hey Recall') || appJs.includes('Open Recall')) {
@@ -979,11 +979,11 @@ if (!appJs.includes('function isCycleRepeat') || !appJs.includes("repChip('Cycle
 if (!preparePy.includes('setExactAlarm') || !preparePy.includes('openExactAlarmSettings') || !preparePy.includes('readEpochMs')) {
   throw new Error('Native alarms should keep exact times and read the reminder timestamp reliably');
 }
-if (preparePy.includes('ImageView mark') || preparePy.includes('brand.setText("SaidGently")')) {
+if (preparePy.includes('ImageView mark') || preparePy.includes('brand.setText("Myngian")')) {
   throw new Error('Native due overlay should leave the launcher mark off');
 }
 if (preparePy.includes('#A3C585') || preparePy.includes('#F5141413')) {
-  throw new Error('Native reminder overlay should use SaidGently clay and paper colors');
+  throw new Error('Native reminder overlay should use Myngian clay and paper colors');
 }
 if (!preparePy.includes('matchesWakePhrase') || !preparePy.includes('setFullScreenIntent(pi, true)') || !preparePy.includes('__APP_NAME__')) {
   throw new Error('Wake service should match the brand phrase and open the app with a full-screen intent');
@@ -1028,8 +1028,8 @@ if (!appJs.includes('I.user(18)') || appJs.includes('go-profile') && /go-profile
   throw new Error('Settings name row should use the person icon');
 }
 const weekFn = appJs.slice(appJs.indexOf('function screenWeek('), appJs.indexOf('function screenSettings('));
-if (weekFn.includes('reflect-nav') || weekFn.includes('momentum-day-label') || weekFn.includes('remindersCount')) {
-  throw new Error('Reflect should keep a simpler period, stats, and weekday layout');
+if (!weekFn.includes('reflect-nav') || !weekFn.includes('momentum-day-label') || !weekFn.includes('remindersCount')) {
+  throw new Error('Reflect should keep the earlier period, count, weekday, and insight layout');
 }
 console.log('  ✓ RecallAlarmService, brand voice wake, persistent APK signing keystore, reliable dictation, and Thought Vault verified');
 

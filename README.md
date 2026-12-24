@@ -1,6 +1,6 @@
-# SaidGently — Voice-Driven Reminder Companion
+# Myngian — Voice-Driven Reminder Companion
 
-SaidGently is a calm, voice-first reminder companion designed to provide mindful, human support without the anxiety, streaks, or overwhelming complexity of conventional to-do apps. The brand book is `brand/saidgently-brand-guidelines.html`. It features natural spoken reminders with distinct personalities, hands-free voice commands, personal voice memos as alarms, ambient focus soundscapes, and full multi-language support across 5 languages.
+Myngian is a calm, voice-first reminder companion designed to provide mindful, human support without the anxiety, streaks, or overwhelming complexity of conventional to-do apps. The brand book is `brand/myngian-brand-guidelines.html`. It features natural spoken reminders with distinct personalities, hands-free voice commands, personal voice memos as alarms, ambient focus soundscapes, and full multi-language support across 5 languages.
 
 ---
 
@@ -46,7 +46,7 @@ Recall/
 │   └── prepare-android.py   # Android native manifest patcher (exact alarms, speech queries, mipmap icons)
 ├── .github/
 │   └── workflows/
-│       └── build-apk.yml    # Automated CI/CD pipeline compiling debug SaidGently.apk on every push
+│       └── build-apk.yml    # Automated CI/CD pipeline compiling debug Myngian.apk on every push
 ├── capacitor.config.json    # Capacitor configuration
 ├── package.json             # NPM dependencies & Capacitor plugins
 ├── serve.js                 # Local static HTTP server with automatic port discovery
@@ -100,7 +100,7 @@ cd android
 ./gradlew assembleDebug
 ```
 The output APK will be generated at:
-`android/app/build/outputs/apk/debug/SaidGently-debug.apk`
+`android/app/build/outputs/apk/debug/Myngian-debug.apk`
 
 ---
 

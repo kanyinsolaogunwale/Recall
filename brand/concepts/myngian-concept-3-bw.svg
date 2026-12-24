@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Myngian twin fold black and white">
+  <rect width="512" height="512" rx="116" fill="#241C19"/>
+  <path d="M124 352 V184 L256 304 L388 184 V352" fill="none" stroke="#FBF6F1" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M188 340 V236 L256 300 L324 236 V340" fill="none" stroke="#FBF6F1" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
