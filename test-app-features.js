@@ -68,7 +68,7 @@ for (const [k, t] of Object.entries(THEMES)) {
 if (!allPass) throw new Error('Some themes failed WCAG contrast check!');
 
 // 3. Test app.css & navbar visibility rules
-const appCss = fs.readFileSync(path.join(__dirname, 'app/app.css'), 'utf8');
+const appCss = fs.readFileSync(path.join(__dirname, 'app/app.css'), 'utf8').replace(/\r\n/g, '\n');
 if (!appCss.includes('.bnav-ic-filled')) throw new Error('Missing .bnav-ic-filled in app.css');
 if (!appCss.includes('.bnav-ic-outline')) throw new Error('Missing .bnav-ic-outline in app.css');
 if (!appCss.includes('calc(14px + env(safe-area-inset-bottom, 0px))')) throw new Error('Missing safe bottom padding in app.css');
@@ -215,17 +215,24 @@ if (appJs.includes("name: 'Kanyinsola'") || appJs.includes('greeting()}, ${esc(s
 if (!appJs.includes('function screenProfile(') || !appJs.includes("a === 'onboard-guest'") || !appJs.includes("a === 'onboard-profile'")) {
   throw new Error('Onboarding should collect a local name and offer an account choice');
 }
-if (!fs.existsSync('app/icons/empty-search-dark.png') || !appJs.includes('empty-search-dark.png')) {
-  throw new Error('Dark mode empty illustration is missing');
+if (!fs.existsSync('app/icons/empty-search.png') || !fs.existsSync('app/icons/empty-search-dark.png') || !appJs.includes('empty-search-dark.png') || !appJs.includes('art-light') || !appJs.includes('art-dark')) {
+  throw new Error('Light and dark empty illustrations are missing');
+}
+if (!currentAppCssCheckThemeArt()) {
+  throw new Error('Empty illustration does not switch between the light and dark artwork');
+}
+function currentAppCssCheckThemeArt() {
+  const css = fs.readFileSync('app/app.css', 'utf8').replace(/\r\n/g, '\n');
+  return css.includes('.empty-search .art-dark{display:none;}') && css.includes('html[data-theme="dark"] .empty-search .art-light{display:none;}') && css.includes('html[data-theme="dark"] .empty-search .art-dark{display:block;}');
 }
 if (!currentAppCssCheck()) {
   throw new Error('Illustration plate or reduced-motion fallback missing');
 }
 function currentAppCssCheck() {
-  const css = fs.readFileSync('app/app.css', 'utf8');
+  const css = fs.readFileSync('app/app.css', 'utf8').replace(/\r\n/g, '\n');
   return css.includes('.ill-plate') && css.includes('.splash-screen') && css.includes('.onboard-screen') && css.includes('prefers-reduced-motion: reduce');
 }
-const currentAppCss = fs.readFileSync('app/app.css', 'utf8');
+const currentAppCss = fs.readFileSync('app/app.css', 'utf8').replace(/\r\n/g, '\n');
 const emptyBigMargin = currentAppCss.match(/\.empty-state \.big\{[^}]*margin-top:(\d+)px/);
 if (!emptyBigMargin || parseInt(emptyBigMargin[1], 10) > 20) {
   throw new Error('Spacing between illustration and title should be reduced (<= 20px)');
@@ -585,7 +592,7 @@ if (!appJsLf.includes("T('completedWeekEmpty')") || !appJsLf.includes('function 
 console.log('  ✓ Weekly reflection 0-item speech properly handled without undefined values across 5 languages');
 
 // 35. Test Mobile Navigation Bar Standard Dimensions & Header Padding
-const cssContent = fs.readFileSync(path.join(__dirname, 'app/app.css'), 'utf8');
+const cssContent = fs.readFileSync(path.join(__dirname, 'app/app.css'), 'utf8').replace(/\r\n/g, '\n');
 if (!cssContent.includes('.bnav-island{\n  flex:0 0 auto;\n  height:56px;') && !cssContent.includes('.bnav-island{flex:0 0 auto;height:56px;')) {
   throw new Error('bnav-island height should be standard 56px mobile size');
 }

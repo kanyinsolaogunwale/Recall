@@ -22,7 +22,7 @@ const ILL = {
   paper: '#F7F1EA'
 };
 const illStroke = `stroke="${ILL.ink}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"`;
-const emptySearchArt = kind => `<span class="empty-ill empty-search ${kind}" aria-hidden="true"><img class="art-light" src="icons/empty-search.png" alt=""><img class="art-dark" src="icons/empty-search-dark.png" alt=""></span>`;
+const emptySearchArt = kind => `<span class="empty-ill empty-search ${kind}" aria-hidden="true"><img class="art-light" src="icons/empty-search.png?v=43" alt=""><img class="art-dark" src="icons/empty-search-dark.png?v=43" alt=""></span>`;
 const IL = {
   seeker: emptySearchArt('empty-seeker'),
   binoculars: '',
