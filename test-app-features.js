@@ -215,6 +215,13 @@ if (appJs.includes("name: 'Kanyinsola'") || appJs.includes('greeting()}, ${esc(s
 if (!appJs.includes('function screenProfile(') || !appJs.includes("a === 'onboard-guest'") || !appJs.includes("a === 'onboard-profile'")) {
   throw new Error('Onboarding should collect a local name and offer an account choice');
 }
+if (!appJs.includes('function bindOnboardSwipe(') || !appJs.includes('startOnboardAuto') || !appJs.includes('onboard-accent')) {
+  throw new Error('Onboarding slides should auto-advance and allow swiping');
+}
+const indexHtml = fs.readFileSync('app/index.html', 'utf8');
+if (indexHtml.includes('splash-name') || indexHtml.includes('splash-line') || !indexHtml.includes('width="120"')) {
+  throw new Error('Splash should show only a larger logo');
+}
 if (!fs.existsSync('app/icons/empty-search.png') || !fs.existsSync('app/icons/empty-search-dark.png') || !appJs.includes('empty-search-dark.png') || !appJs.includes('art-light') || !appJs.includes('art-dark')) {
   throw new Error('Light and dark empty illustrations are missing');
 }
@@ -233,6 +240,9 @@ function currentAppCssCheck() {
   return css.includes('.ill-plate') && css.includes('.splash-screen') && css.includes('.onboard-screen') && css.includes('prefers-reduced-motion: reduce');
 }
 const currentAppCss = fs.readFileSync('app/app.css', 'utf8').replace(/\r\n/g, '\n');
+if (!currentAppCss.includes('html[data-theme="dark"] .splash-screen') || !indexHtml.includes("setAttribute('data-theme', 'dark')")) {
+  throw new Error('Dark appearance should paint a dark splash before the app loads');
+}
 const emptyBigMargin = currentAppCss.match(/\.empty-state \.big\{[^}]*margin-top:(\d+)px/);
 if (!emptyBigMargin || parseInt(emptyBigMargin[1], 10) > 20) {
   throw new Error('Spacing between illustration and title should be reduced (<= 20px)');
@@ -250,7 +260,7 @@ console.log('  ✓ Empty-state illustrations, splash, onboarding, spacing, and c
 if (!appJs.includes('const UI_STRINGS = {') || !appJs.includes('function T(key')) {
   throw new Error('UI_STRINGS or T(key) not found in app.js');
 }
-['en', 'es', 'fr', 'de', 'pt'].forEach(lang => {
+['en', 'es', 'fr', 'de', 'pt', 'yo', 'ig', 'ha'].forEach(lang => {
   if (!appJs.includes(`${lang}: {`)) {
     throw new Error(`Language ${lang} not found in UI_STRINGS`);
   }
@@ -258,7 +268,7 @@ if (!appJs.includes('const UI_STRINGS = {') || !appJs.includes('function T(key')
 if (!appJs.includes('renderBottomNav();') || !appJs.includes('state.settings.lang = el.dataset.lang;')) {
   throw new Error('renderBottomNav not called on pick-lang');
 }
-console.log('  ✓ Multi-language UI translation system active for en, es, fr, de, pt with dynamic live updates');
+console.log('  ✓ Multi-language UI translation system active for en, es, fr, de, pt, yo, ig, ha with dynamic live updates');
 
 // 13. Test GitHub Actions Workflow & Capacitor Config
 if (!fs.existsSync('.github/workflows/build-apk.yml')) {
@@ -288,7 +298,7 @@ const requiredKeys = [
   'testSoundVoice', 'doneBtn', 'tonight',
   'theme_light', 'theme_dark', 'appearance', 'themeSystem', 'fontStyle', 'fontDefault', 'fontSystem', 'textSize', 'textSmallest'
 ];
-['en', 'es', 'fr', 'de', 'pt'].forEach(lang => {
+['en', 'es', 'fr', 'de', 'pt', 'yo', 'ig', 'ha'].forEach(lang => {
   requiredKeys.forEach(k => {
     if (!appJs.includes(`${k}:`)) {
       throw new Error(`Missing key ${k} in app.js`);
@@ -298,16 +308,17 @@ const requiredKeys = [
 if (!appJs.includes('${T(\'deleteConfirmTitle\')}') ||
     !appJs.includes('${T(\'snoozeFor\')}') ||
     !appJs.includes('${T(\'remindAgainTitle\')}') ||
-    !appJs.includes('${T(\'defaultTiming\')}') ||
+    !appJs.includes('${T(\'remindMe\')}') ||
+    !appJs.includes("T('headsUpTitle')") ||
     !appJs.includes('${T(\'aboutRecallDesc\')}') ||
     !appJs.includes('${T(\'allowReminderAlerts\')}') ||
     !appJs.includes('${T(\'itsTime\')}')) {
   throw new Error('Sub-pages or sheets still contain hardcoded strings instead of T(...)');
 }
-console.log('  ✓ All sub-pages, sheets, and modal flows verified for full multi-language translations across 5 languages');
+console.log('  ✓ All sub-pages, sheets, and modal flows verified for full multi-language translations across 8 languages');
 
 // 15. Test Play/Pause Weekly Reflection with I.play & I.pause
-['en', 'es', 'fr', 'de', 'pt'].forEach(lang => {
+['en', 'es', 'fr', 'de', 'pt', 'yo', 'ig', 'ha'].forEach(lang => {
   ['pauseReflection', 'playingReflectionToast', 'reflectionPausedToast'].forEach(k => {
     if (!appJs.includes(`${k}:`)) {
       throw new Error(`Missing key ${k} in app.js for language support`);
@@ -326,7 +337,7 @@ if (!appJs.includes('stop() {') || !appJs.includes('speechSynthesis.cancel()')) 
 console.log('  ✓ Weekly reflection play/pause toggle with I.play/I.pause icons verified');
 
 // 16. Test Calendar & Custom Repeat Multi-language Localization
-['en', 'es', 'fr', 'de', 'pt'].forEach(lang => {
+['en', 'es', 'fr', 'de', 'pt', 'yo', 'ig', 'ha'].forEach(lang => {
   ['customRepeat', 'tryDateLike'].forEach(k => {
     if (!appJs.includes(`${k}:`)) {
       throw new Error(`Missing key ${k} in app.js for language ${lang}`);
@@ -345,10 +356,10 @@ if (!appJs.includes("${T('customRepeat')}") || !appJs.includes('${wdShort[i]}'))
 if (!appJs.includes('fullDayName(d)')) {
   throw new Error('Custom repeat summary does not use fullDayName(d)');
 }
-console.log('  ✓ Calendar & Custom repeat fully localized across all 5 languages');
+console.log('  ✓ Calendar & Custom repeat fully localized across all 8 languages');
 
 // 17. Test Natural Human Speech Engine & Multilingual Voice Prosody
-['en', 'es', 'fr', 'de', 'pt'].forEach(lang => {
+['en', 'es', 'fr', 'de', 'pt', 'yo', 'ig', 'ha'].forEach(lang => {
   ['auditionTask', 'voiceDesc_warm', 'voiceDesc_buttery', 'voiceDesc_airy', 'voiceDesc_bold', 'voiceDesc_mellow'].forEach(k => {
     if (!appJs.includes(`${k}:`)) {
       throw new Error(`Missing speech/voice key ${k} in app.js for language ${lang}`);
@@ -361,7 +372,7 @@ if (!appJs.includes('const PERSONALITY_LINES =')) {
 if (!appJs.includes('const sig = `${curLang}~`')) {
   throw new Error('speech.assignments does not cache by current language');
 }
-console.log('  ✓ Natural human speech synthesis & multilingual prosody verified across all 5 languages');
+console.log('  ✓ Natural human speech synthesis & multilingual prosody verified across all 8 languages');
 
 // 18. Test Clean Reminder Task Text & Structured Reminder Spoken Messages
 if (!appJs.includes('function cleanTaskPrompt(') || !appJs.includes('function isActionVerbTask(')) {
@@ -581,8 +592,8 @@ if (!workflowYml.includes('path: Myngian.apk') || workflowYml.includes('Recall.a
 console.log('  ✓ GitHub Actions build workflow configured to produce Myngian.apk');
 
 // 34. Test Weekly Reflection 0-Item Speech & Localized Empty State
-['en', 'es', 'fr', 'de', 'pt'].forEach(lang => {
-  const match = appJs.match(new RegExp(`${lang}:\\s*{[\\s\\S]*?completedWeekEmpty:\\s*["']([^"']+)["']`));
+['en', 'es', 'fr', 'de', 'pt', 'yo', 'ig', 'ha'].forEach(lang => {
+  const match = appJs.match(new RegExp(`${lang}:\\s*{[\\s\\S]*?completedWeekEmpty:\\s*(?:"([^"]+)"|'([^']+)')`));
   if (!match) throw new Error(`Missing completedWeekEmpty in UI_STRINGS for ${lang}`);
 });
 const appJsLf = appJs.replace(/\r\n/g, '\n');
@@ -698,7 +709,7 @@ if (!appJs.includes("soundSilent: 'Silent'")) {
 console.log('  ✓ Focus page back icon, bottom action dock, hidden navbar, and Silent first verified');
 
 // 44. Test Spoken Action Acknowledgments across 5 languages
-['en', 'es', 'fr', 'de', 'pt'].forEach(lang => {
+['en', 'es', 'fr', 'de', 'pt', 'yo', 'ig', 'ha'].forEach(lang => {
   if (!appJs.includes(`function acknowledgeAction`)) throw new Error('acknowledgeAction missing');
   const ackBlock = appJs.slice(appJs.indexOf('const ACTION_ACKS ='), appJs.indexOf('function acknowledgeAction'));
   if (!ackBlock.includes(`${lang}: {`)) throw new Error(`Missing ACTION_ACKS for ${lang}`);
@@ -813,7 +824,7 @@ speechTimes.forEach(sample => {
 console.log('  ✓ Advanced NLP parser verified: 2027 year, "by 6pm", speech "p.m.", non-consecutive custom days, yearly, clean task titles, and AI fuzzy idle-window timing');
 
 // 48. Test Multilingual Test Audio & Weekly Reflection Keys across all 5 languages
-['en', 'es', 'fr', 'de', 'pt'].forEach(lang => {
+['en', 'es', 'fr', 'de', 'pt', 'yo', 'ig', 'ha'].forEach(lang => {
   ['insightFew', 'insightMany', 'testAlertSpeech', 'testAlertTitle', 'testAlertBody', 'saveToVault', 'savedThoughts', 'vaultEmpty', 'vaultHint', 'vaultCount', 'aiTimed'].forEach(k => {
     const langBlockStart = appJs.indexOf(`\n  ${lang}: {`);
     const nextLangIdx = appJs.indexOf('\n  },', langBlockStart);
@@ -975,10 +986,12 @@ if (!appJs.includes('deleteAfterRing') || !appJs.includes('toggle-delete-after')
   throw new Error('The reminder editor should let people remove a one-time reminder after it rings');
 }
 const settingsFn = appJs.slice(appJs.indexOf('function screenSettings('), appJs.indexOf('function themeBodyHTML('));
-const timingFn = appJs.slice(appJs.indexOf('function screenTiming('), appJs.indexOf('function screenAbout('));
 const editorFn = appJs.slice(appJs.indexOf('function screenCreate('), appJs.indexOf('function previewWhenTime('));
-if (settingsFn.includes('toggle-delete-after') || timingFn.includes('toggle-delete-after')) {
-  throw new Error('Remove after it rings should live on new and edit reminder, not in Settings');
+if (settingsFn.includes('toggle-delete-after') || settingsFn.includes('go-timing') || appJs.includes('function screenTiming(')) {
+  throw new Error('Reminder timing and Remove after it rings should live on new and edit reminder, not in Settings');
+}
+if (!editorFn.includes("alertChip('At the time')") || !editorFn.includes('pick-headsup')) {
+  throw new Error('New and edit reminder should show reminder timing and prepare-ahead choices');
 }
 if (!editorFn.includes('toggle-delete-after') || !editorFn.includes('speakReminder') || !editorFn.includes('speakShort')) {
   throw new Error('New and edit reminder should show Speak and Remove after it rings');
@@ -997,6 +1010,12 @@ if (preparePy.includes('#A3C585') || preparePy.includes('#F5141413')) {
 }
 if (!preparePy.includes('matchesWakePhrase') || !preparePy.includes('setFullScreenIntent(pi, true)') || !preparePy.includes('__APP_NAME__')) {
   throw new Error('Wake service should match the brand phrase and open the app with a full-screen intent');
+}
+if (!preparePy.includes('EXTRA_LANGUAGE, "en-US"') || !preparePy.includes('heardBrandAlias') || !preparePy.includes('mingian')) {
+  throw new Error('Wake listening should use English recognition and accept common Myngian mishearings');
+}
+if (!preparePy.includes('drawable-port-night-xxxhdpi') || !preparePy.includes('(36, 28, 25, 255)')) {
+  throw new Error('Native splash should use a dark background in dark mode');
 }
 if (!preparePy.includes('vits.setLexicon("")') || !preparePy.includes('vits.setDictDir("")') || !preparePy.includes('catch (Throwable')) {
   throw new Error('Packed voice load should keep empty Sherpa strings and survive a native voice failure');

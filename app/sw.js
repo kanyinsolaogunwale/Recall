@@ -1,5 +1,5 @@
 // Myngian service worker. Keeps the app offline and opens notification taps.
-const CACHE_NAME = 'recall-v43';
+const CACHE_NAME = 'recall-v44';
 const ASSETS = [
   './',
   './index.html',

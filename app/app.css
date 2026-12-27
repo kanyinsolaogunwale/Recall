@@ -30,6 +30,8 @@
    applyTheme() in app.js — this file only holds the light fallbacks above */
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;}
 html{height:100%;-webkit-text-size-adjust:100%;}
+html[data-theme="dark"],
+html[data-theme="dark"] body{background:#241C19;color:#FBF6F1;}
 /* the app owns the viewport — no page-level bouncing or pull-to-refresh */
 body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg, #F7F1EA);-webkit-user-select:none;user-select:none;}
 button{font-family:inherit;border:none;background:none;cursor:pointer;color:inherit;}
@@ -277,14 +279,13 @@ html[data-theme="dark"] .empty-search .art-dark{display:block;}
 .empty-vault{animation-name:emptyBalance;}
 .splash-screen{
   position:absolute;inset:0;z-index:80;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
   background:#F7F1EA;color:#241C19;
   transition:opacity .28s ease;
 }
+html[data-theme="dark"] .splash-screen{background:#241C19;color:#FBF6F1;}
 .splash-screen.leaving{opacity:0;pointer-events:none;}
-.splash-screen .brand-seal{width:88px;height:88px;border-radius:22px;}
-.splash-name{font-family:'Fraunces',Georgia,serif;font-size:28px;font-weight:560;letter-spacing:-0.02em;}
-.splash-line{font-size:15px;color:rgba(36,28,25,.62);}
+.splash-screen .brand-seal{width:120px;height:120px;border-radius:28px;}
 .onboard-screen{padding:0;}
 .onboard-top{
   display:flex;align-items:center;justify-content:space-between;
@@ -295,18 +296,23 @@ html[data-theme="dark"] .empty-search .art-dark{display:block;}
   flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
   text-align:center;padding:8px 24px 12px;min-height:0;
 }
+.onboard-screen .ill-plate{background:transparent;border:none;padding:0;}
+.onboard-screen .onboard-ill{width:min(300px, 82vw);}
+.onboard-slide{display:flex;flex-direction:column;align-items:center;width:100%;touch-action:pan-y;}
 .onboard-title{
-  font-family:'Fraunces',Georgia,serif;font-size:28px;font-weight:560;
-  letter-spacing:-0.02em;margin-top:22px;color:var(--ink);
+  font-family:'Fraunces',Georgia,serif;font-size:34px;font-weight:560;
+  letter-spacing:-0.03em;line-height:1.12;margin-top:18px;color:var(--ink);max-width:320px;
 }
-.onboard-copy{margin-top:10px;max-width:300px;font-size:15.5px;line-height:1.5;color:var(--ink-60);}
+.onboard-accent{color:var(--accent);}
+.onboard-copy{margin-top:12px;max-width:300px;font-size:16px;line-height:1.5;color:var(--ink-60);}
 .onboard-foot{padding:8px 20px calc(22px + env(safe-area-inset-bottom, 0px));}
 .onboard-dots{display:flex;justify-content:center;gap:8px;margin-bottom:16px;}
 .onboard-dot{width:8px;height:8px;border-radius:50%;background:var(--line-soft);}
-.onboard-dot.on{background:var(--accent);transform:scale(1.15);}
-.onboard-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.onboard-dot.on{background:var(--ink);transform:scale(1.15);}
+.onboard-actions{display:flex;align-items:center;justify-content:center;gap:12px;}
 .onboard-actions .btn{width:auto;min-width:132px;padding:0 22px;}
-.onboard-actions .btn.primary{margin-left:auto;flex:1;}
+.onboard-actions .btn.primary{flex:1;width:100%;}
+.onboard-swipe{cursor:grab;}
 .onboard-body.onboard-form{justify-content:flex-start;overflow-y:auto;}
 .onboard-field{display:flex;flex-direction:column;gap:8px;width:min(320px, 100%);margin-top:18px;text-align:left;}
 .onboard-field span{font-size:14px;font-weight:500;color:var(--ink);}

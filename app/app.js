@@ -166,7 +166,10 @@ const WD_FULL_NAMES = {
   es: ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'],
   fr: ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'],
   de: ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'],
-  pt: ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado']
+  pt: ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'],
+  yo: ['Ọjọ́ Àìkú', 'Ọjọ́ Ajé', 'Ọjọ́ Ìsẹ́gun', 'Ọjọ́rú', 'Ọjọ́bọ', 'Ọjọ́ Ẹtì', 'Ọjọ́ Àbámẹ́ta'],
+  ig: ['Ụbọchị Ụka', 'Mọnde', 'Tuzdee', 'Wenezdee', 'Tọọzdee', 'Fraịdee', 'Satọdee'],
+  ha: ['Lahadi', 'Litinin', 'Talata', 'Laraba', 'Alhamis', 'Jumma\'a', 'Asabar']
 };
 
 const WD_SHORT = {
@@ -174,7 +177,10 @@ const WD_SHORT = {
   es: ['DOM', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'],
   fr: ['DIM', 'LUN', 'MAR', 'MER', 'JEU', 'VEN', 'SAM'],
   de: ['SO',  'MO',  'DI',  'MI',  'DO',  'FR',  'SA'],
-  pt: ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB']
+  pt: ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'],
+  yo: ['ÀÌK', 'AJÉ', 'ÌṢẸ́', 'ỌJR', 'ỌJB', 'ẸTÌ', 'ÀBÁ'],
+  ig: ['ỤKA', 'MỌN', 'TUZ', 'WEN', 'TỌỌ', 'FRA', 'SAT'],
+  ha: ['LAH', 'LIT', 'TAL', 'LAR', 'ALH', 'JUM', 'ASA']
 };
 
 const CAL_DOWS = {
@@ -182,7 +188,10 @@ const CAL_DOWS = {
   es: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
   fr: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
   de: ['S', 'M', 'D', 'M', 'D', 'F', 'S'],
-  pt: ['D', 'S', 'T', 'Q', 'Q', 'S', 'S']
+  pt: ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'],
+  yo: ['À', 'A', 'Ì', 'Ọ', 'Ọ', 'Ẹ', 'À'],
+  ig: ['Ụ', 'M', 'T', 'W', 'T', 'F', 'S'],
+  ha: ['L', 'L', 'T', 'L', 'A', 'J', 'A']
 };
 
 const MONTH_NAMES = {
@@ -190,7 +199,10 @@ const MONTH_NAMES = {
   es: ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],
   fr: ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'],
   de: ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],
-  pt: ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro']
+  pt: ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'],
+  yo: ['Ṣẹ́rẹ́','Èrèlé','Ẹrẹ́na','Ìgbé','Ẹ̀bibi','Òkúdu','Agẹmọ','Ògún','Owewe','Ọ̀wàrà','Bélú','Ọ̀pẹ́'],
+  ig: ['Jenụwarị','Febrụwarị','Maachị','Eprel','Mee','Juun','Julaị','Ọgọọst','Septemba','Ọktoba','Novemba','Disemba'],
+  ha: ['Janairu','Faburairu','Maris','Afrilu','Mayu','Yuni','Yuli','Agusta','Satumba','Oktoba','Nuwamba','Disamba']
 };
 
 function fullDayName(d) {
@@ -508,11 +520,14 @@ const LANGUAGES = {
   fr: 'Français',
   de: 'Deutsch',
   pt: 'Português',
+  yo: 'Yorùbá',
+  ig: 'Igbo',
+  ha: 'Hausa',
 };
 const PACES = { slow: 'Slow', normal: 'Normal', fast: 'Fast' };
 const PACE_RATE = { slow: 0.88, normal: 1, fast: 1.16 };
 /* BCP-47 tags so the engine picks/right-voice per chosen language */
-const LANG_BCP = { en: 'en-US', es: 'es-ES', fr: 'fr-FR', de: 'de-DE', pt: 'pt-BR' };
+const LANG_BCP = { en: 'en-US', es: 'es-ES', fr: 'fr-FR', de: 'de-DE', pt: 'pt-BR', yo: 'yo-NG', ig: 'ig-NG', ha: 'ha-NG' };
 
 /* Complete UI translations for supported languages */
 const UI_STRINGS = {
@@ -533,10 +548,16 @@ const UI_STRINGS = {
     onboardNext: 'Next',
     onboardStart: 'Get started',
     onboard1Title: 'Say it once',
+    onboard1Lead: 'Say it',
+    onboard1Accent: 'once',
     onboard1Body: 'Tell Myngian what you want to remember. Speak it, or type it.',
     onboard2Title: 'Hear it gently',
+    onboard2Lead: 'Hear it',
+    onboard2Accent: 'gently',
     onboard2Body: 'At the time you chose, Myngian says the reminder in a calm voice.',
     onboard3Title: 'Keep what matters',
+    onboard3Lead: 'Keep what',
+    onboard3Accent: 'matters',
     onboard3Body: 'Save a thought for later, and look back on your week when you want.',
     onboardProfileTitle: 'What should we call you?',
     onboardProfileBody: 'Your name stays on this phone. Myngian uses it only when it greets you.',
@@ -827,10 +848,16 @@ const UI_STRINGS = {
     onboardNext: 'Siguiente',
     onboardStart: 'Empezar',
     onboard1Title: 'Dilo una vez',
+    onboard1Lead: 'Dilo',
+    onboard1Accent: 'una vez',
     onboard1Body: 'Cuéntale a Myngian lo que quieres recordar. Habla o escríbelo.',
     onboard2Title: 'Escúchalo con calma',
+    onboard2Lead: 'Escúchalo',
+    onboard2Accent: 'con calma',
     onboard2Body: 'A la hora que elegiste, Myngian dice el recordatorio con una voz serena.',
     onboard3Title: 'Guarda lo que importa',
+    onboard3Lead: 'Guarda lo que',
+    onboard3Accent: 'importa',
     onboard3Body: 'Guarda un pensamiento para después y mira tu semana cuando quieras.',
     onboardProfileTitle: '¿Cómo te llamamos?',
     onboardProfileBody: 'Tu nombre se queda en este teléfono. Myngian lo usa solo para saludarte.',
@@ -1090,10 +1117,16 @@ const UI_STRINGS = {
     onboardNext: 'Suivant',
     onboardStart: 'Commencer',
     onboard1Title: 'Dites-le une fois',
+    onboard1Lead: 'Dites-le',
+    onboard1Accent: 'une fois',
     onboard1Body: 'Dites à Myngian ce que vous voulez retenir. Parlez, ou écrivez-le.',
     onboard2Title: 'Entendez-le doucement',
+    onboard2Lead: 'Entendez-le',
+    onboard2Accent: 'doucement',
     onboard2Body: 'À l\'heure choisie, Myngian dit le rappel d\'une voix calme.',
     onboard3Title: 'Gardez ce qui compte',
+    onboard3Lead: 'Gardez ce qui',
+    onboard3Accent: 'compte',
     onboard3Body: 'Gardez une pensée pour plus tard, et revoyez votre semaine quand vous voulez.',
     onboardProfileTitle: 'Comment vous appeler ?',
     onboardProfileBody: "Votre nom reste sur ce téléphone. Myngian l'utilise seulement pour vous saluer.",
@@ -1353,10 +1386,16 @@ const UI_STRINGS = {
     onboardNext: 'Weiter',
     onboardStart: 'Loslegen',
     onboard1Title: 'Sag es einmal',
+    onboard1Lead: 'Sag es',
+    onboard1Accent: 'einmal',
     onboard1Body: 'Sag Myngian, woran du dich erinnern willst. Sprich es, oder tippe es.',
     onboard2Title: 'Hör es sanft',
+    onboard2Lead: 'Hör es',
+    onboard2Accent: 'sanft',
     onboard2Body: 'Zur gewählten Zeit sagt Myngian die Erinnerung mit ruhiger Stimme.',
     onboard3Title: 'Behalte, was zählt',
+    onboard3Lead: 'Behalte, was',
+    onboard3Accent: 'zählt',
     onboard3Body: 'Speichere einen Gedanken für später und sieh dir deine Woche an, wann du willst.',
     onboardProfileTitle: 'Wie sollen wir dich nennen?',
     onboardProfileBody: 'Dein Name bleibt auf diesem Telefon. Myngian nutzt ihn nur zur Begrüßung.',
@@ -1616,10 +1655,16 @@ const UI_STRINGS = {
     onboardNext: 'Próximo',
     onboardStart: 'Começar',
     onboard1Title: 'Diga uma vez',
+    onboard1Lead: 'Diga uma',
+    onboard1Accent: 'vez',
     onboard1Body: 'Conte ao Myngian o que você quer lembrar. Fale, ou digite.',
     onboard2Title: 'Ouça com calma',
+    onboard2Lead: 'Ouça',
+    onboard2Accent: 'com calma',
     onboard2Body: 'No horário que você escolheu, o Myngian diz o lembrete com uma voz serena.',
     onboard3Title: 'Guarde o que importa',
+    onboard3Lead: 'Guarde o que',
+    onboard3Accent: 'importa',
     onboard3Body: 'Guarde um pensamento para depois e veja sua semana quando quiser.',
     onboardProfileTitle: 'Como devemos chamar você?',
     onboardProfileBody: 'Seu nome fica neste telefone. O Myngian usa só para cumprimentar você.',
@@ -1861,6 +1906,906 @@ const UI_STRINGS = {
     permBatterySub: 'Mantém lembretes e timers de foco confiáveis em segundo plano',
     manage: 'Gerenciar',
     openingSettings: 'Abrindo configurações do celular...'
+  },
+  yo: {
+    cycleDay: n => `Ọjọ́ ${n}`,
+    cycleDayToday: n => `Ọjọ́ ${n} · Òní`,
+    cycleDays: n => `ọjọ́ ${n}`,
+    headsUpMinutes: n => `ìṣẹ́jú ${n} ṣáájú`,
+    headsUpBody: (mins, task) => `Ní ìṣẹ́jú ${mins}: ${task}. Díẹ̀ nínú àkókò láti múra.`,
+    headsUpSpeech: (mins, task) => `Ní ìṣẹ́jú ${mins}, àkókò yóò tó láti ${task}. O lè bẹ̀rẹ̀ sí múra.`,
+    everyWeekday: day => `Gbogbo ${day}`,
+    playingReflectionToast: name => `Ń ṣeré ìṣàròyé ọ̀sẹ̀ ní ohùn ${name}…`,
+    weekSoFarPlanned: n => `Ọ̀sẹ̀ títí di báyìí: ìrántí ${n} tí a ṣètò.`,
+    completedWeekSummary: (done, total) => `O parí ${done} nínú ${total} ohun tí o ṣètò ní ọ̀sẹ̀ yìí.`,
+    spanSoFarPlanned: (n, period) => `${period} títí di báyìí: ìrántí ${n} tí a ṣètò.`,
+    completedSpanSummary: (done, total, period) => `O parí ${done} nínú ${total} ohun tí o ṣètò ní ${period} yìí.`,
+    completedSpanEmpty: period => `O kò tíì parí ohunkóhun ní ${period} yìí. Nígbà tí o bá ṣetán, jẹ́ kí a bẹ̀rẹ̀ iṣẹ́ kékeré kan.`,
+    insightManySpan: period => `O farahàn pẹ̀lú ìdúróṣinṣin ní ${period} yìí. Ó dára.`,
+    vaultCount: n => n === 1 ? 'Èrò 1 tí a fi pamọ́' : `Èrò ${n} tí a fi pamọ́`,
+    home: "Ilé",
+    reflect: "Ṣàròyé",
+    settings: "Ètò",
+    goodMorning: "Ẹ káàárọ̀",
+    goodAfternoon: "Ẹ káàsán",
+    goodEvening: "Ẹ kúùrọ̀lẹ́",
+    today: "Òní",
+    tomorrow: "Ọ̀la",
+    emptyTitle: "Kò sí ohun tí a ṣètò síbẹ̀.",
+    emptySub: "Fi ohun tí o fẹ́ kí Myngian rántí kun un.",
+    splashLine: "Sọ ọ́ lẹ́ẹ̀kan. Rántí i nígbà tí o bá nílò rẹ̀.",
+    onboardSkip: "Fò",
+    onboardBack: "Padà",
+    onboardNext: "Tẹ̀síwájú",
+    onboardStart: "Bẹ̀rẹ̀",
+    onboard1Title: "Sọ ọ́ lẹ́ẹ̀kan",
+    onboard1Lead: "Sọ ọ́",
+    onboard1Accent: "lẹ́ẹ̀kan",
+    onboard1Body: "Sọ fún Myngian ohun tí o fẹ́ rántí. Sọ ọ́, tàbí kọ ọ́.",
+    onboard2Title: "Gbọ́ ọ pẹ̀lú ìrọ̀rùn",
+    onboard2Lead: "Gbọ́ ọ",
+    onboard2Accent: "pẹ̀lú ìrọ̀rùn",
+    onboard2Body: "Ní àkókò tí o yàn, Myngian yóò sọ ìrántí náà ní ohùn tútù.",
+    onboard3Title: "Pa ohun tó ṣe pàtàkì mọ́",
+    onboard3Lead: "Pa ohun tó",
+    onboard3Accent: "ṣe pàtàkì mọ́",
+    onboard3Body: "Fi èrò pamọ́ fún ìgbà míì, kí o sì wo ọ̀sẹ̀ rẹ nígbà tí o bá fẹ́.",
+    onboardProfileTitle: "Kí ni kí a máa pè ọ́?",
+    onboardProfileBody: "Orúkọ rẹ wà lórí fóònù yìí. Myngian ń lò ó nìkan nígbà tí ó bá kí ọ.",
+    onboardNameLabel: "Orúkọ rẹ",
+    onboardNamePlaceholder: "Tẹ orúkọ rẹ",
+    onboardNameNeeded: "Fi orúkọ rẹ kun un kí o tó tẹ̀síwájú.",
+    onboardLangLabel: "Èdè",
+    onboardAccountTitle: "Pa èyí mọ́ lórí fóònù rẹ",
+    onboardAccountBody: "O lè fi ímeèlì pamọ́ lórí fóònù yìí, tàbí tẹ̀síwájú láìsí àkáǹtì. Ìrántí yóò wà níbí lọ́nà méjèèjì.",
+    onboardSignUp: "Ṣẹ̀dá àkáǹtì",
+    onboardSignIn: "Wọlé",
+    onboardGuest: "Tẹ̀síwájú láìsí àkáǹtì",
+    onboardEmailLabel: "Ímeèlì",
+    onboardEmailPlaceholder: "you@email.com",
+    onboardEmailNeeded: "Fi ímeèlì kun un kí o tó tẹ̀síwájú.",
+    onboardAccountSave: "Fi pamọ́ kí o sì tẹ̀síwájú",
+    profileTitle: "Orúkọ rẹ",
+    profileSave: "Fi orúkọ pamọ́",
+    deleteAfterRing: "Yọ ọ́ kúrò lẹ́yìn tí ó bá dún",
+    deleteAfterRingSub: "Yọ ìrántí ẹ̀ẹ̀kan kúrò nínú àtòjọ lẹ́yìn tí o bá parí rẹ̀.",
+    speakReminder: "Sọ ìrántí náà",
+    speakShort: "Sọ",
+    cycleRepeat: "Yíyípo",
+    cycleRepeatTitle: "Yíyípo tó ń yípadà",
+    cycleLength: "Gígùn yíyípo",
+    cycleStart: "Ó bẹ̀rẹ̀",
+    cycleOff: "Pípa",
+    cycleNeedDay: "Tan ó kéré tán ọjọ́ kan nínú yíyípo.",
+    headsUpTitle: "Múra sílẹ̀",
+    headsUpOff: "Pípa",
+    reflectWeek: "Ọ̀sẹ̀",
+    reflectMonth: "Oṣù",
+    reflectYear: "Ọdún",
+    reflectEarlier: "Tẹ́lẹ̀",
+    reflectLater: "Nígbà míì",
+    reflectDoneList: "Tí a parí",
+    reflectNoneDone: "Kò sí ohun tí a parí nínú àkókò yìí síbẹ̀.",
+    addReminder: "Fi ìrántí kun un",
+    addReminderDesc: "Ìkìlọ̀ ohùn ní àkókò gangan tí o nílò rẹ̀",
+    startFocus: "Bẹ̀rẹ̀ ìdojúkọ",
+    startFocusDesc: "Ìfarabalẹ̀ pẹ̀lú ohùn àyíká tó tútù",
+    saveThoughtOption: "Fi èrò pamọ́",
+    saveThoughtDesc: "Pa á mọ́ nínú Thought Vault títí o fi ṣetán.",
+    createMenuHint: "Yan ohun tí o fẹ́ fi kun un.",
+    thisWeek: "Ọ̀sẹ̀ yìí",
+    seeHowWent: "Wo bí nǹkan ṣe rí",
+    view: "Wo",
+    upcoming: "Tó ń bọ̀",
+    completed: "Tí a parí",
+    allCaughtUp: "O ti dé òpin. Fi ohun tí o fẹ́ rántí kun un.",
+    nothingCompleted: "Kò sí ohun tí a parí lónìí síbẹ̀.",
+    missedTap: "Ó ti kọjá, tẹ̀ ẹ́ láti tún wo",
+    snoozed: "A dá a dúró",
+    voice: "Ohùn",
+    theme: "Àwọ̀",
+    appearance: "Ìrísí",
+    themeSystem: "Ètò ẹ̀rọ",
+    fontStyle: "Ìrísí lẹ́tà",
+    fontDefault: "Àtẹ̀yìnwá",
+    fontSystem: "Ètò ẹ̀rọ",
+    textSize: "Ìwọ̀n ọ̀rọ̀",
+    textSmaller: "Kékeré sí i",
+    textSmallest: "Kékeré jùlọ",
+    textSizeDefault: "Àtẹ̀yìnwá",
+    textLarger: "Tóbi sí i",
+    textLargest: "Tóbi jùlọ",
+    language: "Èdè",
+    notificationAlerts: "Ìkìlọ̀ ìfitónilétí",
+    alertsPermissions: "Ìkìlọ̀ àti àṣẹ fóònù",
+    aboutRecall: "Nípa Myngian",
+    allowed: "A gbà á láàyè",
+    howToAllow: "Bí a ṣe lè gbà á láàyè",
+    notifOffBanner: "Ìfitónilétí ti pa. Tẹ̀ ẹ́ láti wo ètò fóònù àti àṣẹ.",
+    focusMode: "Ipo ìdojúkọ",
+    readyToFocus: "Ṣetán láti dojúkọ",
+    focusDuration: "Àkókò ìdojúkọ",
+    ambientSoundscape: "Ohùn àyíká",
+    startFocusSession: "Bẹ̀rẹ̀ ìdojúkọ",
+    endFocusSession: "Parí ìdojúkọ",
+    focusPaused: "Ìdojúkọ dúró",
+    focusComplete: "Ìdojúkọ ti parí",
+    focusMindfulTitle: "Ìdojúkọ pẹ̀lẹ́",
+    focusMindfulDesc: "Myngian ń dáàbò bo ìdojúkọ rẹ pẹ̀lú ohùn àyíká tó tútù. Nígbà tí o bá parí, o lè padà sí iṣẹ́ rẹ pẹ̀lú agbára tuntun.",
+    yourWeek: "Ọ̀sẹ̀ rẹ",
+    remindersCount: "ìrántí",
+    completedStat: "TÍ A PARÍ",
+    snoozedStat: "TÍ A DÁ DÚRÓ",
+    missedStat: "TÓ KỌJÁ",
+    hearReflection: "Gbọ́ ìṣàròyé ọ̀sẹ̀",
+    pauseReflection: "Dá ìṣàròyé dúró",
+    reflectionPausedToast: "Ìṣàròyé ọ̀sẹ̀ ti dúró.",
+    mindfulMomentum: "Ìtẹ̀síwájú pẹ̀lẹ́",
+    mindfulMomentumDesc: "Myngian ń wọn ìfarahàn, kì í ṣe pípé. Bóyá o parí, o dá a dúró, tàbí o tún ṣètò rẹ̀, o fún ohun tó ṣe pàtàkì ní àkíyèsí.",
+    newReminder: "Ìrántí tuntun",
+    whatToRemember: "Kí ni o fẹ́ rántí?",
+    when: "Nígbà wo",
+    alert: "Ìkìlọ̀",
+    repeat: "Tún un ṣe",
+    saveReminder: "Fi ìrántí pamọ́",
+    cancel: "Fagilee",
+    pick: "Yan",
+    never: "Láíláí",
+    daily: "Ojoojúmọ́",
+    weekly: "Ọ̀sọ̀ọ̀sẹ̀",
+    monthly: "Oṣooṣù",
+    yearly: "Ọdọọdún",
+    custom: "Àṣàyàn",
+    customRepeat: "Àtúnṣe àṣàyàn",
+    tryDateLike: "Gbìyànjú ọjọ́ bíi \"Ajé, Ògún 17\".",
+    atTheTime: "Ní àkókò náà",
+    in30Min: "Ní ìṣẹ́jú 30",
+    in1Hour: "Ní wákàtí 1",
+    pickTime: "Yan àkókò",
+    voiceDesc_warm: "Tútù àti rírọ̀",
+    voiceDesc_buttery: "Jinlẹ̀ àti dídán",
+    voiceDesc_airy: "Mímọ́ àti fífẹ́",
+    voiceDesc_bold: "Lágbára àti kíákíá",
+    voiceDesc_mellow: "Rírọ̀ àti pẹ̀lẹ́",
+    aboutTagline: "Ìrántí dákẹ́ àti ìdojúkọ pẹ̀lẹ́",
+    philosophy: "Ìmọ̀ ìpilẹ̀",
+    philosophyDesc: "Myngian jẹ́ ọ̀rẹ́ ìrántí tó tútù tí a ṣe láti dáàbò bo àkíyèsí rẹ. Dípò ìró tó ga, kíka ọjọ́, tàbí àtòjọ iṣẹ́ tó pọ̀, Myngian ń bá ọ sọ̀rọ̀ ní ohùn ènìyàn ní àkókò tí o ṣètò, ó ń kì ọ́ lẹ́ẹ̀kan, láìsí ìdàrúdàpọ̀.",
+    coreFeatures: "Àwọn ẹ̀yà pàtàkì",
+    featVoiceTitle: "Ìrántí ohùn àti àkọsílẹ̀ ohùn",
+    featVoiceDesc: "Pẹ̀lú ìlànà àti ohùn àdánidá, tàbí tí a gba sílẹ̀ ní ohùn rẹ gẹ́gẹ́ bí àkọsílẹ̀ ohùn.",
+    featSoundTitle: "Ohùn àyíká",
+    featSoundDesc: "Ohùn tí a ṣe (Ariwo Brown, Òjò Pẹ̀lẹ́, Lo-Fi Gbona, Odò Igbo) láti jẹ́ kí o dúró ní àárín nígbà ìdojúkọ.",
+    featReflectTitle: "Ìṣàròyé pẹ̀lẹ́",
+    featReflectDesc: "Àkópọ̀ ọ̀sẹ̀ tó ń bu ọlá fún ìfarahàn ju pípé lọ, bóyá o parí, o dá a dúró, tàbí o tún ṣètò rẹ̀.",
+    connectSocial: "Bá Myngian sọ̀rọ̀",
+    craftedForCalm: "A ṣe é pẹ̀lú ìtọ́jú fún ọkàn tó tútù.",
+    minutes: "ìṣẹ́jú",
+    soundBrownNoise: "Ariwo Brown",
+    soundSoftRain: "Òjò Pẹ̀lẹ́",
+    soundLoFi: "Lo-Fi Gbona",
+    soundStream: "Odò Igbo",
+    soundSilent: "Dákẹ́",
+    editReminder: "Ṣàtúnṣe ìrántí",
+    reminder: "Ìrántí",
+    startsWhen: "Ó bẹ̀rẹ̀ nígbà wo?",
+    pickDate: "Yan ọjọ́",
+    remindMe: "Rántí mi",
+    placeholderTask: "àpẹẹrẹ Pe Màmá lọ́la ní 4pm",
+    attachVoiceNote: "So àkọsílẹ̀ ohùn tirẹ mọ́ ọn",
+    personalVoiceNote: "Àkọsílẹ̀ Ohùn Tirẹ",
+    recordingAttached: "s àkọsílẹ̀ tí a so mọ́",
+    recordingTapStop: "Ń gba sílẹ̀",
+    tapToStop: "Tẹ̀ ẹ́ láti dáwọ́ dúró",
+    reminderFiresAt: "Ìrántí yóò dún ní",
+    status: "Ipò",
+    upcomingSingle: "Tó ń bọ̀",
+    completedSingle: "Tí a parí",
+    missedSingle: "Tó kọjá",
+    snoozedSingle: "Tí a dá dúró",
+    playVoiceNote: "Ṣeré àkọsílẹ̀ ohùn",
+    hearReminder: "Gbọ́ ìrántí",
+    remindAgain: "Tún rántí mi",
+    notToday: "Kì í ṣe lónìí",
+    done: "Ó ti parí",
+    deleteReminder: "Pa ìrántí rẹ́",
+    deleteConfirmTitle: "Pa ìrántí rẹ́?",
+    deleteConfirmDesc: "Èyí yóò yọ ọ́ kúrò nínú àtòjọ rẹ.",
+    deleteThoughtTitle: "Pa èrò yìí rẹ́?",
+    deleteThoughtDesc: "Èyí yóò yọ ọ́ kúrò nínú Thought Vault.",
+    delete: "Pa á rẹ́",
+    snooze: "Dá a dúró",
+    snoozeFor: "Dá a dúró fún",
+    orPickTime: "Tàbí yan àkókò",
+    snooze10m: "Ìṣẹ́jú 10",
+    snooze30m: "Ìṣẹ́jú 30",
+    snooze1h: "Wákàtí 1",
+    remindAgainTitle: "Tún rántí mi ní",
+    itsTime: "Àkókò ti tó",
+    listeningBadge: "Ń gbọ́: sọ \"Ó ti parí\", \"Dá a dúró fún ìṣẹ́jú 5\", tàbí \"Kì í ṣe lónìí\"",
+    autoTheme: "Aládàáṣe",
+    voiceReminders: "Ìrántí ohùn",
+    auditionDelivery: "Gbọ́ bí ìrántí ṣe ń jáde",
+    pace: "Ìyára",
+    slow: "Lọ́ra",
+    normal: "Déédé",
+    fast: "Yára",
+    defaultTiming: "Àkókò ìrántí àtẹ̀yìnwá",
+    whatRecallDoes: "Ohun tí Myngian ń ṣe",
+    aboutRecallDesc: "Myngian jẹ́ ọ̀rẹ́ ìrántí tó tútù tí a ṣe láti dáàbò bo àkíyèsí rẹ. Dípò ìró tó ga, kíka ọjọ́, tàbí àtòjọ iṣẹ́ tó pọ̀, Myngian ń bá ọ sọ̀rọ̀ ní ohùn ènìyàn ní àkókò tí o ṣètò, ó ń kì ọ́ lẹ́ẹ̀kan, láìsí ìdàrúdàpọ̀.",
+    allowReminderAlerts: "Gba ìkìlọ̀ ìrántí láàyè",
+    allowAlertsDesc: "Jẹ́ kí Myngian jí ojú ìwòran rẹ kí ó sì kì fóònù rẹ nígbà tí àkókò bá tó fún ohun tó ṣe pàtàkì.",
+    alertOnLockScreen: "Ìkìlọ̀ lórí ojú ìtìbọn àti lórí àwọn ohun èlò míì",
+    spokenAndVoiceMemos: "Ìrántí ohùn àti àkọsílẹ̀ ohùn tirẹ",
+    allowAlertsBtn: "Gba ìkìlọ̀ ìrántí láàyè",
+    maybeLater: "Bóyá nígbà míì",
+    phoneStatus: "Ipò fóònù",
+    allowedActive: "A gbà á láàyè, ó sì ń ṣiṣẹ́",
+    blockedByBrowser: "Aṣàwákiri ti dí i",
+    notEnabled: "Kò tíì ṣiṣẹ́",
+    allowAlertsNow: "Gba ìkìlọ̀ láàyè báyìí",
+    sendTestReminder: "Fi ìrántí ìdánwò ránṣẹ́",
+    testSoundVoice: "Dán ohùn àti ohùn wò",
+    doneBtn: "Ó ti parí",
+    tonight: "Alẹ́ yìí",
+    completedWeekEmpty: "O kò tíì parí ohunkóhun ní ọ̀sẹ̀ yìí. Nígbà tí o bá ṣetán, jẹ́ kí a bẹ̀rẹ̀ iṣẹ́ kékeré kan.",
+    insightEmpty: "Parí ìrántí ní ọ̀sẹ̀ yìí, àkópọ̀ rẹ yóò farahàn níbí.",
+    insightMorning: "Òwúrọ̀ rẹ máa ń rọrùn ju ìrọ̀lẹ́ rẹ lọ.",
+    insightEvening: "Ìrọ̀lẹ́ rẹ máa ń rọrùn ju òwúrọ̀ rẹ lọ.",
+    insightEven: "Òwúrọ̀ àti ìrọ̀lẹ́ fẹ́rẹ̀ẹ́ dọ́gba títí di báyìí.",
+    insightFew: "Ìgbésẹ̀ tó dúró ń kó jọ. Gbogbo ìrántí tí o tẹ̀lé ni ó ṣe pàtàkì.",
+    insightMany: "O farahàn pẹ̀lú ìdúróṣinṣin ní ọ̀sẹ̀ yìí. Ó dára.",
+    testAlertSpeech: "Èyí ni ìrántí ìdánwò láti ọ̀dọ̀ Myngian. Ohun gbogbo ti ṣetán.",
+    testAlertTitle: "Ìkìlọ̀ Ìdánwò Myngian",
+    testAlertBody: "Ìrántí rẹ yóò kì ọ́ báyìí. Tẹ̀ ẹ́ láti ṣí i.",
+    saveToVault: "Fi pamọ́ sí Thought Vault",
+    savedThoughts: "Thought Vault",
+    vaultEmpty: "Kò sí ohun tí a fi pamọ́ níbí síbẹ̀.",
+    vaultHint: "Pa èrò kan mọ́ níbí títí o fi ṣetán fún un.",
+    vaultPlaceholder: "Kọ èrò tí o fẹ́ pa mọ́",
+    saveThought: "Fi èrò pamọ́",
+    vaultNeedText: "Kọ èrò kan ná.",
+    aiTimed: "AI ṣètò àkókò",
+    inSession: "Nínú ìpàdé",
+    tapTimeToEdit: "Tẹ àkókò láti ṣàtúnṣe gígùn",
+    pause: "Dúró",
+    resume: "Tẹ̀síwájú",
+    hour: "Wákàtí",
+    minute: "Ìṣẹ́jú",
+    soundBrownNoiseDesc: "Ariwo ìsàlẹ̀ tó tútù fún ìdojúkọ jíjinlẹ̀",
+    soundSoftRainDesc: "Òjò pẹ̀lẹ́ láti dín ìdààmú ọkàn kù",
+    soundLoFiDesc: "Ohùn analogu tó gbona fún ṣíṣàn ìmọ̀ ẹdá",
+    soundStreamDesc: "Omi tó ń sàn nípasẹ̀ igbó",
+    soundSilentDesc: "Ìkà àkókò dákẹ́ láìsí ohùn àyíká",
+    alertsPermissionsDesc: "Rí i dájú pé Myngian ní àṣẹ láti kì ọ́ kí ó sì fi ìrántí hàn lórí fóònù rẹ nígbà tí àkókò bá tó.",
+    howToAllowAndDraw: "Bí a ṣe lè gbà á láàyè kí ó sì farahàn lórí àwọn ohun èlò",
+    androidPermHeading: "Android (Ìfihàn Lórí Àwọn Ohun Èlò àti Ẹ̀yìn)",
+    ifPromptMissed: "Tí ìbéèrè bá kọjá",
+    androidStep1: "Tẹ àmì tìtì lẹ́gbẹ̀ẹ́ àdírẹ́sì ojú òpó nínú Chrome > Àṣẹ > Ìfitónilétí > Gba láàyè.",
+    displayOverApps: "Farahàn lórí àwọn ohun èlò míì",
+    androidStep2: "Ṣí Ètò fóònù > Àwọn ohun èlò > Chrome (tàbí Myngian) > Farahàn lórí àwọn ohun èlò míì > Gba láàyè.",
+    neverMissAlerts: "Má ṣe padà nù ìkìlọ̀",
+    androidStep3: "Nínú Ètò > Àwọn ohun èlò > Chrome (tàbí Myngian) > Bátìrì, yan Unrestricted kí Android má bàa sùn Myngian nígbà tí a bá tì í.",
+    iosPermHeading: "iPhone (Ojú ìtìbọn àti àmì)",
+    iosStep1: "Lọ sí Ètò iPhone > Safari (tàbí Chrome) > Ìfitónilétí kí o sì tan Gba Ìfitónilétí.",
+    iosStep2: "Rí i dájú pé Ojú ìtìbọn, Ilé Ìfitónilétí, àti Àmì ni a sàmì sí.",
+    addToHomeScreen: "Fi kun Ojú Ìbẹ̀rẹ̀",
+    iosStep3: "Nínú Safari, tẹ bọ́tìnì Pín > Fi kun Ojú Ìbẹ̀rẹ̀ fún ìrírí tó dára jùlọ.",
+    theme_light: "Ìmọ́lẹ̀",
+    theme_dark: "Òkùnkùn",
+    detected: "A rí i",
+    tapToApply: "Tẹ̀ ẹ́ láti lò ó",
+    permissions: "Àṣẹ",
+    permDesc: "Tan àṣẹ kí Myngian lè kì ọ́ ní àkókò, gbọ́ láìfọwọ́kan, kí ó sì dúró ní ẹ̀yìn.",
+    permNotifications: "Ìkìlọ̀ ìfitónilétí",
+    permNotificationsSub: "Ìró, ìdún, àti àmì nígbà tí ìrántí rẹ bá tó",
+    permMic: "Gbohùngbohùn àti àṣẹ ohùn",
+    permMicSub: "Títẹ ohùn àti ìṣe ohùn láìfọwọ́kan (Ó ti parí, Dá a dúró)",
+    permOverlay: "Farahàn lórí àwọn ohun èlò míì",
+    permOverlaySub: "Ó ń fi ìrántí ojú ìwòran kíkún hàn nígbà tí ó bá tó",
+    permBattery: "Bátìrì láìsí ìdíwọ̀n",
+    permBatterySub: "Ó ń jẹ́ kí ìrántí àti aago ìdojúkọ ṣiṣẹ́ dáadáa ní ẹ̀yìn",
+    manage: "Ṣàkóso",
+    openingSettings: "Ń ṣí ètò fóònù...",
+  },
+  ig: {
+    cycleDay: n => `Ụbọchị ${n}`,
+    cycleDayToday: n => `Ụbọchị ${n} · Taa`,
+    cycleDays: n => `ụbọchị ${n}`,
+    headsUpMinutes: n => `nkeji ${n} tupu oge`,
+    headsUpBody: (mins, task) => `N'ime nkeji ${mins}: ${task}. Obere oge iji kwadebe.`,
+    headsUpSpeech: (mins, task) => `N'ime nkeji ${mins}, oge ga-eru ime ${task}. Ị nwere ike ịmalite ịkwadebe.`,
+    everyWeekday: day => `Kwa ${day}`,
+    playingReflectionToast: name => `Na-akpọ ntụgharị uche izu n'olu ${name}…`,
+    weekSoFarPlanned: n => `Izu ruo ugbu a: ncheta ${n} e mere atụmatụ.`,
+    completedWeekSummary: (done, total) => `I mechara ${done} n'ime ihe ${total} i mere atụmatụ n'izu a.`,
+    spanSoFarPlanned: (n, period) => `${period} ruo ugbu a: ncheta ${n} e mere atụmatụ.`,
+    completedSpanSummary: (done, total, period) => `I mechara ${done} n'ime ihe ${total} i mere atụmatụ na ${period} a.`,
+    completedSpanEmpty: period => `Ị mechabeghị ihe ọ bụla na ${period} a. Mgbe ị dị njikere, ka anyị malite otu ọrụ nta.`,
+    insightManySpan: period => `Ị bịara n'ụzọ kwụsiri ike na ${period} a. Ọ dị mma.`,
+    vaultCount: n => n === 1 ? 'Echiche 1 echekwara' : `Echiche ${n} echekwara`,
+    home: "Ụlọ",
+    reflect: "Tulee",
+    settings: "Ntọala",
+    goodMorning: "Ụtụtụ ọma",
+    goodAfternoon: "Ehihie ọma",
+    goodEvening: "Mgbede ọma",
+    today: "Taa",
+    tomorrow: "Echi",
+    emptyTitle: "Ọ dịghị ihe e mere atụmatụ.",
+    emptySub: "Tinye ihe ị chọrọ ka Myngian cheta.",
+    splashLine: "Kwuo ya otu ugboro. Cheta ya mgbe ị chọrọ ya.",
+    onboardSkip: "Mafee",
+    onboardBack: "Laghachi",
+    onboardNext: "Gaa n'ihu",
+    onboardStart: "Malite",
+    onboard1Title: "Kwuo ya otu ugboro",
+    onboard1Lead: "Kwuo ya",
+    onboard1Accent: "otu ugboro",
+    onboard1Body: "Gwa Myngian ihe ị chọrọ ichetara. Kwuo ya, ma ọ bụ dee ya.",
+    onboard2Title: "Nụ ya nwayọọ",
+    onboard2Lead: "Nụ ya",
+    onboard2Accent: "nwayọọ",
+    onboard2Body: "N'oge ị họọrọ, Myngian na-ekwu ncheta ahụ n'olu dị nwayọọ.",
+    onboard3Title: "Debe ihe dị mkpa",
+    onboard3Lead: "Debe ihe",
+    onboard3Accent: "dị mkpa",
+    onboard3Body: "Chekwaa echiche maka emechaa, ma lelee izu gị mgbe ị chọrọ.",
+    onboardProfileTitle: "Gịnị ka anyị ga-akpọ gị?",
+    onboardProfileBody: "Aha gị na-anọ n'ekwentị a. Myngian na-eji ya naanị mgbe ọ na-ekele gị.",
+    onboardNameLabel: "Aha gị",
+    onboardNamePlaceholder: "Dee aha gị",
+    onboardNameNeeded: "Tinye aha gị ka ị gaa n'ihu.",
+    onboardLangLabel: "Asụsụ",
+    onboardAccountTitle: "Debe nke a n'ekwentị gị",
+    onboardAccountBody: "Ị nwere ike ichekwa email n'ekwentị a, ma ọ bụ gaa n'ihu n'enweghị akaụntụ. Ncheta ga-anọ ebe a n'ụzọ abụọ ahụ.",
+    onboardSignUp: "Mepụta akaụntụ",
+    onboardSignIn: "Banye",
+    onboardGuest: "Gaa n'ihu n'enweghị akaụntụ",
+    onboardEmailLabel: "Email",
+    onboardEmailPlaceholder: "you@email.com",
+    onboardEmailNeeded: "Tinye email ka ị gaa n'ihu.",
+    onboardAccountSave: "Chekwaa ma gaa n'ihu",
+    profileTitle: "Aha gị",
+    profileSave: "Chekwaa aha",
+    deleteAfterRing: "Wepụ mgbe ọ dachara",
+    deleteAfterRingSub: "Wepụ ncheta otu ugboro na ndepụta mgbe ị mechara ya.",
+    speakReminder: "Kwuo ncheta ahụ",
+    speakShort: "Kwuo",
+    cycleRepeat: "Okirikiri",
+    cycleRepeatTitle: "Okirikiri na-agbanwe",
+    cycleLength: "Ogologo okirikiri",
+    cycleStart: "Na-amalite",
+    cycleOff: "Gbanyụọ",
+    cycleNeedDay: "Gbanye opekata mpe otu ụbọchị n'okirikiri.",
+    headsUpTitle: "Kwadebe tupu oge",
+    headsUpOff: "Gbanyụọ",
+    reflectWeek: "Izu",
+    reflectMonth: "Ọnwa",
+    reflectYear: "Afọ",
+    reflectEarlier: "Nke gara aga",
+    reflectLater: "Nke ọzọ",
+    reflectDoneList: "Emechara",
+    reflectNoneDone: "Ọ dịghị ihe emechara n'oge a.",
+    addReminder: "Tinye ncheta",
+    addReminderDesc: "Ịdọ aka ná ntị n'olu n'oge ị chọrọ ya",
+    startFocus: "Malite nlebara anya",
+    startFocusDesc: "Ịtụgharị uche n'oge yana ụda gburugburu dị nwayọọ",
+    saveThoughtOption: "Chekwaa echiche",
+    saveThoughtDesc: "Debe ya na Thought Vault ruo mgbe ị dị njikere.",
+    createMenuHint: "Họrọ ihe ị chọrọ itinye.",
+    thisWeek: "Izu a",
+    seeHowWent: "Lee otú ihe si gaa",
+    view: "Lee",
+    upcoming: "Na-abịa",
+    completed: "Emechara",
+    allCaughtUp: "I mechara ihe niile. Tinye ihe ị chọrọ ichetara.",
+    nothingCompleted: "Ọ dịghị ihe emechara taa.",
+    missedTap: "Oge agafeela, kpatụ ka ị lelee",
+    snoozed: "E tinyere n'akụkụ",
+    voice: "Olu",
+    theme: "Ụcha",
+    appearance: "Ọdịdị",
+    themeSystem: "Sistemụ",
+    fontStyle: "Ụdị mkpụrụedemede",
+    fontDefault: "Ndabara",
+    fontSystem: "Sistemụ",
+    textSize: "Nha ederede",
+    textSmaller: "Obere",
+    textSmallest: "Kacha nta",
+    textSizeDefault: "Ndabara",
+    textLarger: "Nnukwu",
+    textLargest: "Kacha ukwuu",
+    language: "Asụsụ",
+    notificationAlerts: "Ịma ọkwa",
+    alertsPermissions: "Ịma ọkwa na ikike ekwentị",
+    aboutRecall: "Banyere Myngian",
+    allowed: "Ekwenyere",
+    howToAllow: "Otu esi ekwenye",
+    notifOffBanner: "Ịma ọkwa agbanyụọla. Kpatụ ka ị lee ntọala ekwentị na ikike.",
+    focusMode: "Ọnọdụ nlebara anya",
+    readyToFocus: "Dị njikere ilebara anya",
+    focusDuration: "Ogologo nlebara anya",
+    ambientSoundscape: "Ụda gburugburu",
+    startFocusSession: "Malite nlebara anya",
+    endFocusSession: "Kwụsị nlebara anya",
+    focusPaused: "Nlebara anya akwụsịla",
+    focusComplete: "Nlebara anya agwụla",
+    focusMindfulTitle: "Nlebara anya nwayọọ",
+    focusMindfulDesc: "Myngian na-echekwa nlebara anya gị site n'ụda gburugburu dị nwayọọ. Mgbe ị mechara, ị nwere ike ịlaghachi n'ọrụ gị n'ike ọhụrụ.",
+    yourWeek: "Izu gị",
+    remindersCount: "ncheta",
+    completedStat: "EMECHARA",
+    snoozedStat: "ETINYERE N'AKỤKỤ",
+    missedStat: "AGAFELA",
+    hearReflection: "Nụ ntụgharị uche izu",
+    pauseReflection: "Kwụsịtụ ntụgharị uche",
+    reflectionPausedToast: "Ntụgharị uche izu akwụsịla.",
+    mindfulMomentum: "Ọganihu nwayọọ",
+    mindfulMomentumDesc: "Myngian na-atụ ịnọ, ọ bụghị izuoke. Ma ị mechara, tinyere n'akụkụ, ma ọ bụ hazie ọzọ, i nyere ihe dị mkpa uche.",
+    newReminder: "Ncheta ọhụrụ",
+    whatToRemember: "Gịnị ka ị chọrọ ichetara?",
+    when: "Kedu mgbe",
+    alert: "Ịma ọkwa",
+    repeat: "Megharịa",
+    saveReminder: "Chekwaa ncheta",
+    cancel: "Kagbuo",
+    pick: "Họrọ",
+    never: "Ọ dịghị",
+    daily: "Kwa ụbọchị",
+    weekly: "Kwa izu",
+    monthly: "Kwa ọnwa",
+    yearly: "Kwa afọ",
+    custom: "Nke ahọpụtara",
+    customRepeat: "Nmegharị ahọpụtara",
+    tryDateLike: "Nwaa ụbọchị dị ka \"Mọn, Ọgọ 17\".",
+    atTheTime: "N'oge ahụ",
+    in30Min: "N'ime nkeji 30",
+    in1Hour: "N'ime awa 1",
+    pickTime: "Họrọ oge",
+    voiceDesc_warm: "Dị nwayọọ ma dị ọkụ",
+    voiceDesc_buttery: "Miri emi ma dị larịị",
+    voiceDesc_airy: "Dị ọkụ ma dị fechaa",
+    voiceDesc_bold: "Siri ike ma dị ngwa",
+    voiceDesc_mellow: "Dị nro ma dị nwayọọ",
+    aboutTagline: "Ncheta dị nwayọọ na nlebara anya",
+    philosophy: "Nkà ihe ọmụma",
+    philosophyDesc: "Myngian bụ enyi ncheta dị nwayọọ e mere iji chekwaa uche gị. Kama ụda dara ụda, ọnụọgụ ụbọchị, ma ọ bụ ndepụta ọrụ buru ibu, Myngian na-agwa gị okwu n'olu mmadụ n'oge ị haziri, na-akpọ gị otu ugboro, n'enweghị ọgba aghara.",
+    coreFeatures: "Atụmatụ ndị bụ isi",
+    featVoiceTitle: "Ncheta olu na ndetu olu",
+    featVoiceDesc: "N'usoro na olu nkịtị, ma ọ bụ nke e dekọrọ n'olu gị dị ka ndetu olu.",
+    featSoundTitle: "Ụda gburugburu",
+    featSoundDesc: "Ụda e mere (Ụda Brown, Mmiri Ozuzo Dị Nwayọọ, Lo-Fi Ọkụ, Mmiri Ọhịa) iji mee ka ị nọgide n'etiti mgbe ị na-elebara anya.",
+    featReflectTitle: "Ntụgharị uche nwayọọ",
+    featReflectDesc: "Nchịkọta izu na-asọpụrụ ịnọ karịa izuoke, ma ị mechara, tinyere n'akụkụ, ma ọ bụ hazie ọzọ.",
+    connectSocial: "Soro Myngian kparịta",
+    craftedForCalm: "E ji nlekọta mee ya maka uche dị nwayọọ.",
+    minutes: "nkeji",
+    soundBrownNoise: "Ụda Brown",
+    soundSoftRain: "Mmiri Ozuzo Dị Nwayọọ",
+    soundLoFi: "Lo-Fi Ọkụ",
+    soundStream: "Mmiri Ọhịa",
+    soundSilent: "Dị jụụ",
+    editReminder: "Dezie ncheta",
+    reminder: "Ncheta",
+    startsWhen: "Ọ na-amalite ole mgbe?",
+    pickDate: "Họrọ ụbọchị",
+    remindMe: "Chetara m",
+    placeholderTask: "dịka Kpọọ Mama echi n'elekere 4 nke mgbede",
+    attachVoiceNote: "Tinye ndetu olu nke gị",
+    personalVoiceNote: "Ndetu Olu Nke Gị",
+    recordingAttached: "s ndekọ etinyere",
+    recordingTapStop: "Na-edekọ",
+    tapToStop: "Kpatụ ka ị kwụsị",
+    reminderFiresAt: "Ncheta ga-ada na",
+    status: "Ọnọdụ",
+    upcomingSingle: "Na-abịa",
+    completedSingle: "Emechara",
+    missedSingle: "Agafeela",
+    snoozedSingle: "Etinyere n'akụkụ",
+    playVoiceNote: "Kpọọ ndetu olu",
+    hearReminder: "Nụ ncheta",
+    remindAgain: "Chetara m ọzọ",
+    notToday: "Ọ bụghị taa",
+    done: "Emechara",
+    deleteReminder: "Hichapụ ncheta",
+    deleteConfirmTitle: "Hichapụ ncheta?",
+    deleteConfirmDesc: "Nke a ga-ewepụ ya na ndepụta gị.",
+    deleteThoughtTitle: "Hichapụ echiche a?",
+    deleteThoughtDesc: "Nke a ga-ewepụ ya na Thought Vault.",
+    delete: "Hichapụ",
+    snooze: "Tinye n'akụkụ",
+    snoozeFor: "Tinye n'akụkụ maka",
+    orPickTime: "Ma ọ bụ họrọ oge",
+    snooze10m: "Nkeji 10",
+    snooze30m: "Nkeji 30",
+    snooze1h: "Awa 1",
+    remindAgainTitle: "Chetara m ọzọ na",
+    itsTime: "Oge eruola",
+    listeningBadge: "Na-ege ntị: kwuo \"Emechara\", \"Tinye n'akụkụ maka nkeji 5\", ma ọ bụ \"Ọ bụghị taa\"",
+    autoTheme: "Akpaaka",
+    voiceReminders: "Ncheta olu",
+    auditionDelivery: "Nụ otú ncheta si apụta",
+    pace: "Ọsọ",
+    slow: "Nwayọọ",
+    normal: "Nkịtị",
+    fast: "Ngwa",
+    defaultTiming: "Oge ncheta ndabara",
+    whatRecallDoes: "Ihe Myngian na-eme",
+    aboutRecallDesc: "Myngian bụ enyi ncheta dị nwayọọ e mere iji chekwaa uche gị. Kama ụda dara ụda, ọnụọgụ ụbọchị, ma ọ bụ ndepụta ọrụ buru ibu, Myngian na-agwa gị okwu n'olu mmadụ n'oge ị haziri, na-akpọ gị otu ugboro, n'enweghị ọgba aghara.",
+    allowReminderAlerts: "Kwenye ịma ọkwa ncheta",
+    allowAlertsDesc: "Kwe ka Myngian kpalie ihuenyo gị ma dọọ ekwentị gị aka ná ntị mgbe oge ruru maka ihe dị mkpa n'ụbọchị gị.",
+    alertOnLockScreen: "Ịma ọkwa n'ihu mkpọchi na n'elu ngwa ndị ọzọ",
+    spokenAndVoiceMemos: "Ncheta olu na ndetu olu nke gị",
+    allowAlertsBtn: "Kwenye ịma ọkwa ncheta",
+    maybeLater: "Ma eleghị anya emechaa",
+    phoneStatus: "Ọnọdụ ekwentị",
+    allowedActive: "Ekwenyere ma na-arụ ọrụ",
+    blockedByBrowser: "Ihe nchọgharị gbochiri ya",
+    notEnabled: "Agbanyeghị",
+    allowAlertsNow: "Kwenye ịma ọkwa ugbu a",
+    sendTestReminder: "Zipu ncheta nnwale",
+    testSoundVoice: "Nwalee ụda na olu",
+    doneBtn: "Emechara",
+    tonight: "N'abalị a",
+    completedWeekEmpty: "Ị mechabeghị ihe ọ bụla n'izu a. Mgbe ị dị njikere, ka anyị malite otu ọrụ nta.",
+    insightEmpty: "Mechaa ncheta n'izu a, nchịkọta gị ga-apụta ebe a.",
+    insightMorning: "Ụtụtụ gị na-adịkarị mfe karịa mgbede gị.",
+    insightEvening: "Mgbede gị na-adịkarị mfe karịa ụtụtụ gị.",
+    insightEven: "Ụtụtụ na mgbede fọrọ nke nta ka ha hà ugbu a.",
+    insightFew: "Nzọụkwụ kwụ ọtọ na-agbakọta. Ncheta ọ bụla i sooro dị mkpa.",
+    insightMany: "Ị bịara n'ụzọ kwụsiri ike n'izu a. Ọ dị mma.",
+    testAlertSpeech: "Nke a bụ ncheta nnwale sitere na Myngian. Ihe niile adịla njikere.",
+    testAlertTitle: "Ịma Ọkwa Nnwale Myngian",
+    testAlertBody: "Ncheta gị ga-adọ gị aka ná ntị otú a. Kpatụ ka ị mepee.",
+    saveToVault: "Chekwaa na Thought Vault",
+    savedThoughts: "Thought Vault",
+    vaultEmpty: "Ọ dịghị ihe echekwara ebe a.",
+    vaultHint: "Debe echiche ebe a ruo mgbe ị dị njikere maka ya.",
+    vaultPlaceholder: "Dee echiche ị chọrọ idobe",
+    saveThought: "Chekwaa echiche",
+    vaultNeedText: "Dee echiche mbụ.",
+    aiTimed: "AI haziri oge",
+    inSession: "N'ime nnọkọ",
+    tapTimeToEdit: "Kpatụ oge iji dezie ogologo",
+    pause: "Kwụsịtụ",
+    resume: "Gaa n'ihu",
+    hour: "Awa",
+    minute: "Nkeji",
+    soundBrownNoiseDesc: "Ụda ala dị nwayọọ maka nlebara anya miri emi",
+    soundSoftRainDesc: "Mmiri ozuzo dị nwayọọ iji belata nsogbu uche",
+    soundLoFiDesc: "Ụda analog dị ọkụ maka ịmepụta ihe",
+    soundStreamDesc: "Mmiri na-asọ n'ime ọhịa",
+    soundSilentDesc: "Ịgụ oge dị jụụ n'enweghị ụda gburugburu",
+    alertsPermissionsDesc: "Gbaa mbọ hụ na Myngian nwere ikike ịdọ gị aka ná ntị ma gosi ncheta n'ekwentị gị mgbe oge ruru.",
+    howToAllowAndDraw: "Otu esi ekwenye ma gosi n'elu ngwa",
+    androidPermHeading: "Android (Ngosi n'elu ngwa na azụ)",
+    ifPromptMissed: "Ọ bụrụ na ajụjụ gafere",
+    androidStep1: "Kpatụ akara mkpọchi n'akụkụ adreesị weebụ na Chrome > Ikike > Ịma ọkwa > Kwenye.",
+    displayOverApps: "Gosi n'elu ngwa ndị ọzọ",
+    androidStep2: "Mepee Ntọala ekwentị > Ngwa > Chrome (ma ọ bụ Myngian) > Gosi n'elu ngwa ndị ọzọ > Kwenye.",
+    neverMissAlerts: "Echefula ịma ọkwa",
+    androidStep3: "Na Ntọala > Ngwa > Chrome (ma ọ bụ Myngian) > Batrị, họrọ Unrestricted ka Android ghara ime ka Myngian rahụ ụra mgbe e kpochiri ya.",
+    iosPermHeading: "iPhone (Ihu mkpọchi na ọkwa)",
+    iosStep1: "Gaa na Ntọala iPhone > Safari (ma ọ bụ Chrome) > Ịma ọkwa ma gbanye Kwenye Ịma ọkwa.",
+    iosStep2: "Gbaa mbọ hụ na Ihu mkpọchi, Ebe Ịma ọkwa, na Ọkwa ka a kara.",
+    addToHomeScreen: "Tinye n'Ihu Ụlọ",
+    iosStep3: "Na Safari, kpatụ bọtịnụ Kekọrịta > Tinye n'Ihu Ụlọ maka ahụmịhe kacha mma.",
+    theme_light: "Ìhè",
+    theme_dark: "Ọchịchịrị",
+    detected: "Achọpụtara",
+    tapToApply: "Kpatụ ka ị tinye",
+    permissions: "Ikike",
+    permDesc: "Gbanye ikike ka Myngian nwee ike ịdọ gị aka ná ntị n'oge, gee ntị n'aka, ma nọgide n'azụ.",
+    permNotifications: "Ịma ọkwa",
+    permNotificationsSub: "Ụda, mgbịrịgba, na ọkwa mgbe ncheta gị ruru",
+    permMic: "Igwe okwu na iwu olu",
+    permMicSub: "Ịpị olu na omume olu n'aka (Emechara, Tinye n'akụkụ)",
+    permOverlay: "Gosi n'elu ngwa ndị ọzọ",
+    permOverlaySub: "Na-egosi ncheta ihuenyo zuru ezu mgbe oge ruru",
+    permBattery: "Batrị na-enweghị mmachi",
+    permBatterySub: "Na-eme ka ncheta na elekere nlebara anya rụọ ọrụ nke ọma n'azụ",
+    manage: "Jikwaa",
+    openingSettings: "Na-emepe ntọala ekwentị...",
+  },
+  ha: {
+    cycleDay: n => `Rana ${n}`,
+    cycleDayToday: n => `Rana ${n} · Yau`,
+    cycleDays: n => `kwanaki ${n}`,
+    headsUpMinutes: n => `minti ${n} kafin lokaci`,
+    headsUpBody: (mins, task) => `Cikin minti ${mins}: ${task}. Ɗan lokaci don shirya.`,
+    headsUpSpeech: (mins, task) => `Cikin minti ${mins}, lokaci zai yi na ${task}. Za ka iya fara shirya.`,
+    everyWeekday: day => `Kowane ${day}`,
+    playingReflectionToast: name => `Ana kunna tunanin mako da muryar ${name}…`,
+    weekSoFarPlanned: n => `Mako har zuwa yanzu: tunatarwa ${n} da aka tsara.`,
+    completedWeekSummary: (done, total) => `Ka kammala ${done} daga cikin abubuwa ${total} da ka tsara a wannan makon.`,
+    spanSoFarPlanned: (n, period) => `${period} har zuwa yanzu: tunatarwa ${n} da aka tsara.`,
+    completedSpanSummary: (done, total, period) => `Ka kammala ${done} daga cikin abubuwa ${total} da ka tsara a wannan ${period}.`,
+    completedSpanEmpty: period => `Ba ka kammala komai a wannan ${period} ba tukuna. Lokacin da ka shirya, mu fara ƙaramin aiki ɗaya.`,
+    insightManySpan: period => `Ka kasance da daidaito a wannan ${period}. Madalla.`,
+    vaultCount: n => n === 1 ? 'Tunani 1 da aka ajiye' : `Tunani ${n} da aka ajiye`,
+    home: "Gida",
+    reflect: "Tunani",
+    settings: "Saituna",
+    goodMorning: "Barka da safe",
+    goodAfternoon: "Barka da rana",
+    goodEvening: "Barka da yamma",
+    today: "Yau",
+    tomorrow: "Gobe",
+    emptyTitle: "Babu abin da aka shirya tukuna.",
+    emptySub: "Ƙara abin da kake so Myngian ya tuna.",
+    splashLine: "Faɗa sau ɗaya. Tuna shi lokacin da kake buƙata.",
+    onboardSkip: "Tsallake",
+    onboardBack: "Koma",
+    onboardNext: "Ci gaba",
+    onboardStart: "Fara",
+    onboard1Title: "Faɗa sau ɗaya",
+    onboard1Lead: "Faɗa",
+    onboard1Accent: "sau ɗaya",
+    onboard1Body: "Faɗa wa Myngian abin da kake so ka tuna. Yi magana, ko ka rubuta.",
+    onboard2Title: "Ji shi a hankali",
+    onboard2Lead: "Ji shi",
+    onboard2Accent: "a hankali",
+    onboard2Body: "A lokacin da ka zaɓa, Myngian zai faɗi tunatarwar da murya mai natsuwa.",
+    onboard3Title: "Ajiye abin da ke da muhimmanci",
+    onboard3Lead: "Ajiye abin da ke da",
+    onboard3Accent: "muhimmanci",
+    onboard3Body: "Ajiye tunani don daga baya, ka kuma duba makonka lokacin da kake so.",
+    onboardProfileTitle: "Me za mu kira ka?",
+    onboardProfileBody: "Sunanka yana kan wannan wayar. Myngian yana amfani da shi ne kawai lokacin da yake gaishe ka.",
+    onboardNameLabel: "Sunanka",
+    onboardNamePlaceholder: "Rubuta sunanka",
+    onboardNameNeeded: "Ƙara sunanka don ci gaba.",
+    onboardLangLabel: "Harshe",
+    onboardAccountTitle: "Ajiye wannan a wayarka",
+    onboardAccountBody: "Za ka iya ajiye imel a wannan wayar, ko ka ci gaba ba tare da asusu ba. Tunatarwa za su kasance a nan a kowane hali.",
+    onboardSignUp: "Ƙirƙiri asusu",
+    onboardSignIn: "Shiga",
+    onboardGuest: "Ci gaba ba tare da asusu ba",
+    onboardEmailLabel: "Imel",
+    onboardEmailPlaceholder: "you@email.com",
+    onboardEmailNeeded: "Ƙara imel don ci gaba.",
+    onboardAccountSave: "Ajiye ka ci gaba",
+    profileTitle: "Sunanka",
+    profileSave: "Ajiye suna",
+    deleteAfterRing: "Cire bayan ya yi ƙara",
+    deleteAfterRingSub: "Cire tunatarwa ta sau ɗaya daga jerin bayan ka gama ta.",
+    speakReminder: "Faɗi tunatarwar",
+    speakShort: "Yi magana",
+    cycleRepeat: "Zagaye",
+    cycleRepeatTitle: "Zagaye mai juyawa",
+    cycleLength: "Tsawon zagaye",
+    cycleStart: "Yana farawa",
+    cycleOff: "Kashe",
+    cycleNeedDay: "Kunna aƙalla rana ɗaya a zagayen.",
+    headsUpTitle: "Shirya kafin lokaci",
+    headsUpOff: "Kashe",
+    reflectWeek: "Mako",
+    reflectMonth: "Wata",
+    reflectYear: "Shekara",
+    reflectEarlier: "Da suka gabata",
+    reflectLater: "Na gaba",
+    reflectDoneList: "An kammala",
+    reflectNoneDone: "Ba a kammala komai a wannan lokacin ba tukuna.",
+    addReminder: "Ƙara tunatarwa",
+    addReminderDesc: "Faɗakarwa da murya a daidai lokacin da kake buƙata",
+    startFocus: "Fara mai da hankali",
+    startFocusDesc: "Mai da hankali na lokaci tare da sautin kewaye mai natsuwa",
+    saveThoughtOption: "Ajiye tunani",
+    saveThoughtDesc: "Ajiye shi a Thought Vault har sai ka shirya.",
+    createMenuHint: "Zaɓi abin da kake so ka ƙara.",
+    thisWeek: "Wannan makon",
+    seeHowWent: "Duba yadda abubuwa suka kasance",
+    view: "Duba",
+    upcoming: "Masu zuwa",
+    completed: "An kammala",
+    allCaughtUp: "Ka gama komai. Ƙara abin da kake so ka tuna.",
+    nothingCompleted: "Ba a kammala komai a yau ba tukuna.",
+    missedTap: "Lokaci ya wuce, taɓa don sake dubawa",
+    snoozed: "An jinkirta",
+    voice: "Murya",
+    theme: "Jigo",
+    appearance: "Kamanni",
+    themeSystem: "Tsarin na'ura",
+    fontStyle: "Salon rubutu",
+    fontDefault: "Na asali",
+    fontSystem: "Tsarin na'ura",
+    textSize: "Girman rubutu",
+    textSmaller: "Ƙarami",
+    textSmallest: "Mafi ƙanƙanta",
+    textSizeDefault: "Na asali",
+    textLarger: "Babba",
+    textLargest: "Mafi girma",
+    language: "Harshe",
+    notificationAlerts: "Faɗakarwar sanarwa",
+    alertsPermissions: "Faɗakarwa da izinin waya",
+    aboutRecall: "Game da Myngian",
+    allowed: "An yarda",
+    howToAllow: "Yadda ake yarda",
+    notifOffBanner: "Sanarwa a kashe suke. Taɓa don duba saitin waya da izini.",
+    focusMode: "Yanayin mai da hankali",
+    readyToFocus: "A shirye don mai da hankali",
+    focusDuration: "Tsawon mai da hankali",
+    ambientSoundscape: "Sautin kewaye",
+    startFocusSession: "Fara mai da hankali",
+    endFocusSession: "Ƙare mai da hankali",
+    focusPaused: "An dakatar da mai da hankali",
+    focusComplete: "An kammala zaman mai da hankali",
+    focusMindfulTitle: "Mai da hankali a hankali",
+    focusMindfulDesc: "Myngian yana kare mai da hankalinka da sautin kewaye mai natsuwa. Lokacin da ka gama, za ka iya komawa ayyukanka da sabon ƙarfi.",
+    yourWeek: "Makonka",
+    remindersCount: "tunatarwa",
+    completedStat: "AN KAMMALA",
+    snoozedStat: "AN JINKIRTA",
+    missedStat: "AN RASA",
+    hearReflection: "Ji tunanin mako",
+    pauseReflection: "Dakatar da tunani",
+    reflectionPausedToast: "An dakatar da tunanin mako.",
+    mindfulMomentum: "Ci gaba a hankali",
+    mindfulMomentumDesc: "Myngian yana auna kasancewa, ba cikakke ba. Ko ka kammala, ka jinkirta, ko ka sake tsarawa, ka ba da hankali ga abin da ke da muhimmanci.",
+    newReminder: "Sabuwar tunatarwa",
+    whatToRemember: "Me kake so ka tuna?",
+    when: "Yaushe",
+    alert: "Faɗakarwa",
+    repeat: "Maimaita",
+    saveReminder: "Ajiye tunatarwa",
+    cancel: "Soke",
+    pick: "Zaɓa",
+    never: "Ba zai taba ba",
+    daily: "Kullum",
+    weekly: "Kowane mako",
+    monthly: "Kowane wata",
+    yearly: "Kowace shekara",
+    custom: "Na musamman",
+    customRepeat: "Maimaitawa ta musamman",
+    tryDateLike: "Gwada kwanan wata kamar \"Lit, Agu 17\".",
+    atTheTime: "A lokacin",
+    in30Min: "Cikin minti 30",
+    in1Hour: "Cikin awa 1",
+    pickTime: "Zaɓi lokaci",
+    voiceDesc_warm: "Mai dumi da natsuwa",
+    voiceDesc_buttery: "Mai zurfi da santsi",
+    voiceDesc_airy: "Mai haske da sauƙi",
+    voiceDesc_bold: "Mai ƙarfi da sauri",
+    voiceDesc_mellow: "Mai laushi da natsuwa",
+    aboutTagline: "Tunatarwa mai natsuwa da mai da hankali",
+    philosophy: "Falsafa",
+    philosophyDesc: "Myngian abokin tunatarwa ne mai natsuwa da aka ƙera don kare hankalinka. Maimakon ƙararrawa masu ƙarfi, ƙididdigar jerin kwanaki, ko jerin ayyuka masu yawa, Myngian yana magana da kai da muryar mutum a daidai lokacin da ka tsara, yana tunatar da kai sau ɗaya, ba tare da ruɗani ba.",
+    coreFeatures: "Manyan fasali",
+    featVoiceTitle: "Tunatarwa da murya da bayanan murya",
+    featVoiceDesc: "Da salon magana na yau da kullum, ko an yi rikodin da muryarka a matsayin bayanan murya.",
+    featSoundTitle: "Sautin kewaye",
+    featSoundDesc: "Sauti da aka ƙirƙira (Ƙarar Brown, Ruwan Sama Mai Laushi, Lo-Fi Mai Dumi, Ruwan Daji) don ka kasance a tsakiya yayin mai da hankali.",
+    featReflectTitle: "Tunani mai natsuwa",
+    featReflectDesc: "Taƙaitaccen mako da ke girmama kasancewa fiye da cikakke, ko ka kammala, ka jinkirta, ko ka sake tsarawa.",
+    connectSocial: "Yi hulɗa da Myngian",
+    craftedForCalm: "An ƙera shi da kulawa don zukata masu natsuwa.",
+    minutes: "minti",
+    soundBrownNoise: "Ƙarar Brown",
+    soundSoftRain: "Ruwan Sama Mai Laushi",
+    soundLoFi: "Lo-Fi Mai Dumi",
+    soundStream: "Ruwan Daji",
+    soundSilent: "Shiru",
+    editReminder: "Gyara tunatarwa",
+    reminder: "Tunatarwa",
+    startsWhen: "Yaushe zai fara?",
+    pickDate: "Zaɓi kwanan wata",
+    remindMe: "Tunatar da ni",
+    placeholderTask: "misali Kira Mama gobe da ƙarfe 4 na yamma",
+    attachVoiceNote: "Haɗa bayanin muryarka",
+    personalVoiceNote: "Bayanin Muryarka",
+    recordingAttached: "s rikodin da aka haɗa",
+    recordingTapStop: "Ana yin rikodi",
+    tapToStop: "Taɓa don tsayawa",
+    reminderFiresAt: "Tunatarwa za ta yi ƙara a",
+    status: "Matsayi",
+    upcomingSingle: "Mai zuwa",
+    completedSingle: "An kammala",
+    missedSingle: "An rasa",
+    snoozedSingle: "An jinkirta",
+    playVoiceNote: "Kunna bayanin murya",
+    hearReminder: "Ji tunatarwa",
+    remindAgain: "Sake tunatar da ni",
+    notToday: "Ba yau ba",
+    done: "An gama",
+    deleteReminder: "Share tunatarwa",
+    deleteConfirmTitle: "Share tunatarwa?",
+    deleteConfirmDesc: "Wannan zai cire ta daga jerinka.",
+    deleteThoughtTitle: "Share wannan tunanin?",
+    deleteThoughtDesc: "Wannan zai cire shi daga Thought Vault.",
+    delete: "Share",
+    snooze: "Jinkirta",
+    snoozeFor: "Jinkirta na",
+    orPickTime: "Ko zaɓi lokaci",
+    snooze10m: "Minti 10",
+    snooze30m: "Minti 30",
+    snooze1h: "Awa 1",
+    remindAgainTitle: "Sake tunatar da ni a",
+    itsTime: "Lokaci ya yi",
+    listeningBadge: "Yana saurare: faɗi \"An gama\", \"Jinkirta minti 5\", ko \"Ba yau ba\"",
+    autoTheme: "Kai tsaye",
+    voiceReminders: "Tunatarwa da murya",
+    auditionDelivery: "Ji yadda tunatarwa take fita",
+    pace: "Gudu",
+    slow: "A hankali",
+    normal: "Na yau da kullum",
+    fast: "Da sauri",
+    defaultTiming: "Lokacin tunatarwa na asali",
+    whatRecallDoes: "Abin da Myngian ke yi",
+    aboutRecallDesc: "Myngian abokin tunatarwa ne mai natsuwa da aka ƙera don kare hankalinka. Maimakon ƙararrawa masu ƙarfi, ƙididdigar jerin kwanaki, ko jerin ayyuka masu yawa, Myngian yana magana da kai da muryar mutum a daidai lokacin da ka tsara, yana tunatar da kai sau ɗaya, ba tare da ruɗani ba.",
+    allowReminderAlerts: "Yarda da faɗakarwar tunatarwa",
+    allowAlertsDesc: "Bari Myngian ya farkar da allonka kuma ya faɗakar da wayarka lokacin da lokaci ya yi na abin da ke da muhimmanci a ranarka.",
+    alertOnLockScreen: "Faɗakarwa a allon kulle da saman wasu manhajoji",
+    spokenAndVoiceMemos: "Tunatarwa da murya da bayanan muryarka",
+    allowAlertsBtn: "Yarda da faɗakarwar tunatarwa",
+    maybeLater: "Wataƙila daga baya",
+    phoneStatus: "Matsayin waya",
+    allowedActive: "An yarda kuma tana aiki",
+    blockedByBrowser: "Mai bincike ya toshe",
+    notEnabled: "Ba a kunna ba",
+    allowAlertsNow: "Yarda da faɗakarwa yanzu",
+    sendTestReminder: "Aika tunatarwar gwaji",
+    testSoundVoice: "Gwada sauti da murya",
+    doneBtn: "An gama",
+    tonight: "Yau da dare",
+    completedWeekEmpty: "Ba ka kammala komai a wannan makon ba tukuna. Lokacin da ka shirya, mu fara ƙaramin aiki ɗaya.",
+    insightEmpty: "Kammala tunatarwa a wannan makon, taƙaitaccen bayaninka zai bayyana a nan.",
+    insightMorning: "Safiyarka tana da sauƙi fiye da yammacin ka.",
+    insightEvening: "Yammacin ka yana da sauƙi fiye da safiyarka.",
+    insightEven: "Safe da yamma sun kusan daidaita har zuwa yanzu.",
+    insightFew: "Ƙananan matakai suna taruwa. Kowace tunatarwa da ka bi tana da muhimmanci.",
+    insightMany: "Ka kasance da daidaito a wannan makon. Madalla.",
+    testAlertSpeech: "Wannan tunatarwar gwaji ce daga Myngian. Komai ya shirya.",
+    testAlertTitle: "Faɗakarwar Gwaji ta Myngian",
+    testAlertBody: "Tunatarwarka za ta faɗakar da kai haka. Taɓa don buɗewa.",
+    saveToVault: "Ajiye a Thought Vault",
+    savedThoughts: "Thought Vault",
+    vaultEmpty: "Ba a ajiye komai a nan ba tukuna.",
+    vaultHint: "Ajiye tunani a nan har sai ka shirya masa.",
+    vaultPlaceholder: "Rubuta tunanin da kake so ka ajiye",
+    saveThought: "Ajiye tunani",
+    vaultNeedText: "Rubuta tunani da farko.",
+    aiTimed: "AI ya saita lokaci",
+    inSession: "A cikin zama",
+    tapTimeToEdit: "Taɓa lokaci don gyara tsawo",
+    pause: "Dakata",
+    resume: "Ci gaba",
+    hour: "Awa",
+    minute: "Minti",
+    soundBrownNoiseDesc: "Ƙara mai zurfi da natsuwa don mai da hankali mai zurfi",
+    soundSoftRainDesc: "Ruwan sama mai laushi don rage tashin hankali",
+    soundLoFiDesc: "Sautin analog mai dumi don ƙirƙira",
+    soundStreamDesc: "Ruwa mai gudu ta cikin daji",
+    soundSilentDesc: "Ƙidayar lokaci mai shiru ba tare da sautin kewaye ba",
+    alertsPermissionsDesc: "Tabbatar Myngian yana da izinin faɗakar da kai da nuna tunatarwa a wayarka lokacin da lokaci ya yi.",
+    howToAllowAndDraw: "Yadda ake yarda da nunawa a saman manhajoji",
+    androidPermHeading: "Android (Nunawa a saman manhajoji da bango)",
+    ifPromptMissed: "Idan an rasa tambayar",
+    androidStep1: "Taɓa alamar kulle kusa da adireshin yanar gizo a Chrome > Izini > Sanarwa > Yarda.",
+    displayOverApps: "Nuna a saman wasu manhajoji",
+    androidStep2: "Buɗe Saitunan waya > Manhajoji > Chrome (ko Myngian) > Nuna a saman wasu manhajoji > Yarda.",
+    neverMissAlerts: "Kada ka rasa faɗakarwa",
+    androidStep3: "A Saituna > Manhajoji > Chrome (ko Myngian) > Baturi, zaɓi Unrestricted don Android kada ya bar Myngian ya yi barci lokacin da aka kulle.",
+    iosPermHeading: "iPhone (Allon kulle da tutoci)",
+    iosStep1: "Je Saitunan iPhone > Safari (ko Chrome) > Sanarwa ka kunna Yarda da Sanarwa.",
+    iosStep2: "Tabbatar an zaɓi Allon kulle, Cibiyar Sanarwa, da Tutoci.",
+    addToHomeScreen: "Ƙara zuwa Allon Gida",
+    iosStep3: "A Safari, taɓa maɓallin Raba > Ƙara zuwa Allon Gida don mafi kyawun ƙwarewa.",
+    theme_light: "Haske",
+    theme_dark: "Duhu",
+    detected: "An gano",
+    tapToApply: "Taɓa don amfani",
+    permissions: "Izini",
+    permDesc: "Kunna izini don Myngian ya iya faɗakar da kai a lokaci, saurara ba tare da hannu ba, kuma ya kasance a bango.",
+    permNotifications: "Faɗakarwar sanarwa",
+    permNotificationsSub: "Ƙararrawa, ƙara, da tutoci lokacin da tunatarwarka ta kai",
+    permMic: "Makirufo da umarnin murya",
+    permMicSub: "Rubutu da murya da ayyukan murya ba tare da hannu ba (An gama, Jinkirta)",
+    permOverlay: "Nuna a saman wasu manhajoji",
+    permOverlaySub: "Yana nuna tunatarwa mai cikakken allo lokacin da lokaci ya yi",
+    permBattery: "Baturi ba tare da iyaka ba",
+    permBatterySub: "Yana sa tunatarwa da agogon mai da hankali su yi aiki da kyau a bango",
+    manage: "Sarrafa",
+    openingSettings: "Ana buɗe saitunan waya...",
   }
 };
 
@@ -1966,6 +2911,15 @@ function isActionVerbTask(task, lang = 'en') {
   }
   if (lang === 'pt') {
     return /^(?:ligar|comprar|tomar|pagar|enviar|fazer|ir|beber|comer|revisar|limpar|organizar|estudar|escrever|ler|terminar|come[çc]ar|preparar|pedir|cancelar|cozinhar|treinar|regar|responder|pegar)\b/i.test(s);
+  }
+  if (lang === 'yo') {
+    return /^(?:pe|ra|mu|san|fi|ṣe|lọ|mu|jẹ|yẹ|fọ|kọ|ka|parí|bẹ̀rẹ̀|múra|béèrè|fagilee|se|dá)\b/i.test(s);
+  }
+  if (lang === 'ig') {
+    return /^(?:kpọọ|zụta|were|kwụọ|zipu|mee|gaa|ṅụọ|rie|lelee|sachaa|dee|gụọ|mechaa|malite|kwadebe|jụọ|kagbuo|sie)\b/i.test(s);
+  }
+  if (lang === 'ha') {
+    return /^(?:kira|saya|sha|biya|aika|yi|tafi|ci|duba|wanke|rubuta|karanta|gama|fara|shirya|tambaya|soke|dafa)\b/i.test(s);
   }
   return false;
 }
@@ -2221,6 +3175,27 @@ const PERSONALITY_LINES = {
           : `São ${t}. No seu próprio tempo, ${f} está te esperando com tranquilidade.`;
       }
     }
+  },
+  yo: {
+    warm: { line: "Bawo, èmi ni Cocoa. Mí kan. Màá ràn ọ́ lọ́wọ́ pẹ̀lẹ́.", due: (t, task) => `Mí pẹ̀lẹ́. Ó ti di ${t}, àkókò láti ${task}. Nígbà tí o bá ṣetán, jẹ́ kí a bẹ̀rẹ̀.` },
+    buttery: { line: "Bawo. Oak nìyí. Èmi ni ohùn tó dúró nínú yàrá.", due: (t, task) => `Dúró ṣinṣin. Ó ti di ${t}. Àkókò láti ${task}. Jẹ́ kí a ṣe é.` },
+    airy: { line: "Bawo! Skye nìyí. Màá jẹ́ kí nǹkan máa lọ, kíákíá àti tayọ̀!", due: (t, task) => `Ding! Ó ti di ${t}! Ṣé o ṣetán fún ${task}? Jẹ́ kí a ṣe é!` },
+    bold: { line: "Bawo, Cedar nìyí. Jẹ́ kí a bẹ̀rẹ̀.", due: (t, task) => `Ó ti di ${t}. Àkókò láti ${task}. Jẹ́ kí a lọ tààrà sí i.` },
+    mellow: { line: "Bawo, èmi ni Willow. A lè lọ pẹ̀lẹ́, kò sí ìkanjú.", due: (t, task) => `Ó ti di ${t}. Ní àkókò rẹ, àkókò láti ${task}.` }
+  },
+  ig: {
+    warm: { line: "Ndewo, abụ m Cocoa. Kuo ume. Aga m enyere gị aka nwayọọ.", due: (t, task) => `Kuo ume nwayọọ. Ọ bụ ${t}, oge ime ${task}. Mgbe ị dị njikere, ka anyị malite.` },
+    buttery: { line: "Ndewo. Oak nọ ebe a. Aga m abụ olu kwụ ọtọ n'ime ụlọ.", due: (t, task) => `Kwụrụ nwayọọ. Ọ bụ ${t}. Oge ime ${task}. Ka anyị mee nke a.` },
+    airy: { line: "Ndewo! Skye nọ ebe a. Aga m eme ka ihe na-aga, ngwa ngwa na ọṅụ!", due: (t, task) => `Ding! Ọ bụ ${t}! Ị dị njikere maka ${task}? Ka anyị mee ya!` },
+    bold: { line: "Ndewo, Cedar nọ ebe a. Ka anyị malite.", due: (t, task) => `Ọ bụ ${t}. Oge ime ${task}. Ka anyị gaa ozugbo.` },
+    mellow: { line: "Ndewo, abụ m Willow. Anyị nwere ike ịga nwayọọ, ọ dịghị ngwa ngwa.", due: (t, task) => `Ọ bụ ${t}. N'oge gị, oge ime ${task}.` }
+  },
+  ha: {
+    warm: { line: "Sannu, ni Cocoa ce. Yi numfashi. Zan taimake ka a hankali.", due: (t, task) => `Yi numfashi a hankali. Yanzu ${t} ne, lokaci ya yi na ${task}. Lokacin da ka shirya, mu fara.` },
+    buttery: { line: "Sannu. Oak ne. Zan zama murya mai ƙarfi a ɗakin.", due: (t, task) => `Tsaya da kyau. Yanzu ${t} ne. Lokaci ya yi na ${task}. Mu kula da wannan.` },
+    airy: { line: "Sannu! Skye ce. Zan sa abubuwa su ci gaba, da sauri da farin ciki!", due: (t, task) => `Ding! Yanzu ${t} ne! Ka shirya don ${task}? Mu yi wannan!` },
+    bold: { line: "Sannu, Cedar ne. Mu fara.", due: (t, task) => `Yanzu ${t} ne. Lokaci ya yi na ${task}. Mu je kai tsaye.` },
+    mellow: { line: "Sannu, ni Willow ce. Za mu iya tafiya a hankali, babu gaggawa.", due: (t, task) => `Yanzu ${t} ne. A lokacinka, lokaci ya yi na ${task}.` }
   }
 };
 
@@ -2338,6 +3313,33 @@ const SPEECH_PHRASES = {
     },
     auditionTask: () => 'fazer uma pausa consciente',
   },
+  yo: {
+    intro: n => `Bawo, èmi ni ${n}. Báyìí ni màá ṣe rántí ọ.`,
+    langConfirm: () => 'Báyìí ni màá ṣe bá ọ sọ̀rọ̀ báyìí.',
+    pace: () => 'Èyí ni ìyára mi báyìí. Ó dára fún mi.',
+    voiceOn: () => 'Ìrántí ohùn ti ṣiṣẹ́.',
+    due: (t, task) => `Bawo, ó ti di ${t}. Àkókò láti ${task}. Àkókò ti tó láti bẹ̀rẹ̀.`,
+    ping: task => `Bawo, o fẹ́ ${task}.`,
+    auditionTask: () => 'sinmi díẹ̀'
+  },
+  ig: {
+    intro: n => `Ndewo, abụ m ${n}. Otú a ka m ga-esi chetara gị.`,
+    langConfirm: () => 'Otú a ka m ga-esi agwa gị okwu ugbu a.',
+    pace: () => 'Nke a bụ ọsọ m ugbu a. Ọ dabara m.',
+    voiceOn: () => 'Ncheta olu agbanyela.',
+    due: (t, task) => `Ndewo, ọ bụ ${t}. Oge ime ${task}. Oge eruola ịmalite.`,
+    ping: task => `Ndewo, ị chọrọ ${task}.`,
+    auditionTask: () => 'zuru ike nwa oge'
+  },
+  ha: {
+    intro: n => `Sannu, ni ${n} ce. Haka zan tuna maka.`,
+    langConfirm: () => 'Haka zan yi magana da kai yanzu.',
+    pace: () => 'Wannan shi ne guduna a yanzu. Ya dace da ni.',
+    voiceOn: () => 'An kunna tunatarwa da murya.',
+    due: (t, task) => `Sannu, yanzu ${t} ne. Lokaci ya yi na ${task}. Lokaci ya yi a fara.`,
+    ping: task => `Sannu, kana so ka ${task}.`,
+    auditionTask: () => 'ɗan huta'
+  }
 };
 
 /* Packed offline voices ship with the app. Warm the selected one so a tap can speak immediately. */
@@ -2455,7 +3457,10 @@ const speech = {
       es: '3:30 de la tarde',
       fr: '15 h 30',
       de: '15:30 Uhr',
-      pt: '3:30 da tarde'
+      pt: '3:30 da tarde',
+      yo: '3:30 ọ̀sán',
+      ig: '3:30 nke ehihie',
+      ha: '3:30 na rana'
     };
     const t = times[this.lang()] || '3:30 PM';
     const task = this.t('auditionTask') || 'take a mindful pause';
@@ -2774,6 +3779,45 @@ const ACTION_ACKS = {
     focusPause: () => 'Foco pausado.',
     focusResume: () => 'Foco retomado.',
     focusStop: () => 'Sessão de foco encerrada.',
+  },
+  yo: {
+    done: () => 'Ó dára. A ti sàmì sí i pé ó parí.',
+    snooze: d => d ? `Ó dára, a dá a dúró ${d}.` : 'Ó dára, a dá a dúró.',
+    notToday: () => 'Kò burú. A ti yọ ọ́ kúrò nínú àtòjọ òní.',
+    saved: d => d ? `Ó dára. A ṣètò ìrántí fún ${d}.` : 'Ó dára. A ṣètò ìrántí.',
+    updated: () => 'A ti ṣàtúnṣe ìrántí.',
+    deleted: () => 'A ti pa ìrántí rẹ́.',
+    remindAgain: () => 'Ó dára, màá tún rántí ọ.',
+    focusStart: () => 'Ìdojúkọ ti bẹ̀rẹ̀.',
+    focusPause: () => 'Ìdojúkọ dúró.',
+    focusResume: () => 'Ìdojúkọ tẹ̀síwájú.',
+    focusStop: () => 'Ìdojúkọ ti parí.'
+  },
+  ig: {
+    done: () => 'Ọ dị mma. E depụtara ya dị ka emechara.',
+    snooze: d => d ? `Ọ dị mma, e tinyere ya n'akụkụ ${d}.` : "Ọ dị mma, e tinyere ya n'akụkụ.",
+    notToday: () => 'Nsogbu adịghị. E wepụrụ ya na ndepụta taa.',
+    saved: d => d ? `Ọ dị mma. E debere ncheta maka ${d}.` : 'Ọ dị mma. E debere ncheta.',
+    updated: () => 'E deziri ncheta.',
+    deleted: () => 'E hichapụrụ ncheta.',
+    remindAgain: () => 'Ọ dị mma, aga m echeta gị ọzọ.',
+    focusStart: () => 'Nlebara anya amalitela.',
+    focusPause: () => 'Nlebara anya akwụsịla.',
+    focusResume: () => "Nlebara anya agaala n'ihu.",
+    focusStop: () => 'Nlebara anya agwụla.'
+  },
+  ha: {
+    done: () => 'To. An yiwa alama an gama.',
+    snooze: d => d ? `To, an jinkirta ${d}.` : 'To, an jinkirta.',
+    notToday: () => 'Babu matsala. An cire shi daga jerin yau.',
+    saved: d => d ? `To. An saita tunatarwa don ${d}.` : 'To. An saita tunatarwa.',
+    updated: () => 'An sabunta tunatarwa.',
+    deleted: () => 'An share tunatarwa.',
+    remindAgain: () => 'To, zan sake tuna maka.',
+    focusStart: () => 'An fara zaman mai da hankali.',
+    focusPause: () => 'An dakatar da mai da hankali.',
+    focusResume: () => 'An ci gaba da mai da hankali.',
+    focusStop: () => 'An ƙare zaman mai da hankali.'
   }
 };
 
@@ -4651,10 +5695,16 @@ let profileDraft = '';
 let accountDraft = '';
 let accountMode = '';
 
+function onboardHeadline(step) {
+  const lead = T(`onboard${step + 1}Lead`) || T(`onboard${step + 1}Title`);
+  const accent = T(`onboard${step + 1}Accent`);
+  if (!accent || accent === `onboard${step + 1}Accent`) return esc(T(`onboard${step + 1}Title`));
+  return `${esc(lead)} <span class="onboard-accent">${esc(accent)}</span>`;
+}
+
 function screenOnboarding() {
   const data = navStack[navStack.length - 1]?.data || {};
   const step = Math.max(0, Math.min(4, Number(data.step) || 0));
-  const titles = [T('onboard1Title'), T('onboard2Title'), T('onboard3Title')];
   const bodies = [T('onboard1Body'), T('onboard2Body'), T('onboard3Body')];
   const dots = [0, 1, 2].map(i => `<span class="onboard-dot${i === step ? ' on' : ''}"></span>`).join('');
   const langChips = Object.keys(LANGUAGES).map(k => `<button class="chip${(state.settings.lang || 'en') === k ? ' selected' : ''}" data-action="onboard-lang" data-lang="${k}">${esc(LANGUAGES[k])}</button>`).join('');
@@ -4662,14 +5712,15 @@ function screenOnboarding() {
   let foot = '';
   if (step <= 2) {
     body = `
-      <div class="ill-plate">${IL.onboard[step]}</div>
-      <h1 class="onboard-title">${esc(titles[step])}</h1>
-      <p class="onboard-copy">${esc(bodies[step])}</p>`;
+      <div class="onboard-slide" id="onboardSlide">
+        <div class="ill-plate">${IL.onboard[step]}</div>
+        <h1 class="onboard-title">${onboardHeadline(step)}</h1>
+        <p class="onboard-copy">${esc(bodies[step])}</p>
+      </div>`;
     foot = `
       <div class="onboard-dots" aria-hidden="true">${dots}</div>
       <div class="onboard-actions">
-        ${step > 0 ? `<button class="btn ghost" data-action="onboard-back">${esc(T('onboardBack'))}</button>` : '<span></span>'}
-        <button class="btn primary" data-action="onboard-next">${esc(T('onboardNext'))}</button>
+        <button class="btn primary" data-action="onboard-next">${esc(step === 2 ? T('onboardStart') : T('onboardNext'))}</button>
       </div>`;
   } else if (step === 3) {
     body = `
@@ -4718,7 +5769,7 @@ function screenOnboarding() {
         <span class="brand-lockup">${brandSeal(26)}<span class="wordmark">Myngian</span></span>
         ${step <= 2 ? `<button class="onboard-skip" data-action="onboard-skip">${esc(T('onboardSkip'))}</button>` : '<span></span>'}
       </div>
-      <div class="onboard-body${step >= 3 ? ' onboard-form' : ''}">
+      <div class="onboard-body${step >= 3 ? ' onboard-form' : ' onboard-swipe'}"${step <= 2 ? ' data-onboard-swipe="1"' : ''}>
         ${body}
       </div>
       <div class="onboard-foot">${foot}</div>
@@ -4741,6 +5792,74 @@ function screenProfile() {
         <button class="btn primary" data-action="save-profile" style="margin-top:18px;">${esc(T('profileSave'))}</button>
       </div>
     </div>` };
+}
+
+let onboardAutoTimer = 0;
+let onboardSwipeBound = false;
+
+function stopOnboardAuto() {
+  if (onboardAutoTimer) {
+    clearTimeout(onboardAutoTimer);
+    onboardAutoTimer = 0;
+  }
+}
+
+function goOnboardStep(next, dir) {
+  const step = Math.max(0, Math.min(4, Number(next) || 0));
+  navStack[navStack.length - 1] = { name: 'onboarding', data: { step } };
+  render(dir || 'push');
+}
+
+function startOnboardAuto() {
+  stopOnboardAuto();
+  const cur = navStack[navStack.length - 1];
+  if (!cur || cur.name !== 'onboarding') return;
+  const step = Math.max(0, Math.min(4, Number(cur.data?.step) || 0));
+  if (step > 2) return;
+  onboardAutoTimer = setTimeout(() => {
+    const now = navStack[navStack.length - 1];
+    if (!now || now.name !== 'onboarding') return;
+    const at = Math.max(0, Math.min(4, Number(now.data?.step) || 0));
+    if (at >= 2) return;
+    goOnboardStep(at + 1, 'push');
+  }, 4200);
+}
+
+function bindOnboardSwipe() {
+  startOnboardAuto();
+  const area = document.querySelector('[data-onboard-swipe]');
+  if (!area || area.dataset.bound === '1') return;
+  area.dataset.bound = '1';
+  let startX = 0;
+  let startY = 0;
+  let tracking = false;
+  const point = e => (e.changedTouches && e.changedTouches[0]) || (e.touches && e.touches[0]) || e;
+  const onStart = e => {
+    const p = point(e);
+    startX = p.clientX;
+    startY = p.clientY;
+    tracking = true;
+    stopOnboardAuto();
+  };
+  const onEnd = e => {
+    if (!tracking) return;
+    tracking = false;
+    const p = point(e);
+    const dx = p.clientX - startX;
+    const dy = p.clientY - startY;
+    const cur = navStack[navStack.length - 1];
+    const step = Math.max(0, Math.min(2, Number(cur?.data?.step) || 0));
+    if (Math.abs(dx) < 36 && Math.abs(dy) < 36) {
+      startOnboardAuto();
+      return;
+    }
+    const forward = Math.abs(dx) >= Math.abs(dy) ? dx < 0 : dy < 0;
+    if (forward) goOnboardStep(Math.min(2, step + 1) === step && step === 2 ? 3 : Math.min(2, step + 1), 'push');
+    else goOnboardStep(Math.max(0, step - 1), 'back');
+  };
+  area.addEventListener('pointerdown', onStart);
+  area.addEventListener('pointerup', onEnd);
+  area.addEventListener('pointercancel', () => { tracking = false; startOnboardAuto(); });
 }
 
 function finishOnboarding() {
@@ -4950,7 +6069,7 @@ function blankCreating() {
   return {
     task: '',
     whenDay: 'Today',
-    alert: state.settings.defaultTiming === 'In 1 hour' ? 'In 1 hour' : 'In 30 minutes',
+    alert: 'In 30 minutes',
     pickedWhen: null,
     pickedWhenISO: null,
     pickedAlert: null,
@@ -5044,7 +6163,7 @@ function screenCreate() {
         <div class="field-group">
           ${isCycle ? '' : `<div class="field-label">${T('remindMe')}</div>
           <div class="chip-row tight" style="margin-top:12px;">
-            ${alertChip('In 1 hour')}${alertChip('In 30 minutes')}${alertChip('Pick a time')}
+            ${alertChip('At the time')}${alertChip('In 1 hour')}${alertChip('In 30 minutes')}${alertChip('Pick a time')}
           </div>
           ${c.alert === 'Pick a time' && c.pickedAlert != null ? `<div class="chip-row compact" style="margin-top:10px;"><span class="chip selected" data-action="pick-time-again">${fmtTime(c.pickedAlert)}</span></div>` : ''}`}
           <div class="field-label" style="margin-top:${isCycle ? '0' : '14px'};">${esc(T('headsUpTitle'))}</div>
@@ -5296,7 +6415,6 @@ function screenSettings() {
         <div class="settings-row" data-action="go-profile" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.user(18)}</span><span>${esc(T('profileTitle'))}</span></span><span class="row-end"><span class="value">${esc(s.name || T('onboardNamePlaceholder'))}</span>${I.arrow(15)}</span></div>
         <div class="settings-row" data-action="go-voice" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.volume(18)}</span><span>${T('voice')}</span></span><span class="row-end"><span class="value">${esc(speech.voiceLabel())}</span>${I.arrow(15)}</span></div>
         <div class="settings-row" data-action="go-theme" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.palette(18)}</span><span>${T('appearance') || 'Appearance'}</span></span><span class="row-end"><span class="value">${themeLabel(s.theme || 'system')}</span>${I.arrow(15)}</span></div>
-        <div class="settings-row" data-action="go-timing" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.bell(18)}</span><span>${esc(T('headsUpTitle'))}</span></span><span class="row-end"><span class="value">${esc(Number(s.headsUpMinutes) ? T('headsUpMinutes', s.headsUpMinutes) : T('headsUpOff'))}</span>${I.arrow(15)}</span></div>
         <div class="settings-row" data-action="go-language" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.globe(18)}</span><span>${T('language')}</span></span><span class="row-end"><span class="value">${LANGUAGES[s.lang || 'en'] || 'English'}</span>${I.arrow(15)}</span></div>
         <div class="settings-row" data-action="go-permissions" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.shield(18)}</span><span>${T('permissions')}</span></span><span class="row-end"><span class="value">${T('manage')}</span>${I.arrow(15)}</span></div>
         <div class="settings-row" data-action="go-about" role="button"><span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.info(18)}</span><span>${T('aboutRecall')}</span></span><span class="row-end"><span class="value">${I.arrow(15)}</span></span></div>
@@ -5392,32 +6510,6 @@ function screenLanguage() {
       </div>
       <div class="screen-scroll" style="padding-top:8px;padding-bottom:40px;">
         ${choiceListHTML(opts)}
-      </div>
-    </div>` };
-}
-
-function screenTiming() {
-  const s = state.settings;
-  const timingLabels = {
-    'At the time': T('atTheTime'),
-    'In 30 minutes': T('in30Min'),
-    'In 1 hour': T('in1Hour')
-  };
-  const opts = ['At the time', 'In 30 minutes', 'In 1 hour'].map(v =>
-    choiceRowHTML('pick-timing', `data-timing="${v}"`, timingLabels[v] || v, s.defaultTiming === v)).join('');
-  return { label: 'timing', html: `
-    <div class="screen" data-screen="timing">
-      <div class="app-header">
-        <button class="round-btn" data-action="back" aria-label="Back">${I.back(18)}</button>
-        <span class="screen-title">${T('defaultTiming')}</span>
-        <span class="header-spacer"></span>
-      </div>
-      <div class="screen-scroll" style="padding-top:8px;">
-        ${choiceListHTML(opts)}
-        <div class="section-title mt-32">${esc(T('headsUpTitle'))}</div>
-        <div class="chip-row tight" style="margin-top:12px;">
-          ${[0, 10, 15, 20, 30].map(n => `<button class="chip${Number(s.headsUpMinutes) === n ? ' selected' : ''}" data-action="pick-headsup-default" data-mins="${n}">${esc(n ? T('headsUpMinutes', n) : T('headsUpOff'))}</button>`).join('')}
-        </div>
       </div>
     </div>` };
 }
@@ -6277,7 +7369,6 @@ function render(dir = 'push') {
   else if (cur.name === 'theme') body = screenTheme();
   else if (cur.name === 'language') body = screenLanguage();
   else if (cur.name === 'voice') body = screenVoice();
-  else if (cur.name === 'timing') body = screenTiming();
   else if (cur.name === 'about') body = screenAbout();
   else if (cur.name === 'permissions') body = screenPermissions();
   else if (cur.name === 'profile') body = screenProfile();
@@ -6302,6 +7393,8 @@ function render(dir = 'push') {
       if (carousel) setupVoiceCarouselScroll(carousel);
     });
   }
+  if (cur.name === 'onboarding') bindOnboardSwipe();
+  else stopOnboardAuto();
   updateBottomNav();
   renderMiniBar();
 }
@@ -7094,12 +8187,10 @@ screensEl.addEventListener('click', e => {
     const cur = navStack[navStack.length - 1];
     const step = Math.max(0, Math.min(4, Number(cur?.data?.step) || 0));
     const next = a === 'onboard-next' ? Math.min(4, step + 1) : Math.max(0, step - 1);
-    navStack[navStack.length - 1] = { name: 'onboarding', data: { step: next } };
-    render(a === 'onboard-back' ? 'back' : 'push');
+    goOnboardStep(next, a === 'onboard-back' ? 'back' : 'push');
   }
   else if (a === 'onboard-skip') {
-    navStack[navStack.length - 1] = { name: 'onboarding', data: { step: 3 } };
-    render('push');
+    goOnboardStep(3, 'push');
   }
   else if (a === 'onboard-lang') {
     state.settings.lang = el.dataset.lang;
@@ -7157,7 +8248,6 @@ screensEl.addEventListener('click', e => {
   else if (a === 'go-settings') go('settings');
   else if (a === 'go-voice') { go('voice'); warmPackedVoice(state.settings.personality || 'warm'); }
   else if (a === 'go-theme') go('theme');
-  else if (a === 'go-timing') go('timing');
   else if (a === 'go-about') go('about');
   else if (a === 'go-permissions' || a === 'open-permissions-guide') { go('permissions'); refreshNativePermissions(); }
   else if (a === 'toggle-perm') {
@@ -7484,12 +8574,6 @@ screensEl.addEventListener('click', e => {
     creating.headsUpMinutes = Number(el.dataset.mins) || 0;
     render();
   }
-  else if (a === 'pick-headsup-default') {
-    state.settings.headsUpMinutes = Number(el.dataset.mins) || 0;
-    save();
-    syncAllNativeReminders();
-    render();
-  }
   else if (a === 'reflect-span') {
     reflectSpan = el.dataset.span || 'week';
     reflectOffset = 0;
@@ -7502,10 +8586,6 @@ screensEl.addEventListener('click', e => {
   else if (a === 'reflect-later') {
     if (reflectOffset < 0) reflectOffset += 1;
     render();
-  }
-  else if (a === 'pick-timing') {
-    state.settings.defaultTiming = el.dataset.timing; save(); back();
-    toast(`Default timing set to ${el.dataset.timing.toLowerCase()}.`);
   }
   else if (a === 'audition-due') {
     speech.say(speech.auditionDue(), true, null, { skipEarcon: true });
@@ -7871,11 +8951,10 @@ function startSplash() {
     splash = document.createElement('div');
     splash.id = 'bootSplash';
     splash.className = 'splash-screen';
-    splash.innerHTML = `${brandSeal(88)}<div class="splash-name">Myngian</div><div class="splash-line">${esc(T('splashLine') || 'Tell it once. Remember it when you need it.')}</div>`;
+    splash.innerHTML = `${brandSeal(120)}`;
     document.getElementById('device')?.appendChild(splash);
   } else {
-    const line = splash.querySelector('.splash-line');
-    if (line) line.textContent = T('splashLine') || 'Tell it once. Remember it when you need it.';
+    splash.innerHTML = `${brandSeal(120)}`;
   }
   const hold = active ? 400 : 1400;
   setTimeout(() => {

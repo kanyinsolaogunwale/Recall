@@ -1269,9 +1269,11 @@ public class RecallWakeService extends Service {
 
             Intent recIntent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
             recIntent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-            recIntent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault().toLanguageTag());
+            recIntent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-US");
+            recIntent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "en-US");
+            recIntent.putExtra(RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, false);
             recIntent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
-            recIntent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5);
+            recIntent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 8);
             recIntent.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
             recIntent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1800);
             recIntent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1800);
@@ -1308,15 +1310,28 @@ public class RecallWakeService extends Service {
         String brandSpaced = APP_NAME.replaceAll("([a-z])([A-Z])", "$1 $2").toLowerCase(Locale.ROOT);
         String brandCompact = brand.replace(" ", "");
         String brandSpacedCompact = brandSpaced.replace(" ", "");
-        boolean named = compact.contains(brandCompact) || compact.contains(brandSpacedCompact) || low.contains(brandSpaced);
+        boolean named = compact.contains(brandCompact) || compact.contains(brandSpacedCompact) || low.contains(brandSpaced)
+            || heardBrandAlias(compact, low);
         boolean recall = compact.contains("recall");
         boolean saidGently = compact.contains("saidgently");
         if (!named && !recall && !saidGently) return false;
-        if (low.contains("hey") || low.contains("open") || low.contains("okay") || low.contains("ok")) return true;
+        if (low.contains("hey") || low.contains("open") || low.contains("okay") || low.contains("ok") || low.contains("hi")) return true;
         return low.equals(brand) || low.equals(brandSpaced) || compact.equals(brandCompact) || compact.equals("recall")
             || compact.equals("saidgently")
             || low.startsWith(brand + " ") || low.startsWith(brandSpaced + " ") || low.startsWith("recall ")
             || low.startsWith("saidgently ") || low.startsWith("said gently ");
+    }
+
+    private boolean heardBrandAlias(String compact, String low) {
+        String[] aliases = {
+            "myngian", "mingian", "minion", "mignon", "minyan", "mingan", "mingen", "mingyan",
+            "minjian", "mygian", "mingin", "myengine", "myonion", "meangin", "mygin", "mingion"
+        };
+        for (String alias : aliases) {
+            if (compact.contains(alias)) return true;
+        }
+        return low.contains("my engine") || low.contains("my onion") || low.contains("mean gin")
+            || low.contains("ming ian") || low.contains("min gian") || low.contains("my gian");
     }
 
     private Intent wakeLaunchIntent() {
@@ -2393,6 +2408,7 @@ def generate_splash():
         return
     mark = Image.open(icon_src).convert('RGBA')
     paper = (247, 241, 234, 255)
+    ink = (36, 28, 25, 255)
     sizes = {
         'drawable': (480, 320),
         'drawable-land-mdpi': (480, 320),
@@ -2406,15 +2422,32 @@ def generate_splash():
         'drawable-port-xxhdpi': (960, 1600),
         'drawable-port-xxxhdpi': (1280, 1920),
     }
-    for folder, (width, height) in sizes.items():
+    night_sizes = {
+        'drawable-night': (480, 320),
+        'drawable-land-night-mdpi': (480, 320),
+        'drawable-land-night-hdpi': (800, 480),
+        'drawable-land-night-xhdpi': (1280, 720),
+        'drawable-land-night-xxhdpi': (1600, 960),
+        'drawable-land-night-xxxhdpi': (1920, 1280),
+        'drawable-port-night-mdpi': (320, 480),
+        'drawable-port-night-hdpi': (480, 800),
+        'drawable-port-night-xhdpi': (720, 1280),
+        'drawable-port-night-xxhdpi': (960, 1600),
+        'drawable-port-night-xxxhdpi': (1280, 1920),
+    }
+    def write_splash(folder, width, height, fill):
         target_dir = os.path.join(res_dir, folder)
         os.makedirs(target_dir, exist_ok=True)
-        canvas = Image.new('RGBA', (width, height), paper)
-        side = int(min(width, height) * 0.34)
+        canvas = Image.new('RGBA', (width, height), fill)
+        side = int(min(width, height) * 0.40)
         scaled = mark.resize((side, side), Image.Resampling.LANCZOS)
         canvas.paste(scaled, ((width - side) // 2, (height - side) // 2), scaled)
         canvas.save(os.path.join(target_dir, 'splash.png'), 'PNG')
         print(f"Generated splash for {folder}")
+    for folder, (width, height) in sizes.items():
+        write_splash(folder, width, height, paper)
+    for folder, (width, height) in night_sizes.items():
+        write_splash(folder, width, height, ink)
 
 
 def patch_strings():
