@@ -43,7 +43,9 @@ const I = {
     <line x1="3" y1="10" x2="21" y2="10"/>
   </svg>`,
 
-  bell: (s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  bell: (s = 18, filled = false) => filled ? `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">
+    <path d="M12 22a2.2 2.2 0 0 0 2.2-2.2h-4.4A2.2 2.2 0 0 0 12 22zm7.4-5.2V11a7.4 7.4 0 0 0-5.9-7.25V3a1.5 1.5 0 0 0-3 0v.75A7.4 7.4 0 0 0 4.6 11v5.8L3 18.4V20h18v-1.6l-1.6-1.6z"/>
+  </svg>` : `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
     <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
   </svg>`,

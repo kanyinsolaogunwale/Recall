@@ -791,8 +791,21 @@ public class RecallNeuralTts {
         if (files == null) return;
         for (File file : files) {
             if (file != null && file.getName().startsWith("tts-loading-")) {
+                String key = file.getName().substring("tts-loading-".length());
+                try { crashMarker(key).createNewFile(); } catch (Exception ignored) {}
                 try { file.delete(); } catch (Exception ignored) {}
             }
+        }
+    }
+
+    private File crashMarker(String voiceKey) {
+        return new File(appContext.getFilesDir(), "tts-crash-" + voiceKey);
+    }
+
+    public boolean hasEngine(String voiceKey) {
+        if (voiceKey == null || voiceKey.isEmpty()) return false;
+        synchronized (loadedEngines) {
+            return loadedEngines.get(voiceKey) != null;
         }
     }
 
@@ -939,6 +952,7 @@ public class RecallNeuralTts {
         // Keep one packed engine in memory. Holding every voice at once can
         // exhaust the phone and close the app when the user picks another voice.
         releaseEnginesExcept(voiceKey);
+        if (crashMarker(voiceKey).exists()) return null;
         if (!isVoiceReady(voiceKey) || !ensureVoiceFiles(voiceKey)) return null;
 
         File root = voicesDir();
@@ -1121,6 +1135,7 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
+import android.provider.Settings;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
@@ -1132,7 +1147,7 @@ public class RecallWakeService extends Service {
 
     public static final String APP_NAME = "__APP_NAME__";
     public static final String WAKE_CHANNEL_ID = "recall_wake_channel_v1";
-    public static final String WAKE_LAUNCH_CHANNEL_ID = "recall_wake_launch_v1";
+    public static final String WAKE_LAUNCH_CHANNEL_ID = "recall_wake_launch_v2";
     public static final String EXTRA_WAKE_CAPTURE = "recall_wake_capture";
     public static final int WAKE_NOTIF_ID = 7999;
     public static final int WAKE_LAUNCH_NOTIF_ID = 8000;
@@ -1222,7 +1237,7 @@ public class RecallWakeService extends Service {
                 nm.createNotificationChannel(ch);
             }
             if (nm.getNotificationChannel(WAKE_LAUNCH_CHANNEL_ID) == null) {
-                NotificationChannel launch = new NotificationChannel(WAKE_LAUNCH_CHANNEL_ID, APP_NAME + " Voice Open", NotificationManager.IMPORTANCE_HIGH);
+                NotificationChannel launch = new NotificationChannel(WAKE_LAUNCH_CHANNEL_ID, APP_NAME + " Voice Open", NotificationManager.IMPORTANCE_MAX);
                 launch.setDescription("Opens " + APP_NAME + " when you say Hey " + APP_NAME + " or Open " + APP_NAME);
                 launch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
                 nm.createNotificationChannel(launch);
@@ -1381,12 +1396,22 @@ public class RecallWakeService extends Service {
         } catch (Exception ignored) {}
     }
 
+    private void bringAppForward(Intent launch) {
+        try { startActivity(launch); } catch (Exception ignored) {}
+        try {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(this)) {
+                startActivity(launch);
+            }
+        } catch (Exception ignored) {}
+    }
+
     private void triggerOpenRecall() {
         pauseTemporarily();
         acquireScreenWakeLock();
         Intent launch = wakeLaunchIntent();
         showWakeLaunchNotification(launch);
-        try { startActivity(launch); } catch (Exception ignored) {}
+        bringAppForward(launch);
+        mainHandler.postDelayed(() -> bringAppForward(wakeLaunchIntent()), 350);
         RecallAlarmPlugin.dispatchVoiceWakeTriggered();
         mainHandler.postDelayed(() -> {
             if (running && paused && RecallAlarmPlugin.isVoiceWakePending()) resumeIfEnabled();
@@ -1852,6 +1877,29 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
 
     @PluginMethod
     public void speakAlarm(PluginCall call) {
+        try {
+            speakAlarmInner(call);
+        } catch (Throwable t) {
+            try {
+                String text = call.getString("text", "");
+                String lang = call.getString("lang", "en-US");
+                Float rate = call.getFloat("rate", 1.0f);
+                Float pitch = call.getFloat("pitch", 1.0f);
+                String voiceURI = call.getString("voiceURI", "");
+                Boolean overrideAudio = call.getBoolean("overrideAudio", false);
+                if (tts == null) initTtsEngine();
+                if (ttsReady) {
+                    performSpeak(call, text, lang, rate != null ? rate : 1.0f, pitch != null ? pitch : 1.0f, voiceURI, Boolean.TRUE.equals(overrideAudio));
+                    return;
+                }
+            } catch (Throwable ignored) {}
+            JSObject res = new JSObject();
+            res.put("completed", false);
+            call.resolve(res);
+        }
+    }
+
+    private void speakAlarmInner(PluginCall call) {
         String text = call.getString("text", "");
         String lang = call.getString("lang", "en-US");
         Float rate = call.getFloat("rate", 1.0f);
@@ -1871,12 +1919,12 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
         float safePitch = pitch != null ? pitch : 1.0f;
         boolean safeOverride = Boolean.TRUE.equals(overrideAudio);
 
-        // Use the packed voice whenever it ships with the app, even if it still
-        // needs to load. Falling back first made the chosen voice sound different.
+        // Speak with a packed voice only after it has loaded. Loading it during
+        // a language or voice tap can close the app on some phones.
         RecallNeuralTts neural = RecallNeuralTts.getInstance(getContext());
         if (personalityKey != null && !personalityKey.isEmpty()
                 && lang != null && lang.toLowerCase().startsWith("en")
-                && neural.isVoiceReady(personalityKey)) {
+                && neural.hasEngine(personalityKey)) {
             try { if (tts != null) tts.stop(); } catch (Exception ignored) {}
             requestAudioFocus(safeOverride);
             ensureSpeechVolume(safeOverride);
@@ -1898,6 +1946,11 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
                 performSpeak(call, text, lang, safeRate, safePitch, voiceURI, safeOverride);
             });
             return;
+        }
+
+        if (personalityKey != null && !personalityKey.isEmpty()
+                && lang != null && lang.toLowerCase().startsWith("en")) {
+            try { neural.warmAsync(personalityKey); } catch (Throwable ignored) {}
         }
 
         // 2. Fallback to pre-warmed local Android TextToSpeech

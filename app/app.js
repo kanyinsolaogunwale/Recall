@@ -589,9 +589,9 @@ const UI_STRINGS = {
     cycleOff: 'Off',
     cycleDays: n => `${n} days`,
     cycleNeedDay: 'Turn on at least one day in the cycle.',
-    headsUpTitle: 'Prepare ahead',
+    headsUpTitle: 'Early notice',
     headsUpOff: 'Off',
-    headsUpMinutes: n => `${n} min before`,
+    headsUpMinutes: n => `${n} min`,
     headsUpBody: (mins, task) => `In ${mins} minutes: ${task}. A little time to get ready.`,
     headsUpSpeech: (mins, task) => `In ${mins} minutes, it will be time to ${task}. You can start getting ready.`,
     reflectWeek: 'Week',
@@ -825,7 +825,7 @@ const UI_STRINGS = {
     permMic: 'Microphone & voice commands',
     permMicSub: 'Voice typing and hands-free spoken actions (Done, Snooze)',
     permOverlay: 'Display over other apps',
-    permOverlaySub: 'Shows full-screen reminder takeovers when due',
+    permOverlaySub: 'Lets Myngian open when you call it, and show reminders over other apps',
     permBattery: 'Unrestricted battery',
     permBatterySub: 'Keeps reminders and focus timers reliable in background',
     manage: 'Manage',
@@ -1911,7 +1911,7 @@ const UI_STRINGS = {
     cycleDay: n => `Ọjọ́ ${n}`,
     cycleDayToday: n => `Ọjọ́ ${n} · Òní`,
     cycleDays: n => `ọjọ́ ${n}`,
-    headsUpMinutes: n => `ìṣẹ́jú ${n} ṣáájú`,
+    headsUpMinutes: n => `ìṣẹ́jú ${n}`,
     headsUpBody: (mins, task) => `Ní ìṣẹ́jú ${mins}: ${task}. Díẹ̀ nínú àkókò láti múra.`,
     headsUpSpeech: (mins, task) => `Ní ìṣẹ́jú ${mins}, àkókò yóò tó láti ${task}. O lè bẹ̀rẹ̀ sí múra.`,
     everyWeekday: day => `Gbogbo ${day}`,
@@ -1977,7 +1977,7 @@ const UI_STRINGS = {
     cycleStart: "Ó bẹ̀rẹ̀",
     cycleOff: "Pípa",
     cycleNeedDay: "Tan ó kéré tán ọjọ́ kan nínú yíyípo.",
-    headsUpTitle: "Múra sílẹ̀",
+    headsUpTitle: "Ìkìlọ̀ ṣáájú",
     headsUpOff: "Pípa",
     reflectWeek: "Ọ̀sẹ̀",
     reflectMonth: "Oṣù",
@@ -2211,7 +2211,7 @@ const UI_STRINGS = {
     cycleDay: n => `Ụbọchị ${n}`,
     cycleDayToday: n => `Ụbọchị ${n} · Taa`,
     cycleDays: n => `ụbọchị ${n}`,
-    headsUpMinutes: n => `nkeji ${n} tupu oge`,
+    headsUpMinutes: n => `nkeji ${n}`,
     headsUpBody: (mins, task) => `N'ime nkeji ${mins}: ${task}. Obere oge iji kwadebe.`,
     headsUpSpeech: (mins, task) => `N'ime nkeji ${mins}, oge ga-eru ime ${task}. Ị nwere ike ịmalite ịkwadebe.`,
     everyWeekday: day => `Kwa ${day}`,
@@ -2277,7 +2277,7 @@ const UI_STRINGS = {
     cycleStart: "Na-amalite",
     cycleOff: "Gbanyụọ",
     cycleNeedDay: "Gbanye opekata mpe otu ụbọchị n'okirikiri.",
-    headsUpTitle: "Kwadebe tupu oge",
+    headsUpTitle: "Ọkwa tupu oge",
     headsUpOff: "Gbanyụọ",
     reflectWeek: "Izu",
     reflectMonth: "Ọnwa",
@@ -2511,7 +2511,7 @@ const UI_STRINGS = {
     cycleDay: n => `Rana ${n}`,
     cycleDayToday: n => `Rana ${n} · Yau`,
     cycleDays: n => `kwanaki ${n}`,
-    headsUpMinutes: n => `minti ${n} kafin lokaci`,
+    headsUpMinutes: n => `minti ${n}`,
     headsUpBody: (mins, task) => `Cikin minti ${mins}: ${task}. Ɗan lokaci don shirya.`,
     headsUpSpeech: (mins, task) => `Cikin minti ${mins}, lokaci zai yi na ${task}. Za ka iya fara shirya.`,
     everyWeekday: day => `Kowane ${day}`,
@@ -2577,7 +2577,7 @@ const UI_STRINGS = {
     cycleStart: "Yana farawa",
     cycleOff: "Kashe",
     cycleNeedDay: "Kunna aƙalla rana ɗaya a zagayen.",
-    headsUpTitle: "Shirya kafin lokaci",
+    headsUpTitle: "Faɗakarwa kafin lokaci",
     headsUpOff: "Kashe",
     reflectWeek: "Mako",
     reflectMonth: "Wata",
@@ -3828,8 +3828,11 @@ function acknowledgeAction(action, detail = '', forceSpeak = false) {
   if (!fn) return;
   const msg = fn(detail);
   if (state.settings.voice || forceSpeak) {
-    speech.say(msg, forceSpeak, null, { skipEarcon: true });
+    speech.say(msg, true, null, { skipEarcon: true, overrideAudio: true });
   }
+}
+function acknowledgeAfterAlarm(action, detail = '', forceSpeak = false) {
+  setTimeout(() => acknowledgeAction(action, detail, forceSpeak), 320);
 }
 if ('speechSynthesis' in window) {
   try {
@@ -4739,7 +4742,7 @@ function snoozeReminder(id, ms = 10 * 6e4, label = null, fromVoice = false) {
   const durLabel = label || `${Math.round(ms / 6e4)} minutes`;
   const toastText = `Snoozed ${durLabel.startsWith('until') ? durLabel : 'for ' + durLabel}.`;
   toast(toastText);
-  acknowledgeAction('snooze', durLabel, fromVoice);
+  acknowledgeAfterAlarm('snooze', durLabel, fromVoice);
 }
 
 function notToday(id, fromVoice = false) {
@@ -4757,7 +4760,7 @@ function notToday(id, fromVoice = false) {
   scheduleNextInAppAlarm();
   resetTo('home');
   toast("Okay. It'll stay put for another day.");
-  acknowledgeAction('notToday', '', fromVoice);
+  acknowledgeAfterAlarm('notToday', '', fromVoice);
 }
 
 /* ============================================================
@@ -5399,18 +5402,17 @@ function reflectBounds() {
 
 function speakWeekReflection() {
   const p = speech.personality();
-  const range = reflectBounds();
-  const inWeek = e => e.at >= range.start && e.at < range.end;
+  const start = weekStart();
+  const inWeek = e => e.at >= start && e.at <= Date.now();
   const created = state.log.filter(e => e.type === 'created' && inWeek(e)).length;
   const completed = state.log.filter(e => e.type === 'completed' && inWeek(e)).length;
   const name = String(state.settings.name || '').trim();
-  const period = reflectSpan === 'month' ? T('reflectMonth').toLowerCase() : reflectSpan === 'year' ? T('reflectYear').toLowerCase() : T('reflectWeek').toLowerCase();
   const summaryMsg = completed === 0
-    ? (reflectSpan === 'week' ? T('completedWeekEmpty') : T('completedSpanEmpty', period))
-    : (reflectSpan === 'week' ? T('completedWeekSummary', completed, created || completed) : T('completedSpanSummary', completed, created || completed, period));
+    ? T('completedWeekEmpty')
+    : T('completedWeekSummary', completed, created || completed);
   const insight = completed === 0
     ? ''
-    : (completed < 5 ? T('insightFew') : (reflectSpan === 'week' ? T('insightMany') : T('insightManySpan', period)));
+    : (completed < 5 ? T('insightFew') : T('insightMany'));
   const hello = name ? `${greeting()}, ${name}.` : `${greeting()}.`;
   const text = `${hello} ${summaryMsg}${insight ? ' ' + insight : ''}`;
   isPlayingWeekReflection = true;
@@ -5785,11 +5787,11 @@ function screenProfile() {
         <span class="header-spacer"></span>
       </div>
       <div class="screen-scroll" style="padding-top:8px;padding-bottom:40px;">
-        <label class="onboard-field">
+        <label class="onboard-field profile-field">
           <span>${esc(T('onboardNameLabel'))}</span>
           <input class="text-input" id="profileNameInput" data-action-input="profile-name" maxlength="40" autocomplete="name" placeholder="${esc(T('onboardNamePlaceholder'))}" value="${esc(profileDraft || state.settings.name || '')}">
         </label>
-        <button class="btn primary" data-action="save-profile" style="margin-top:18px;">${esc(T('profileSave'))}</button>
+        <button class="btn primary" data-action="save-profile" style="margin-top:18px;width:100%;">${esc(T('profileSave'))}</button>
       </div>
     </div>` };
 }
@@ -6082,6 +6084,50 @@ function blankCreating() {
   };
 }
 
+let cycleSheetPrev = null;
+
+function cycleEditorHTML() {
+  const c = creating;
+  if (!isCycleRepeat(c.repeat)) return '';
+  return `
+    <div class="field-label" style="margin-top:8px;">${esc(T('cycleLength'))}</div>
+    <div class="chip-row tight" style="margin-top:12px;">
+      ${[2, 3, 4, 5, 6, 7, 8].map(n => `<button class="chip${c.repeat.days.length === n ? ' selected' : ''}" data-action="cycle-length" data-len="${n}">${esc(T('cycleDays', n))}</button>`).join('')}
+    </div>
+    <div class="settings-row" data-action="cycle-start" role="button" style="margin-top:8px;"><span class="label">${esc(T('cycleStart'))}</span><span class="row-end"><span class="value">${esc(new Date(c.repeat.start).toLocaleDateString(LANG_BCP[state.settings.lang || 'en'] || undefined, { month: 'short', day: 'numeric', year: 'numeric' }))}</span>${I.arrow(15)}</span></div>
+    <div class="cycle-days">${c.repeat.days.map((slot, idx) => {
+      const dayTs = startOfDay(c.repeat.start) + idx * DAY_MS;
+      const today = cycleDayIndex(c.repeat, Date.now()) === idx;
+      const label = today ? T('cycleDayToday', idx + 1) : T('cycleDay', idx + 1);
+      const value = slot.off ? T('cycleOff') : fmtTime(cycleOccurrenceAt(c.repeat, dayTs) || Date.now());
+      return `<div class="settings-row" data-action="cycle-day" data-idx="${idx}" role="button"><span class="label">${esc(label)}</span><span class="row-end"><span class="value">${esc(value)}</span>${I.arrow(15)}</span></div>`;
+    }).join('')}</div>`;
+}
+
+function cycleSheetHTML() {
+  return `
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" style="font-size:18px;">${esc(T('cycleRepeatTitle'))}</div>
+    ${cycleEditorHTML()}
+    <div class="dlg-row">
+      <button class="dlg-btn" data-action="cycle-cancel">${esc(T('cancel'))}</button>
+      <button class="dlg-btn" data-action="cycle-save">${esc(T('done'))}</button>
+    </div>`;
+}
+
+function openCycleSheet(keepPrev = false) {
+  if (!keepPrev) cycleSheetPrev = creating.repeat;
+  if (!isCycleRepeat(creating.repeat)) creating.repeat = defaultCycleRepeat(4);
+  sheet(cycleSheetHTML(), false);
+}
+
+function refreshCycleSheet() {
+  const overlay = document.querySelector('.sheet-overlay');
+  if (!overlay || !overlay.querySelector('[data-action="cycle-save"]')) return false;
+  sheet(cycleSheetHTML(), false);
+  return true;
+}
+
 function screenCreate() {
   const c = creating;
   const whenLabels = { 'Today': T('today'), 'Tomorrow': T('tomorrow'), 'Pick': T('pickDate') };
@@ -6095,20 +6141,7 @@ function screenCreate() {
     const isSelected = (id === 'Custom' || id === 'Customize') ? isCustomRepeat : id === 'Cycle' ? isCycle : (c.repeat === id);
     return `<button class="chip ${isSelected ? 'selected' : ''}" data-action="pick-repeat" data-val="${id}">${repLabels[id] || label}</button>`;
   };
-  const cycleEditor = isCycle ? `
-          <div class="field-label" style="margin-top:14px;">${esc(T('cycleLength'))}</div>
-          <div class="chip-row tight" style="margin-top:12px;">
-            ${[2, 3, 4, 5, 6, 7, 8].map(n => `<button class="chip${c.repeat.days.length === n ? ' selected' : ''}" data-action="cycle-length" data-len="${n}">${esc(T('cycleDays', n))}</button>`).join('')}
-          </div>
-          <div class="settings-row" data-action="cycle-start" role="button" style="margin-top:8px;"><span class="label">${esc(T('cycleStart'))}</span><span class="row-end"><span class="value">${esc(new Date(c.repeat.start).toLocaleDateString(LANG_BCP[state.settings.lang || 'en'] || undefined, { month: 'short', day: 'numeric', year: 'numeric' }))}</span>${I.arrow(15)}</span></div>
-          <div class="cycle-days">${c.repeat.days.map((slot, idx) => {
-            const dayTs = startOfDay(c.repeat.start) + idx * DAY_MS;
-            const today = cycleDayIndex(c.repeat, Date.now()) === idx;
-            const label = today ? T('cycleDayToday', idx + 1) : T('cycleDay', idx + 1);
-            const value = slot.off ? T('cycleOff') : fmtTime(cycleOccurrenceAt(c.repeat, dayTs) || Date.now());
-            return `<div class="settings-row" data-action="cycle-day" data-idx="${idx}" role="button"><span class="label">${esc(label)}</span><span class="row-end"><span class="value">${esc(value)}</span>${I.arrow(15)}</span></div>`;
-          }).join('')}</div>
-        ` : '';
+  const cycleSummary = isCycle ? `<div class="field-label" style="margin-top:12px;color:var(--ink-40);font-size:13.5px;" data-action="pick-repeat" data-val="Cycle" role="button">${esc(T('cycleRepeat'))}: ${esc(T('cycleDays', c.repeat.days.length))}</div>` : '';
   const previewTime = previewWhenTime();
 
   let vnHTML = '';
@@ -6177,11 +6210,11 @@ function screenCreate() {
             ${repChip('Never')}${repChip('Daily')}${repChip('Weekly')}${repChip('Monthly')}${repChip('Yearly')}${repChip('Custom')}${repChip('Cycle')}
           </div>
           ${isCustomRepeat && typeof c.repeat === 'object' ? `<div class="field-label" style="margin-top:12px;color:var(--ink-40);font-size:13.5px;">${T('custom')}: ${c.repeat.days.map(d => fullDayName(d)).join(', ')}</div>` : ''}
-          ${cycleEditor}
+          ${cycleSummary}
         </div>
         <div class="field-group">
           <div class="settings-row">
-            <span class="label" style="display:inline-flex;align-items:center;gap:10px;"><span style="color:var(--accent);display:inline-flex;">${I.trash(18)}</span><span>${esc(T('deleteAfterRing'))}</span></span>
+            <span class="label">${esc(T('deleteAfterRing'))}</span>
             <button class="toggle ${c.deleteAfterRing ? 'on' : ''}" data-action="toggle-delete-after" aria-label="${esc(T('deleteAfterRing'))}"><span class="knob"></span></button>
           </div>
           <div class="field-label" style="margin-top:8px;color:var(--ink-40);font-size:13.5px;">${esc(T('deleteAfterRingSub'))}</div>
@@ -6318,13 +6351,13 @@ function screenDetails(id) {
    SCREEN: YOUR WEEK
    ============================================================ */
 function screenWeek() {
-  const range = reflectBounds();
-  const start = range.start;
-  const inWeek = e => e.at >= range.start && e.at < range.end;
+  const start = weekStart();
+  const inWeek = e => e.at >= start && e.at <= Date.now();
   const created = state.log.filter(e => e.type === 'created' && inWeek(e)).length;
   const completed = state.log.filter(e => e.type === 'completed' && inWeek(e)).length;
   const snoozed = state.log.filter(e => e.type === 'snoozed' && inWeek(e)).length;
-  const end = range.endDate;
+  const missed = state.log.filter(e => e.type === 'missed' && inWeek(e)).length;
+  const end = new Date(start + 6 * DAY_MS);
   const morning = state.log.filter(e => e.type === 'completed' && inWeek(e) && e.hour < 12).length;
   const evening = state.log.filter(e => e.type === 'completed' && inWeek(e) && e.hour >= 18).length;
   const insight = completed === 0 ? T('insightEmpty') :
@@ -6353,15 +6386,9 @@ function screenWeek() {
       </div>`;
   }).join('');
 
-  const period = reflectSpan === 'month' ? T('reflectMonth').toLowerCase() : reflectSpan === 'year' ? T('reflectYear').toLowerCase() : T('reflectWeek').toLowerCase();
   const summaryMsg = completed
-    ? (reflectSpan === 'week' ? T('completedWeekSummary', completed, created) : T('completedSpanSummary', completed, created, period))
-    : (reflectSpan === 'week' ? T('weekSoFarPlanned', created) : T('spanSoFarPlanned', created, period));
-  const doneItems = state.log.filter(e => e.type === 'completed' && inWeek(e)).slice().reverse();
-  const doneList = doneItems.length
-    ? doneItems.map(e => `<div class="reflect-item"><span>${esc(e.task || '')}</span><span>${new Date(e.at).toLocaleDateString(langBcp, { month: 'short', day: 'numeric' })}</span></div>`).join('')
-    : `<div class="assistant-msg">${esc(T('reflectNoneDone'))}</div>`;
-  const spanChip = (span, label) => `<button class="chip${reflectSpan === span ? ' selected' : ''}" data-action="reflect-span" data-span="${span}">${esc(label)}</button>`;
+    ? T('completedWeekSummary', completed, created)
+    : T('weekSoFarPlanned', created);
 
   return { label: 'week', html: `
     <div class="screen" data-screen="week">
@@ -6369,20 +6396,16 @@ function screenWeek() {
         <span class="screen-title">${T('reflect')}</span>
       </div>
       <div class="screen-scroll" style="padding-bottom:40px;padding-top:8px;">
-        <div class="chip-row tight">
-          ${spanChip('week', T('reflectWeek'))}${spanChip('month', T('reflectMonth'))}${spanChip('year', T('reflectYear'))}
-        </div>
-        <div class="reflect-nav">
-          <button class="btn ghost" data-action="reflect-earlier">${esc(T('reflectEarlier'))}</button>
-          <button class="btn ghost" data-action="reflect-later" ${reflectOffset >= 0 ? 'disabled' : ''}>${esc(T('reflectLater'))}</button>
-        </div>
         <div class="greeting" style="font-size:24px;">${created} ${T('remindersCount')}</div>
-        <div class="date-line">${new Date(start).toLocaleDateString(langBcp, { month: 'short', day: 'numeric' })} - ${end.toLocaleDateString(langBcp, { month: 'short', day: 'numeric', year: 'numeric' })}</div>
+        <div class="date-line">${new Date(start).toLocaleDateString(langBcp, { month: 'short', day: 'numeric' })} - ${end.toLocaleDateString(langBcp, { month: 'short', day: 'numeric' })}</div>
         <div class="stat-row mt-24">
           <div class="stat-box"><div class="num">${completed}</div><div class="label">${T('completedStat')}</div></div>
           <div class="stat-box"><div class="num">${snoozed}</div><div class="label">${T('snoozedStat')}</div></div>
+          <div class="stat-box"><div class="num">${missed}</div><div class="label">${T('missedStat')}</div></div>
         </div>
-        ${reflectSpan === 'week' ? `<div class="momentum-row">${momentumDots}</div>` : ''}
+        <div class="momentum-row">
+          ${momentumDots}
+        </div>
         <div class="assistant-msg mt-32">
           ${summaryMsg}<br><br>
           ${insight}
@@ -6390,8 +6413,6 @@ function screenWeek() {
         <button class="btn primary mt-24" data-action="hear-week-reflection" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;">
           ${isPlayingWeekReflection ? I.pause(16) : I.play(16)}<span>${isPlayingWeekReflection ? T('pauseReflection') : T('hearReflection')}</span>
         </button>
-        <div class="section-title mt-32">${esc(T('reflectDoneList'))}</div>
-        <div class="reflect-list">${doneList}</div>
       </div>
     </div>` };
 }
@@ -6521,7 +6542,6 @@ function screenAbout() {
   const socIcons = {
     x: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>`,
     insta: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>`,
-    github: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>`,
     discord: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.894.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>`,
     tiktok: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M14.5 3c.4 2.6 1.9 4.4 4.5 4.7v3.1c-1.5 0-2.9-.5-4.1-1.3v6.7c0 3.4-2.7 6.1-6.1 6.1S2.7 19.6 2.7 16.2 5.4 10.1 8.8 10.1c.4 0 .8 0 1.2.1v3.2c-.4-.1-.8-.2-1.2-.2-1.7 0-3 1.3-3 3s1.3 3 3 3 3-1.3 3-3V3h2.7z"/></svg>`
   };
@@ -6595,9 +6615,9 @@ function screenAbout() {
               ${socIcons.tiktok}
               <span class="about-social-label">TikTok</span>
             </a>
-            <a class="about-social-card" href="https://github.com" target="_blank" rel="noopener" aria-label="Myngian GitHub">
-              ${socIcons.github}
-              <span class="about-social-label">GitHub</span>
+            <a class="about-social-card" href="https://myngian.com" target="_blank" rel="noopener" aria-label="Myngian website">
+              ${I.globe(20)}
+              <span class="about-social-label">Website</span>
             </a>
             <a class="about-social-card" href="https://discord.com" target="_blank" rel="noopener" aria-label="Myngian Discord Community">
               ${socIcons.discord}
@@ -6793,6 +6813,14 @@ function togglePermission(type) {
           toast(state.settings.perms.voiceWake
             ? `${WAKE_HEY} voice wake is listening in the background.`
             : `${WAKE_HEY} voice wake turned off.`);
+          if (state.settings.perms.voiceWake && alarmPlugin && typeof alarmPlugin.checkSpecialPermissions === 'function') {
+            alarmPlugin.checkSpecialPermissions().then(perm => {
+              if (perm && perm.overlay === false && typeof alarmPlugin.openOverlaySettings === 'function') {
+                alarmPlugin.openOverlaySettings().catch(() => {});
+                toast('Allow Display over other apps so Myngian can open when you call it.');
+              }
+            }).catch(() => {});
+          }
         }).catch(() => {
           state.settings.perms.voiceWake = false;
           save();
@@ -6986,7 +7014,7 @@ function setupVoiceCarouselScroll(c) {
           }
           speech.stop();
           warmPackedVoice(key);
-          speech.say(speech.introLine(), true, null, { skipEarcon: true });
+          try { speech.say(speech.introLine(), true, null, { skipEarcon: true }); } catch (e) {}
         }
       }
     }, 140);
@@ -7049,12 +7077,50 @@ document.getElementById('overlays').addEventListener('click', e => {
     toast('Focus session ended.');
     acknowledgeAction('focusStop');
   }
+  else if (a === 'cycle-length') {
+    if (!isCycleRepeat(creating.repeat)) creating.repeat = defaultCycleRepeat(4);
+    const len = Math.max(2, Math.min(8, Number(el.dataset.len) || 4));
+    const minutes = creating.repeat.days[0] && !creating.repeat.days[0].off ? creating.repeat.days[0].minutes : (new Date().getHours() * 60 + new Date().getMinutes());
+    const days = creating.repeat.days.slice(0, len);
+    while (days.length < len) days.push({ off: false, minutes });
+    creating.repeat = { cycle: true, start: creating.repeat.start || startOfDay(Date.now()), days };
+    render();
+    refreshCycleSheet();
+  }
+  else if (a === 'cycle-start') {
+    pickDateSheet(ts => {
+      if (!isCycleRepeat(creating.repeat)) creating.repeat = defaultCycleRepeat(4);
+      creating.repeat.start = startOfDay(ts);
+      render();
+      openCycleSheet(true);
+    }, creating.repeat && creating.repeat.start);
+  }
+  else if (a === 'cycle-day') {
+    const idx = Number(el.dataset.idx);
+    if (!isCycleRepeat(creating.repeat) || !creating.repeat.days[idx]) return;
+    const slot = creating.repeat.days[idx];
+    sheet(`
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">${esc(T('cycleDay', idx + 1))}</div>
+      ${choiceRowHTML('cycle-day-off', `data-idx="${idx}"`, T('cycleOff'), !!slot.off)}
+      ${choiceRowHTML('cycle-day-time', `data-idx="${idx}"`, slot.off ? T('pickTime') : fmtTime(cycleOccurrenceAt(creating.repeat, startOfDay(creating.repeat.start) + idx * DAY_MS)), !slot.off)}
+    `, false);
+  }
+  else if (a === 'cycle-cancel') {
+    creating.repeat = cycleSheetPrev || 'Never';
+    const ov = el.closest('.sheet-overlay'); if (ov) ov.remove();
+    render();
+  }
+  else if (a === 'cycle-save') {
+    const ov = el.closest('.sheet-overlay'); if (ov) ov.remove();
+    render();
+  }
   else if (a === 'cycle-day-off') {
     const idx = Number(el.dataset.idx);
     if (!isCycleRepeat(creating.repeat) || !creating.repeat.days[idx]) return;
     creating.repeat.days[idx].off = true;
-    const ov = el.closest('.sheet-overlay'); if (ov) ov.remove();
     render();
+    openCycleSheet(true);
   }
   else if (a === 'cycle-day-time') {
     const idx = Number(el.dataset.idx);
@@ -7071,8 +7137,11 @@ document.getElementById('overlays').addEventListener('click', e => {
         const d = new Date(ts);
         creating.repeat.days[idx] = { off: false, minutes: d.getHours() * 60 + d.getMinutes() };
         render();
-      }
+        openCycleSheet(true);
+      },
+      onCancel: () => openCycleSheet(true)
     });
+    return;
   }
   else if (a === 'save-vault-thought') {
     const sheetInp = $('#vaultSheetInput');
@@ -7173,7 +7242,7 @@ function openCreateMenuSheet() {
     </div>
     <div class="create-options-list">
       <button class="create-opt-card" data-create-action="reminder">
-        <div class="co-icon">${I.bell(22)}</div>
+        <div class="co-icon">${I.bell(22, true)}</div>
         <div class="co-info">
           <div class="co-title">${T('addReminder')}</div>
           <div class="co-desc">${T('addReminderDesc')}</div>
@@ -7181,7 +7250,7 @@ function openCreateMenuSheet() {
         <div class="co-arrow">${I.arrow(14)}</div>
       </button>
       <button class="create-opt-card" data-create-action="thought">
-        <div class="co-icon">${I.bookmark(22)}</div>
+        <div class="co-icon">${I.bookmark(22, true)}</div>
         <div class="co-info">
           <div class="co-title">${T('saveThoughtOption')}</div>
           <div class="co-desc">${T('saveThoughtDesc')}</div>
@@ -7499,7 +7568,7 @@ function snoozeSheet(id) {
     scheduleNextInAppAlarm();
     render('back');
     toast(`Snoozed for ${label}.`);
-    acknowledgeAction('snooze', label);
+    acknowledgeAfterAlarm('snooze', label);
   });
 }
 function remindAgainSheet(id) {
@@ -8006,15 +8075,15 @@ function renderDateSheet() {
 }
 /* ---------- time picker, dial + keyboard entry, slides from the bottom ---------- */
 let clockState = null;  // { view:'dial'|'input', mode:'h'|'m', h:1..12, m, ap, title, onSet }
-function clockPickSheet({ title = 'Pick a time', initial = null, onSet }) {
+function clockPickSheet({ title = 'Pick a time', initial = null, onSet, onCancel }) {
   const d = initial ? new Date(initial) : new Date();
-  clockState = { view: 'dial', mode: 'h', h: d.getHours() % 12 || 12, m: d.getMinutes(), ap: d.getHours() >= 12 ? 'PM' : 'AM', title, onSet };
+  clockState = { view: 'dial', mode: 'h', h: d.getHours() % 12 || 12, m: d.getMinutes(), ap: d.getHours() >= 12 ? 'PM' : 'AM', title, onSet, onCancel };
   let ov = document.querySelector('.clock-overlay');
   if (ov) ov.remove();
   ov = document.createElement('div');
   ov.className = 'clock-overlay';
     ov.addEventListener('click', e => {
-      if (e.target === ov) { ov.remove(); clockState = null; return; }
+      if (e.target === ov) { ov.remove(); const cancel = clockState && clockState.onCancel; clockState = null; if (typeof cancel === 'function') cancel(); return; }
       const c = clockState; if (!c) return;
       if (e.target.closest('[data-clock-toggle]')) {
         if (c.view === 'dial') { c.view = 'input'; c._focus = true; }
@@ -8033,7 +8102,7 @@ function clockPickSheet({ title = 'Pick a time', initial = null, onSet }) {
       if (box) { c.mode = box.dataset.tm; renderClockDial(); return; }
       const ap = e.target.closest('[data-ap]');
       if (ap) { c.ap = ap.dataset.ap; renderClockDial(); return; }
-      if (e.target.closest('[data-clock-cancel]')) { ov.remove(); clockState = null; return; }
+      if (e.target.closest('[data-clock-cancel]')) { ov.remove(); const cancel = clockState && clockState.onCancel; clockState = null; if (typeof cancel === 'function') cancel(); return; }
       if (e.target.closest('[data-clock-set]')) {
         const t = new Date(); t.setHours((c.h % 12) + (c.ap === 'PM' ? 12 : 0), c.m, 0, 0);
         ov.remove(); clockState = null;
@@ -8138,7 +8207,7 @@ function completeReminder(id, silent = false, fromVoice = false) {
   save(); scheduleNextInAppAlarm(); resetTo('home');
   if (!silent) {
     toast(['Done. You remembered.', "Nice. That's one less thing to carry in your head.", 'You got it done.'][Math.floor(Math.random() * 3)]);
-    acknowledgeAction('done', '', fromVoice);
+    acknowledgeAfterAlarm('done', '', fromVoice);
   }
 }
 function deleteReminder(id, _fromSheet = false) {
@@ -8339,7 +8408,7 @@ screensEl.addEventListener('click', e => {
   else if (a === 'pick-repeat') {
     const v = el.dataset.val;
     if (v === 'Cycle') {
-      creating.repeat = isCycleRepeat(creating.repeat) ? creating.repeat : defaultCycleRepeat(4);
+      openCycleSheet();
       render();
     }
     else if (v === 'Custom' || v === 'Customize') {
@@ -8534,14 +8603,20 @@ screensEl.addEventListener('click', e => {
     }
     warmPackedVoice(key);
     /* auditioning a character always plays immediately, even with reminders muted */
-    speech.say(speech.introLine(), true, null, { skipEarcon: true });
+    try { speech.say(speech.introLine(), true, null, { skipEarcon: true }); } catch (e) {}
   }
   else if (a === 'pick-lang') {
-    state.settings.lang = el.dataset.lang; save();
-    renderBottomNav();
-    render();
-    if (state.settings.voice) speech.say(speech.t('langConfirm'));
-    toast(`Language set to ${LANGUAGES[el.dataset.lang]}.`);
+    try {
+      state.settings.lang = el.dataset.lang; save();
+      renderBottomNav();
+      render();
+      toast(`Language set to ${LANGUAGES[el.dataset.lang]}.`);
+      if (state.settings.voice) {
+        setTimeout(() => {
+          try { speech.say(speech.t('langConfirm'), true, null, { skipEarcon: true }); } catch (e) {}
+        }, 140);
+      }
+    } catch (e) {}
   }
   else if (a === 'cycle-length') {
     if (!isCycleRepeat(creating.repeat)) creating.repeat = defaultCycleRepeat(4);
@@ -8551,12 +8626,14 @@ screensEl.addEventListener('click', e => {
     while (days.length < len) days.push({ off: false, minutes });
     creating.repeat = { cycle: true, start: creating.repeat.start || startOfDay(Date.now()), days };
     render();
+    refreshCycleSheet();
   }
   else if (a === 'cycle-start') {
     pickDateSheet(ts => {
       if (!isCycleRepeat(creating.repeat)) creating.repeat = defaultCycleRepeat(4);
       creating.repeat.start = startOfDay(ts);
       render();
+      openCycleSheet(true);
     }, creating.repeat && creating.repeat.start);
   }
   else if (a === 'cycle-day') {
@@ -8569,6 +8646,15 @@ screensEl.addEventListener('click', e => {
       ${choiceRowHTML('cycle-day-off', `data-idx="${idx}"`, T('cycleOff'), !!slot.off)}
       ${choiceRowHTML('cycle-day-time', `data-idx="${idx}"`, slot.off ? T('pickTime') : fmtTime(cycleOccurrenceAt(creating.repeat, startOfDay(creating.repeat.start) + idx * DAY_MS)), !slot.off)}
     `);
+  }
+  else if (a === 'cycle-cancel') {
+    creating.repeat = cycleSheetPrev || 'Never';
+    const ov = el.closest('.sheet-overlay'); if (ov) ov.remove();
+    render();
+  }
+  else if (a === 'cycle-save') {
+    const ov = el.closest('.sheet-overlay'); if (ov) ov.remove();
+    render();
   }
   else if (a === 'pick-headsup') {
     creating.headsUpMinutes = Number(el.dataset.mins) || 0;

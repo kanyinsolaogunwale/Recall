@@ -158,16 +158,19 @@ if (!appJs.includes('function screenAbout()')) {
 if (!appJs.includes('data-screen="about"')) {
   throw new Error('About screen markup missing data-screen="about"');
 }
-['x.com', 'instagram.com', 'github.com', 'discord.com'].forEach(network => {
+['x.com', 'instagram.com', 'myngian.com', 'discord.com'].forEach(network => {
   if (!appJs.includes(network)) throw new Error(`About screen missing ${network} link`);
 });
+if (appJs.includes('https://github.com')) {
+  throw new Error('About screen should not link to GitHub');
+}
 if (!appJs.includes("curName === 'about'")) {
   throw new Error('Bottom nav should be hidden on About screen');
 }
 if (!appJs.includes("else if (cur.name === 'about') body = screenAbout();")) {
   throw new Error('Route for about screen not found in render()');
 }
-console.log('  ✓ Dedicated About screen created with concise info, feature pillars, and social links for X, Instagram, GitHub, Discord');
+console.log('  ✓ Dedicated About screen created with concise info, feature pillars, and social links for X, Instagram, Website, Discord');
 
 // 9. Test Speech Synthesis Candidates scoring
 if (!appJs.includes('/natural|neural|online|enhanced|premium|studio|wavenet|siri/i.test(n)')) {
@@ -905,13 +908,16 @@ if (!preparePy.includes('neural.isVoiceReady(personalityKey)') || !preparePy.inc
 if (!preparePy.includes('clearStaleLoadMarkers') || !preparePy.includes('ensureAudible') || !preparePy.includes('playing.play();')) {
   throw new Error('Packed voice playback should clear stale load markers, raise silent volume, and start audio immediately');
 }
-if (!appJs.includes("data-action=\"reflect-earlier\"") || !appJs.includes('headsUpMinutes')) {
-  throw new Error('Reflect should open earlier periods, and reminders should keep a prepare-ahead choice');
+if (!appJs.includes('headsUpMinutes') || !appJs.includes("headsUpTitle: 'Early notice'")) {
+  throw new Error('Reminders should keep an early notice choice');
 }
 console.log('  ✓ Thought Vault has its own page, centered empty illustration, and home no longer shows the vault card');
 
-if (!appJs.includes('data-create-action="reminder"') || !appJs.includes('<div class="co-icon">${I.bell(22)}</div>')) {
-  throw new Error('Add reminder option should use the reminder bell icon');
+if (!appJs.includes('data-create-action="reminder"') || !appJs.includes('<div class="co-icon">${I.bell(22, true)}</div>')) {
+  throw new Error('Add reminder option should use the filled reminder bell icon');
+}
+if (!appJs.includes('<div class="co-icon">${I.bookmark(22, true)}</div>')) {
+  throw new Error('Save a thought option should use the filled bookmark icon');
 }
 if (appJs.includes('data-create-action="reminder">\n        <div class="co-icon">${IL.plus(22)}</div>')) {
   throw new Error('Add reminder option still uses the plus icon');
@@ -1057,8 +1063,20 @@ if (!appJs.includes('I.user(18)') || appJs.includes('go-profile') && /go-profile
   throw new Error('Settings name row should use the person icon');
 }
 const weekFn = appJs.slice(appJs.indexOf('function screenWeek('), appJs.indexOf('function screenSettings('));
-if (!weekFn.includes('reflect-nav') || !weekFn.includes('momentum-day-label') || !weekFn.includes('remindersCount')) {
-  throw new Error('Reflect should keep the earlier period, count, weekday, and insight layout');
+if (weekFn.includes('reflect-nav') || weekFn.includes('reflect-span') || weekFn.includes('reflectDoneList')) {
+  throw new Error('Reflect should stay on the current week without period controls or a completed list');
+}
+if (!weekFn.includes('momentum-day-label') || !weekFn.includes('remindersCount') || !weekFn.includes('missedStat')) {
+  throw new Error('Reflect should keep the earlier count, weekday, missed, and insight layout');
+}
+if (!appJs.includes('function openCycleSheet(') || !appJs.includes('data-action="cycle-save"')) {
+  throw new Error('Cycle repeat should open in a modal sheet');
+}
+if (!preparePy.includes('bringAppForward') || !preparePy.includes('recall_wake_launch_v2')) {
+  throw new Error('Wake phrase should bring Myngian to the foreground');
+}
+if (!appJs.includes('acknowledgeAfterAlarm') || !preparePy.includes('speakAlarmInner')) {
+  throw new Error('Due-screen actions should speak after the alarm stops, and speech should stay guarded');
 }
 console.log('  ✓ RecallAlarmService, brand voice wake, persistent APK signing keystore, reliable dictation, and Thought Vault verified');
 

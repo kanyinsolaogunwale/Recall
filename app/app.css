@@ -314,11 +314,14 @@ html[data-theme="dark"] .splash-screen{background:#241C19;color:#FBF6F1;}
 .onboard-actions .btn.primary{flex:1;width:100%;}
 .onboard-swipe{cursor:grab;}
 .onboard-body.onboard-form{justify-content:flex-start;overflow-y:auto;}
-.onboard-field{display:flex;flex-direction:column;gap:8px;width:min(320px, 100%);margin-top:18px;text-align:left;}
+.onboard-field{display:flex;flex-direction:column;gap:8px;width:100%;margin-top:18px;text-align:left;}
 .onboard-field span{font-size:14px;font-weight:500;color:var(--ink);}
-.onboard-lang{width:min(320px, 100%);margin-top:16px;text-align:left;}
+.onboard-field .text-input{width:100%;box-sizing:border-box;}
+.profile-field{width:100%;}
+.profile-field .text-input{width:100%;box-sizing:border-box;}
+.onboard-lang{width:100%;margin-top:16px;text-align:left;}
 .onboard-lang .chip-row{margin-top:8px;}
-.onboard-choice{display:flex;flex-direction:column;gap:10px;width:min(320px, 100%);margin-top:18px;}
+.onboard-choice{display:flex;flex-direction:column;gap:10px;width:100%;margin-top:18px;}
 .empty-vault .vault-body,
 .empty-vault .vault-head,
 .empty-vault .vault-eyes,
