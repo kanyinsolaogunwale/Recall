@@ -34,6 +34,33 @@ public class MainActivity extends BridgeActivity {
         try {
             handleIncomingIntent(getIntent());
         } catch (Throwable ignored) {}
+        try {
+            RecallWakeService.ensureRunning(this);
+        } catch (Throwable ignored) {}
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        try {
+            RecallWakeService.ensureRunning(this);
+        } catch (Throwable ignored) {}
+    }
+
+    @Override
+    public void onStop() {
+        try {
+            RecallWakeService.resumeAfterActivityGone(this);
+        } catch (Throwable ignored) {}
+        super.onStop();
+    }
+
+    @Override
+    public void onDestroy() {
+        try {
+            RecallWakeService.resumeAfterActivityGone(this);
+        } catch (Throwable ignored) {}
+        super.onDestroy();
     }
 
     private void fillScreen() {
@@ -1129,6 +1156,7 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
+import android.content.SharedPreferences;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -1140,6 +1168,7 @@ import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import androidx.core.app.NotificationCompat;
+import androidx.core.content.ContextCompat;
 import java.util.ArrayList;
 import java.util.Locale;
 
@@ -1151,21 +1180,68 @@ public class RecallWakeService extends Service {
     public static final String EXTRA_WAKE_CAPTURE = "recall_wake_capture";
     public static final int WAKE_NOTIF_ID = 7999;
     public static final int WAKE_LAUNCH_NOTIF_ID = 8000;
+    private static final String PREFS = "recall_voice_wake";
+    private static final String PREF_ENABLED = "enabled";
 
     private static volatile boolean running = false;
     private static volatile boolean paused = false;
+    private static volatile boolean userStopped = false;
+    private static volatile int pauseHolds = 0;
     private static volatile RecallWakeService activeService = null;
 
     private SpeechRecognizer recognizer = null;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private long lastWakeAt = 0L;
     private PowerManager.WakeLock wakeLock = null;
+    private final Runnable watchdog = new Runnable() {
+        @Override
+        public void run() {
+            if (!running) return;
+            if (!paused && recognizer == null) {
+                startListeningInternal();
+            }
+            mainHandler.postDelayed(this, 6000);
+        }
+    };
 
     public static boolean isRunning() {
         return running;
     }
 
+    public static boolean isEnabled(Context ctx) {
+        if (ctx == null) return false;
+        try {
+            SharedPreferences prefs = ctx.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            return prefs.getBoolean(PREF_ENABLED, false);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public static void setEnabled(Context ctx, boolean enabled) {
+        if (ctx == null) return;
+        userStopped = !enabled;
+        try {
+            ctx.getApplicationContext()
+                .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit()
+                .putBoolean(PREF_ENABLED, enabled)
+                .apply();
+        } catch (Exception ignored) {}
+    }
+
+    public static void ensureRunning(Context ctx) {
+        if (ctx == null || !isEnabled(ctx)) return;
+        if (running && activeService != null) return;
+        try {
+            Context app = ctx.getApplicationContext();
+            Intent svc = new Intent(app, RecallWakeService.class);
+            ContextCompat.startForegroundService(app, svc);
+        } catch (Exception ignored) {}
+    }
+
     public static void pauseTemporarily() {
+        pauseHolds++;
         paused = true;
         RecallWakeService svc = activeService;
         if (svc != null) {
@@ -1174,12 +1250,35 @@ public class RecallWakeService extends Service {
     }
 
     public static void resumeIfEnabled() {
-        if (!running) return;
+        if (pauseHolds > 0) pauseHolds--;
+        if (pauseHolds > 0) return;
         paused = false;
         RecallWakeService svc = activeService;
-        if (svc != null) {
+        if (svc != null && running) {
             svc.mainHandler.postDelayed(svc::startListeningInternal, 700);
+            return;
         }
+        if (svc != null) {
+            ensureRunning(svc);
+        }
+    }
+
+    public static void resumeAfterActivityGone(Context ctx) {
+        if (!isEnabled(ctx)) return;
+        pauseHolds = 0;
+        paused = false;
+        ensureRunning(ctx);
+        RecallWakeService svc = activeService;
+        if (svc == null) return;
+        try {
+            if (RecallAlarmService.isSpeakingNativeAlarm) return;
+        } catch (Throwable ignored) {}
+        svc.mainHandler.postDelayed(() -> {
+            if (running && pauseHolds == 0) {
+                paused = false;
+                svc.startListeningInternal();
+            }
+        }, 400);
     }
 
     @Override
@@ -1189,9 +1288,21 @@ public class RecallWakeService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        if (userStopped || !isEnabled(this)) {
+            running = false;
+            paused = true;
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+
+        boolean alreadyRunning = running && activeService == this;
         activeService = this;
         running = true;
-        paused = false;
+        userStopped = false;
+        if (!alreadyRunning) {
+            paused = false;
+            pauseHolds = 0;
+        }
 
         ensureChannel();
         Intent openIntent = new Intent(this, MainActivity.class);
@@ -1222,7 +1333,11 @@ public class RecallWakeService extends Service {
             return START_NOT_STICKY;
         }
 
-        mainHandler.post(this::startListeningInternal);
+        mainHandler.removeCallbacks(watchdog);
+        if (!paused && (!alreadyRunning || recognizer == null)) {
+            mainHandler.post(this::startListeningInternal);
+        }
+        mainHandler.postDelayed(watchdog, 6000);
         return START_STICKY;
     }
 
@@ -1249,7 +1364,10 @@ public class RecallWakeService extends Service {
         if (!running || paused) return;
         try {
             stopListeningInternal();
-            if (!SpeechRecognizer.isRecognitionAvailable(this)) return;
+            if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+                mainHandler.postDelayed(this::startListeningInternal, 2500);
+                return;
+            }
             recognizer = SpeechRecognizer.createSpeechRecognizer(this);
             recognizer.setRecognitionListener(new RecognitionListener() {
                 @Override public void onReadyForSpeech(Bundle params) {}
@@ -1260,6 +1378,7 @@ public class RecallWakeService extends Service {
 
                 @Override
                 public void onError(int error) {
+                    stopListeningInternal();
                     if (running && !paused) {
                         long delay = (error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY) ? 1800 : 900;
                         mainHandler.postDelayed(RecallWakeService.this::startListeningInternal, delay);
@@ -1398,11 +1517,15 @@ public class RecallWakeService extends Service {
 
     private void bringAppForward(Intent launch) {
         try { startActivity(launch); } catch (Exception ignored) {}
+        boolean overlayOk = Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(this);
+        if (!overlayOk) return;
         try {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(this)) {
-                startActivity(launch);
-            }
+            int piFlags = PendingIntent.FLAG_UPDATE_CURRENT;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) piFlags |= PendingIntent.FLAG_IMMUTABLE;
+            PendingIntent pi = PendingIntent.getActivity(this, WAKE_LAUNCH_NOTIF_ID + 1, launch, piFlags);
+            pi.send();
         } catch (Exception ignored) {}
+        try { startActivity(launch); } catch (Exception ignored) {}
     }
 
     private void triggerOpenRecall() {
@@ -1414,7 +1537,7 @@ public class RecallWakeService extends Service {
         mainHandler.postDelayed(() -> bringAppForward(wakeLaunchIntent()), 350);
         RecallAlarmPlugin.dispatchVoiceWakeTriggered();
         mainHandler.postDelayed(() -> {
-            if (running && paused && RecallAlarmPlugin.isVoiceWakePending()) resumeIfEnabled();
+            if (isEnabled(this)) resumeIfEnabled();
         }, 4500);
     }
 
@@ -1430,13 +1553,34 @@ public class RecallWakeService extends Service {
     }
 
     @Override
+    public void onTaskRemoved(Intent rootIntent) {
+        if (isEnabled(this) && !userStopped) {
+            try {
+                Context app = getApplicationContext();
+                Intent restart = new Intent(app, RecallWakeService.class);
+                ContextCompat.startForegroundService(app, restart);
+            } catch (Exception ignored) {}
+        }
+        super.onTaskRemoved(rootIntent);
+    }
+
+    @Override
     public void onDestroy() {
+        boolean shouldRestart = isEnabled(getApplicationContext()) && !userStopped;
         running = false;
         paused = true;
+        pauseHolds = 0;
         activeService = null;
         mainHandler.removeCallbacksAndMessages(null);
         stopListeningInternal();
         super.onDestroy();
+        if (shouldRestart) {
+            try {
+                Context app = getApplicationContext();
+                Intent restart = new Intent(app, RecallWakeService.class);
+                ContextCompat.startForegroundService(app, restart);
+            } catch (Exception ignored) {}
+        }
     }
 }
 """
@@ -1541,6 +1685,12 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
         try {
             RecallAlarmService.ensureAlarmChannel(getContext());
             initTtsEngine();
+        } catch (Throwable ignored) {}
+        try {
+            if (RecallWakeService.isRunning()) {
+                RecallWakeService.setEnabled(getContext(), true);
+            }
+            RecallWakeService.ensureRunning(getContext());
         } catch (Throwable ignored) {}
     }
 
@@ -2127,6 +2277,7 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
         Context ctx = getContext();
         Intent svc = new Intent(ctx, RecallWakeService.class);
         try {
+            RecallWakeService.setEnabled(ctx, enabled);
             if (enabled) {
                 ContextCompat.startForegroundService(ctx, svc);
             } else {
@@ -2143,7 +2294,9 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
     @PluginMethod
     public void getVoiceWakeStatus(PluginCall call) {
         JSObject res = new JSObject();
-        res.put("enabled", RecallWakeService.isRunning());
+        boolean enabled = RecallWakeService.isEnabled(getContext());
+        if (enabled) RecallWakeService.ensureRunning(getContext());
+        res.put("enabled", enabled);
         call.resolve(res);
     }
 
@@ -2188,7 +2341,9 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
         res.put("battery", battery);
         res.put("exactAlarm", exactAlarm);
         res.put("fullScreenIntent", fullScreenIntent);
-        res.put("voiceWake", RecallWakeService.isRunning());
+        boolean voiceWake = RecallWakeService.isEnabled(ctx);
+        if (voiceWake) RecallWakeService.ensureRunning(ctx);
+        res.put("voiceWake", voiceWake);
         call.resolve(res);
     }
 
@@ -2430,9 +2585,17 @@ def patch_manifest():
             '        <service\n'
             '            android:name=".RecallWakeService"\n'
             '            android:exported="false"\n'
+            '            android:stopWithTask="false"\n'
             '            android:foregroundServiceType="microphone" />\n    '
         )
         content = re.sub(r'(</application>)', components_block + r'\1', content, count=1)
+
+    if 'RecallWakeService' in content and 'android:stopWithTask="false"' not in content:
+        content = content.replace(
+            'android:name=".RecallWakeService"\n            android:exported="false"\n            android:foregroundServiceType="microphone"',
+            'android:name=".RecallWakeService"\n            android:exported="false"\n            android:stopWithTask="false"\n            android:foregroundServiceType="microphone"',
+            1
+        )
 
     queries_block = """
     <queries>

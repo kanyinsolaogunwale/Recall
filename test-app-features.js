@@ -1075,6 +1075,27 @@ if (!appJs.includes('function openCycleSheet(') || !appJs.includes('data-action=
 if (!preparePy.includes('bringAppForward') || !preparePy.includes('recall_wake_launch_v2')) {
   throw new Error('Wake phrase should bring Myngian to the foreground');
 }
+if (!preparePy.includes('onTaskRemoved') || !preparePy.includes('stopWithTask') || !preparePy.includes('resumeAfterActivityGone')) {
+  throw new Error('Voice wake should keep listening after the app is closed or swiped away');
+}
+if (!preparePy.includes('recall_voice_wake') || !preparePy.includes('ensureRunning')) {
+  throw new Error('Voice wake enabled state should persist and restart the microphone service');
+}
+if (preparePy.includes('isVoiceWakePending()) resumeIfEnabled()')) {
+  throw new Error('Wake listening should resume after a successful open even if the activity never returns');
+}
+if (!preparePy.includes('if (isEnabled(this)) resumeIfEnabled()')) {
+  throw new Error('A successful wake should resume listening after a short pause');
+}
+if (!preparePy.includes('SpeechRecognizer.isRecognitionAvailable(this)')) {
+  throw new Error('Wake listening should keep retrying when recognition is unavailable');
+}
+if (!appJs.includes('function restoreVoiceWakeListening') || !appJs.includes('restoreVoiceWakeListening()')) {
+  throw new Error('Opening the app should restore Hey Myngian listening when voice wake is enabled');
+}
+if (/appStateChange[\s\S]{0,280}pauseVoiceWake/.test(appJs) || /visibilityState !== 'visible'[\s\S]{0,180}pauseVoiceWake/.test(appJs)) {
+  throw new Error('Backgrounding the app should not pause or stop Hey Myngian listening');
+}
 if (!appJs.includes('acknowledgeAfterAlarm') || !preparePy.includes('speakAlarmInner')) {
   throw new Error('Due-screen actions should speak after the alarm stops, and speech should stay guarded');
 }

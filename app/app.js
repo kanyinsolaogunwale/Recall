@@ -9011,6 +9011,7 @@ try {
   applyAppearance();
   speech.initNative();
   syncAllNativeReminders();
+  restoreVoiceWakeListening();
   refreshNativePermissions();
   if (state.activeId) {
     const savedActive = find(state.activeId);
@@ -9051,6 +9052,17 @@ function startSplash() {
       warmPackedVoice(state.settings.personality || 'warm');
     }, 280);
   }, hold);
+}
+
+function restoreVoiceWakeListening() {
+  const alarmPlugin = window.Capacitor?.Plugins?.RecallAlarm;
+  if (!alarmPlugin || !state.settings?.perms?.voiceWake) return;
+  if (typeof alarmPlugin.setVoiceWakeEnabled === 'function') {
+    alarmPlugin.setVoiceWakeEnabled({ enabled: true }).catch(() => {});
+  }
+  if (!dictation) {
+    try { alarmPlugin.resumeVoiceWake?.().catch(() => {}); } catch (e) {}
+  }
 }
 
 function openWakeVoiceCapture() {
@@ -9167,6 +9179,7 @@ setTimeout(() => { maybeAskPermissions(); }, 1900);
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
   tick();
+  restoreVoiceWakeListening();
   refreshNativePermissions();
   warmPackedVoice(state.settings.personality || 'warm');
   if (!active && !document.querySelector('#overlays > *')) render();
@@ -9176,6 +9189,7 @@ if (window.Capacitor?.Plugins?.App?.addListener) {
     window.Capacitor.Plugins.App.addListener('appStateChange', ({ isActive }) => {
       if (isActive) {
         handleSystemThemeChange();
+        restoreVoiceWakeListening();
         refreshNativePermissions();
         tick();
         if (!active && !document.querySelector('#overlays > *')) render();
