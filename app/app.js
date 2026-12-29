@@ -9,7 +9,7 @@ const WAKE_OPEN = 'Open ' + APP_NAME;
 
 /* ---------- icons ---------- */
 /* I.* comes from reicon-icons.js, real Reicon artwork (https://reicon.dev, MIT).
-   Empty states and onboarding use original flat illustrations with ink outlines. */
+   Empty states use the searching GIF. Onboarding value screens use illustrated scenes. */
 const ILL = {
   ink: '#241C19',
   clay: '#C4624E',
@@ -33,82 +33,9 @@ const IL = {
 IL.binoculars = IL.seeker;
 IL.vault = emptySearchArt('empty-vault');
 IL.onboard = [
-  `<svg class="onboard-ill" width="280" height="210" viewBox="0 0 280 210" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <ellipse cx="140" cy="198" rx="104" ry="8" fill="${ILL.blush}"/>
-    <path d="M18 192h244" ${illStroke}/>
-    <circle cx="44" cy="48" r="17" fill="${ILL.ochre}" ${illStroke}/>
-    <path d="M214 30c18-10 40 2 40 20 0 14-12 24-26 22" fill="${ILL.sage}" ${illStroke}/>
-    <path d="M78 124h24v58H70c0-20 2-40 8-58z" fill="${ILL.deep}" ${illStroke}/>
-    <path d="M106 124h26l8 58h-32z" fill="${ILL.ink}" ${illStroke}/>
-    <path d="M62 180h38c5 0 8 3 8 8v2H58c0-6 2-10 4-10z" fill="${ILL.clay}" ${illStroke}/>
-    <path d="M108 180h42c6 0 10 3 10 8v2h-54c0-6 1-10 2-10z" fill="${ILL.clay}" ${illStroke}/>
-    <path d="M66 82c-4-8 2-16 12-16h40c12 0 22 8 22 20v42H70c-6 0-10-6-8-14z" fill="${ILL.clay}" ${illStroke}/>
-    <path d="M66 90c-14 10-18 28-12 44" stroke="${ILL.skin}" stroke-width="12" stroke-linecap="round"/>
-    <circle cx="54" cy="136" r="7" fill="${ILL.skin}" ${illStroke}/>
-    <path d="M140 94c16-8 24-22 22-38" stroke="${ILL.skin}" stroke-width="12" stroke-linecap="round"/>
-    <path d="M154 28h26v44h-26z" fill="${ILL.ink}" ${illStroke}/>
-    <path d="M159 34h16v28h-16z" fill="${ILL.cream}"/>
-    <circle cx="167" cy="58" r="2" fill="${ILL.clay}"/>
-    <circle cx="160" cy="68" r="8" fill="${ILL.skin}" ${illStroke}/>
-    <circle cx="104" cy="50" r="26" fill="${ILL.skin}" ${illStroke}/>
-    <path d="M80 48c2-20 16-32 30-30 14 2 24 16 24 30-8-6-18-6-26-2-9 3-18 4-28 2z" fill="${ILL.ink}"/>
-    <circle cx="94" cy="52" r="2.4" fill="${ILL.ink}"/>
-    <circle cx="114" cy="52" r="2.4" fill="${ILL.ink}"/>
-    <path d="M96 64c5 4 12 4 17 0" ${illStroke}/>
-    <path d="M186 78c10 2 16 10 16 20" stroke="${ILL.clay}" stroke-width="3.4" stroke-linecap="round"/>
-    <path d="M194 64c16 2 28 14 28 30" stroke="${ILL.clay}" stroke-width="3.4" stroke-linecap="round"/>
-    <path d="M206 92h50v78h-50z" fill="${ILL.cream}" ${illStroke}/>
-    <path d="M218 112h28M218 128h28M218 144h18" stroke="${ILL.clay}" stroke-width="3.4" stroke-linecap="round"/>
-  </svg>`,
-  `<svg class="onboard-ill" width="280" height="210" viewBox="0 0 280 210" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <ellipse cx="140" cy="198" rx="104" ry="8" fill="${ILL.blush}"/>
-    <path d="M18 192h244" ${illStroke}/>
-    <circle cx="228" cy="52" r="26" fill="${ILL.cream}" ${illStroke}/>
-    <path d="M228 38v16l12 8" ${illStroke}/>
-    <path d="M36 70c-12 18-6 42 12 54" stroke="${ILL.ochre}" stroke-width="12" stroke-linecap="round"/>
-    <path d="M78 128h24v54H70c0-18 2-36 8-54z" fill="${ILL.ink}" ${illStroke}/>
-    <path d="M106 128h26l8 54h-32z" fill="${ILL.deep}" ${illStroke}/>
-    <path d="M62 180h38c5 0 8 3 8 8v2H58c0-6 2-10 4-10z" fill="${ILL.clay}" ${illStroke}/>
-    <path d="M108 180h42c6 0 10 3 10 8v2h-54c0-6 1-10 2-10z" fill="${ILL.clay}" ${illStroke}/>
-    <path d="M66 86c-4-8 2-16 12-16h38c12 0 22 8 22 20v42H70c-6 0-10-6-8-14z" fill="${ILL.sage}" ${illStroke}/>
-    <path d="M66 94c-14 10-16 28-10 42" stroke="${ILL.skin}" stroke-width="12" stroke-linecap="round"/>
-    <circle cx="56" cy="138" r="7" fill="${ILL.skin}" ${illStroke}/>
-    <path d="M138 98c18 4 30 14 36 28" stroke="${ILL.skin}" stroke-width="12" stroke-linecap="round"/>
-    <circle cx="176" cy="128" r="8" fill="${ILL.skin}" ${illStroke}/>
-    <circle cx="102" cy="52" r="25" fill="${ILL.skin}" ${illStroke}/>
-    <path d="M79 50c2-18 15-30 30-28 14 2 23 15 23 28-8-5-17-5-25-2-9 3-18 3-28 2z" fill="${ILL.ink}"/>
-    <circle cx="92" cy="54" r="2.4" fill="${ILL.ink}"/>
-    <circle cx="112" cy="54" r="2.4" fill="${ILL.ink}"/>
-    <path d="M94 66c5 4 12 4 17 0" ${illStroke}/>
-    <path d="M148 108c-10 4-14 14-12 24" stroke="${ILL.clay}" stroke-width="3.4" stroke-linecap="round"/>
-    <path d="M140 96c-14 6-20 20-18 34" stroke="${ILL.clay}" stroke-width="3.4" stroke-linecap="round"/>
-    <path d="M176 104h72v58h-72z" fill="${ILL.clay}" ${illStroke}/>
-    <path d="M190 122h44M190 138h30" stroke="${ILL.cream}" stroke-width="3.4" stroke-linecap="round"/>
-  </svg>`,
-  `<svg class="onboard-ill" width="280" height="210" viewBox="0 0 280 210" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <ellipse cx="140" cy="198" rx="104" ry="8" fill="${ILL.blush}"/>
-    <path d="M18 192h244" ${illStroke}/>
-    <path d="M196 42c16-8 34 2 34 16" stroke="${ILL.sage}" stroke-width="12" stroke-linecap="round"/>
-    <path d="M178 78h78v92h-78z" fill="${ILL.cream}" ${illStroke}/>
-    <path d="M190 94h22v22h-22zM220 94h22v22h-22zM190 124h22v22h-22zM220 124h22v22h-22z" fill="${ILL.blush}" ${illStroke}/>
-    <path d="M194 103l6 6 10-12" stroke="${ILL.clay}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M52 126h24v56H44c0-20 2-38 8-56z" fill="${ILL.deep}" ${illStroke}/>
-    <path d="M80 126h26l8 56H82z" fill="${ILL.ink}" ${illStroke}/>
-    <path d="M36 180h38c5 0 8 3 8 8v2H32c0-6 2-10 4-10z" fill="${ILL.clay}" ${illStroke}/>
-    <path d="M82 180h42c6 0 10 3 10 8v2H80c0-6 1-10 2-10z" fill="${ILL.clay}" ${illStroke}/>
-    <path d="M42 84c-4-8 2-16 12-16h38c12 0 22 8 22 20v42H46c-6 0-10-6-8-14z" fill="${ILL.clay}" ${illStroke}/>
-    <path d="M42 92c-14 10-16 28-10 42" stroke="${ILL.skin}" stroke-width="12" stroke-linecap="round"/>
-    <circle cx="32" cy="136" r="7" fill="${ILL.skin}" ${illStroke}/>
-    <path d="M114 100c16 2 26 8 32 20" stroke="${ILL.skin}" stroke-width="12" stroke-linecap="round"/>
-    <circle cx="148" cy="122" r="8" fill="${ILL.skin}" ${illStroke}/>
-    <circle cx="78" cy="52" r="25" fill="${ILL.skin}" ${illStroke}/>
-    <path d="M55 50c2-18 14-30 28-28 13 2 22 14 22 28-8-5-16-5-24-2-8 3-16 3-26 2z" fill="${ILL.ink}"/>
-    <circle cx="68" cy="54" r="2.3" fill="${ILL.ink}"/>
-    <circle cx="86" cy="54" r="2.3" fill="${ILL.ink}"/>
-    <path d="M70 66c4 3 11 3 15 0" ${illStroke}/>
-    <path d="M132 100h46v34h-46z" fill="${ILL.ochre}" ${illStroke}/>
-    <path d="M140 112h26M140 122h16" stroke="${ILL.ink}" stroke-width="3" stroke-linecap="round"/>
-  </svg>`,
+  `<span class="onboard-art" aria-hidden="true"><img class="art-light" src="icons/onboard-1-light.png" alt=""><img class="art-dark" src="icons/onboard-1-dark.png" alt=""></span>`,
+  `<span class="onboard-art" aria-hidden="true"><img class="art-light" src="icons/onboard-2-light.png" alt=""><img class="art-dark" src="icons/onboard-2-dark.png" alt=""></span>`,
+  `<span class="onboard-art" aria-hidden="true"><img class="art-light" src="icons/onboard-3-light.png" alt=""><img class="art-dark" src="icons/onboard-3-dark.png" alt=""></span>`,
   `<svg class="onboard-ill" width="280" height="210" viewBox="0 0 280 210" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <ellipse cx="140" cy="198" rx="104" ry="8" fill="${ILL.blush}"/>
     <path d="M18 192h244" ${illStroke}/>
@@ -565,6 +492,8 @@ const UI_STRINGS = {
     onboardNamePlaceholder: 'Type your name',
     onboardNameNeeded: 'Add your name to continue.',
     onboardLangLabel: 'Language',
+    onboardLangTitle: 'Choose your language',
+    onboardLangBody: 'Myngian will use this language on this phone.',
     onboardAccountTitle: 'Keep this on your phone',
     onboardAccountBody: 'You can save an email on this phone, or continue without an account. Reminders stay here either way.',
     onboardSignUp: 'Create account',
@@ -865,6 +794,8 @@ const UI_STRINGS = {
     onboardNamePlaceholder: 'Escribe tu nombre',
     onboardNameNeeded: 'Añade tu nombre para continuar.',
     onboardLangLabel: 'Idioma',
+    onboardLangTitle: 'Elige tu idioma',
+    onboardLangBody: 'Myngian usará este idioma en este teléfono.',
     onboardAccountTitle: 'Guárdalo en tu teléfono',
     onboardAccountBody: 'Puedes guardar un correo en este teléfono o seguir sin una cuenta. Los recordatorios se quedan aquí de todos modos.',
     onboardSignUp: 'Crear cuenta',
@@ -1134,6 +1065,8 @@ const UI_STRINGS = {
     onboardNamePlaceholder: 'Écrivez votre nom',
     onboardNameNeeded: 'Ajoutez votre nom pour continuer.',
     onboardLangLabel: 'Langue',
+    onboardLangTitle: 'Choisissez votre langue',
+    onboardLangBody: 'Myngian utilisera cette langue sur ce téléphone.',
     onboardAccountTitle: 'Gardez ceci sur votre téléphone',
     onboardAccountBody: 'Vous pouvez enregistrer un e-mail sur ce téléphone, ou continuer sans compte. Les rappels restent ici dans les deux cas.',
     onboardSignUp: 'Créer un compte',
@@ -1403,6 +1336,8 @@ const UI_STRINGS = {
     onboardNamePlaceholder: 'Schreib deinen Namen',
     onboardNameNeeded: 'Füge deinen Namen hinzu, um weiterzugehen.',
     onboardLangLabel: 'Sprache',
+    onboardLangTitle: 'Wähle deine Sprache',
+    onboardLangBody: 'Myngian verwendet diese Sprache auf diesem Telefon.',
     onboardAccountTitle: 'Behalte das auf deinem Telefon',
     onboardAccountBody: 'Du kannst eine E-Mail auf diesem Telefon speichern oder ohne Konto weitergehen. Erinnerungen bleiben so oder so hier.',
     onboardSignUp: 'Konto erstellen',
@@ -1672,6 +1607,8 @@ const UI_STRINGS = {
     onboardNamePlaceholder: 'Digite seu nome',
     onboardNameNeeded: 'Adicione seu nome para continuar.',
     onboardLangLabel: 'Idioma',
+    onboardLangTitle: 'Escolha seu idioma',
+    onboardLangBody: 'O Myngian usará este idioma neste telefone.',
     onboardAccountTitle: 'Guarde isto no seu telefone',
     onboardAccountBody: 'Você pode salvar um e-mail neste telefone ou continuar sem uma conta. Os lembretes ficam aqui de qualquer forma.',
     onboardSignUp: 'Criar conta',
@@ -1956,6 +1893,8 @@ const UI_STRINGS = {
     onboardNamePlaceholder: "Tẹ orúkọ rẹ",
     onboardNameNeeded: "Fi orúkọ rẹ kun un kí o tó tẹ̀síwájú.",
     onboardLangLabel: "Èdè",
+    onboardLangTitle: "Yan èdè rẹ",
+    onboardLangBody: "Myngian yóò lo èdè yìí lórí fóònù yìí.",
     onboardAccountTitle: "Pa èyí mọ́ lórí fóònù rẹ",
     onboardAccountBody: "O lè fi ímeèlì pamọ́ lórí fóònù yìí, tàbí tẹ̀síwájú láìsí àkáǹtì. Ìrántí yóò wà níbí lọ́nà méjèèjì.",
     onboardSignUp: "Ṣẹ̀dá àkáǹtì",
@@ -2256,6 +2195,8 @@ const UI_STRINGS = {
     onboardNamePlaceholder: "Dee aha gị",
     onboardNameNeeded: "Tinye aha gị ka ị gaa n'ihu.",
     onboardLangLabel: "Asụsụ",
+    onboardLangTitle: "Họrọ asụsụ gị",
+    onboardLangBody: "Myngian ga-eji asụsụ a n'ekwentị a.",
     onboardAccountTitle: "Debe nke a n'ekwentị gị",
     onboardAccountBody: "Ị nwere ike ichekwa email n'ekwentị a, ma ọ bụ gaa n'ihu n'enweghị akaụntụ. Ncheta ga-anọ ebe a n'ụzọ abụọ ahụ.",
     onboardSignUp: "Mepụta akaụntụ",
@@ -2556,6 +2497,8 @@ const UI_STRINGS = {
     onboardNamePlaceholder: "Rubuta sunanka",
     onboardNameNeeded: "Ƙara sunanka don ci gaba.",
     onboardLangLabel: "Harshe",
+    onboardLangTitle: "Zaɓi harshenka",
+    onboardLangBody: "Myngian zai yi amfani da wannan harshen a wannan wayar.",
     onboardAccountTitle: "Ajiye wannan a wayarka",
     onboardAccountBody: "Za ka iya ajiye imel a wannan wayar, ko ka ci gaba ba tare da asusu ba. Tunatarwa za su kasance a nan a kowane hali.",
     onboardSignUp: "Ƙirƙiri asusu",
@@ -5707,9 +5650,11 @@ function onboardHeadline(step) {
   return `${esc(lead)} <span class="onboard-accent">${esc(accent)}</span>`;
 }
 
+const ONBOARD_LAST = 5;
+
 function screenOnboarding() {
   const data = navStack[navStack.length - 1]?.data || {};
-  const step = Math.max(0, Math.min(4, Number(data.step) || 0));
+  const step = Math.max(0, Math.min(ONBOARD_LAST, Number(data.step) || 0));
   const bodies = [T('onboard1Body'), T('onboard2Body'), T('onboard3Body')];
   const dots = [0, 1, 2].map(i => `<span class="onboard-dot${i === step ? ' on' : ''}"></span>`).join('');
   const langChips = Object.keys(LANGUAGES).map(k => `<button class="chip${(state.settings.lang || 'en') === k ? ' selected' : ''}" data-action="onboard-lang" data-lang="${k}">${esc(LANGUAGES[k])}</button>`).join('');
@@ -5735,7 +5680,17 @@ function screenOnboarding() {
       <label class="onboard-field">
         <span>${esc(T('onboardNameLabel'))}</span>
         <input class="text-input" id="profileNameInput" data-action-input="profile-name" maxlength="40" autocomplete="name" placeholder="${esc(T('onboardNamePlaceholder'))}" value="${esc(profileDraft)}">
-      </label>
+      </label>`;
+    foot = `
+      <div class="onboard-actions">
+        <button class="btn ghost" data-action="onboard-back">${esc(T('onboardBack'))}</button>
+        <button class="btn primary" data-action="onboard-profile">${esc(T('onboardNext'))}</button>
+      </div>`;
+  } else if (step === 4) {
+    body = `
+      <div class="ill-plate">${IL.onboard[3]}</div>
+      <h1 class="onboard-title">${esc(T('onboardLangTitle'))}</h1>
+      <p class="onboard-copy">${esc(T('onboardLangBody'))}</p>
       <div class="onboard-lang">
         <div class="field-label">${esc(T('onboardLangLabel'))}</div>
         <div class="chip-row">${langChips}</div>
@@ -5743,7 +5698,7 @@ function screenOnboarding() {
     foot = `
       <div class="onboard-actions">
         <button class="btn ghost" data-action="onboard-back">${esc(T('onboardBack'))}</button>
-        <button class="btn primary" data-action="onboard-profile">${esc(T('onboardNext'))}</button>
+        <button class="btn primary" data-action="onboard-lang-next">${esc(T('onboardNext'))}</button>
       </div>`;
   } else {
     const mode = data.mode || accountMode;
@@ -5810,7 +5765,7 @@ function stopOnboardAuto() {
 }
 
 function goOnboardStep(next, dir) {
-  const step = Math.max(0, Math.min(4, Number(next) || 0));
+  const step = Math.max(0, Math.min(ONBOARD_LAST, Number(next) || 0));
   navStack[navStack.length - 1] = { name: 'onboarding', data: { step } };
   render(dir || 'push');
 }
@@ -5819,12 +5774,12 @@ function startOnboardAuto() {
   stopOnboardAuto();
   const cur = navStack[navStack.length - 1];
   if (!cur || cur.name !== 'onboarding') return;
-  const step = Math.max(0, Math.min(4, Number(cur.data?.step) || 0));
+  const step = Math.max(0, Math.min(ONBOARD_LAST, Number(cur.data?.step) || 0));
   if (step > 2) return;
   onboardAutoTimer = setTimeout(() => {
     const now = navStack[navStack.length - 1];
     if (!now || now.name !== 'onboarding') return;
-    const at = Math.max(0, Math.min(4, Number(now.data?.step) || 0));
+    const at = Math.max(0, Math.min(ONBOARD_LAST, Number(now.data?.step) || 0));
     if (at >= 2) return;
     goOnboardStep(at + 1, 'push');
   }, 4200);
@@ -8262,8 +8217,8 @@ screensEl.addEventListener('click', e => {
   if (active && !takeoverAllowed.includes(a)) return;
   if (a === 'onboard-next' || a === 'onboard-back') {
     const cur = navStack[navStack.length - 1];
-    const step = Math.max(0, Math.min(4, Number(cur?.data?.step) || 0));
-    const next = a === 'onboard-next' ? Math.min(4, step + 1) : Math.max(0, step - 1);
+    const step = Math.max(0, Math.min(ONBOARD_LAST, Number(cur?.data?.step) || 0));
+    const next = a === 'onboard-next' ? Math.min(ONBOARD_LAST, step + 1) : Math.max(0, step - 1);
     goOnboardStep(next, a === 'onboard-back' ? 'back' : 'push');
   }
   else if (a === 'onboard-skip') {
@@ -8284,14 +8239,18 @@ screensEl.addEventListener('click', e => {
     navStack[navStack.length - 1] = { name: 'onboarding', data: { step: 4 } };
     render('push');
   }
+  else if (a === 'onboard-lang-next') {
+    navStack[navStack.length - 1] = { name: 'onboarding', data: { step: 5 } };
+    render('push');
+  }
   else if (a === 'onboard-signup' || a === 'onboard-signin') {
     accountMode = a === 'onboard-signup' ? 'signup' : 'signin';
-    navStack[navStack.length - 1] = { name: 'onboarding', data: { step: 4, mode: accountMode } };
+    navStack[navStack.length - 1] = { name: 'onboarding', data: { step: 5, mode: accountMode } };
     render('push');
   }
   else if (a === 'onboard-account-back') {
     accountMode = '';
-    navStack[navStack.length - 1] = { name: 'onboarding', data: { step: 4 } };
+    navStack[navStack.length - 1] = { name: 'onboarding', data: { step: 5 } };
     render('back');
   }
   else if (a === 'onboard-account-save') {

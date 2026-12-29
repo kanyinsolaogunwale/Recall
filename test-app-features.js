@@ -221,6 +221,29 @@ if (!appJs.includes('function screenProfile(') || !appJs.includes("a === 'onboar
 if (!appJs.includes('function bindOnboardSwipe(') || !appJs.includes('startOnboardAuto') || !appJs.includes('onboard-accent')) {
   throw new Error('Onboarding slides should auto-advance and allow swiping');
 }
+['onboard-1-light.png', 'onboard-1-dark.png', 'onboard-2-light.png', 'onboard-2-dark.png', 'onboard-3-light.png', 'onboard-3-dark.png'].forEach(name => {
+  if (!fs.existsSync(path.join('app/icons', name)) || !appJs.includes(name)) {
+    throw new Error(`Onboarding art ${name} is missing`);
+  }
+});
+if (!appJs.includes('onboard-art') || !fs.readFileSync('app/app.css', 'utf8').includes('html[data-theme="dark"] .onboard-art .art-light{display:none;}')) {
+  throw new Error('Onboarding art should switch between light and dark illustrations');
+}
+const onboardScreen = appJs.match(/function screenOnboarding\(\) \{([\s\S]*?)\nfunction screenProfile/);
+if (!onboardScreen) {
+  throw new Error('Onboarding screen function is missing');
+}
+const nameStep = onboardScreen[1].match(/else if \(step === 3\) \{([\s\S]*?)\} else if \(step === 4\)/);
+const langStep = onboardScreen[1].match(/else if \(step === 4\) \{([\s\S]*?)\} else \{/);
+if (!nameStep || !nameStep[1].includes('profileNameInput') || nameStep[1].includes('onboard-lang') || nameStep[1].includes('langChips')) {
+  throw new Error('Onboarding name step should ask only for the name');
+}
+if (!langStep || !langStep[1].includes('langChips') || langStep[1].includes('profileNameInput')) {
+  throw new Error('Onboarding language step should ask only for the language');
+}
+if (!appJs.includes("a === 'onboard-lang-next'") || !appJs.includes('data: { step: 4 }') || !appJs.includes('data: { step: 5 }')) {
+  throw new Error('Continuing from the name step should open the language step, then the account step');
+}
 const indexHtml = fs.readFileSync('app/index.html', 'utf8');
 if (indexHtml.includes('splash-name') || indexHtml.includes('splash-line') || !indexHtml.includes('width="120"')) {
   throw new Error('Splash should show only a larger logo');
