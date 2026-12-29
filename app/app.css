@@ -260,10 +260,7 @@ html[data-font="system"] .detail-head h1{
 }
 .empty-state .empty-ic .empty-ill,
 .onboard-ill{width:min(280px, 78vw);height:auto;display:block;}
-.empty-search img{width:100%;height:auto;display:block;}
-.empty-search .art-dark{display:none;}
-html[data-theme="dark"] .empty-search .art-light{display:none;}
-html[data-theme="dark"] .empty-search .art-dark{display:block;}
+.empty-search img{width:100%;height:auto;display:block;border:0;background:transparent;}
 .empty-search{
   transform-origin:50% 96%;
   animation:emptyBalance 4.6s ease-in-out infinite;

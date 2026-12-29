@@ -22,7 +22,7 @@ const ILL = {
   paper: '#F7F1EA'
 };
 const illStroke = `stroke="${ILL.ink}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"`;
-const emptySearchArt = kind => `<span class="empty-ill empty-search ${kind}" aria-hidden="true"><img class="art-light" src="icons/empty-search.png?v=43" alt=""><img class="art-dark" src="icons/empty-search-dark.png?v=43" alt=""></span>`;
+const emptySearchArt = kind => `<span class="empty-ill empty-search ${kind}" aria-hidden="true"><img src="icons/empty-search.gif?v=46" alt=""></span>`;
 const IL = {
   seeker: emptySearchArt('empty-seeker'),
   binoculars: '',
@@ -5273,6 +5273,7 @@ function applyNlpSchedule(parsed, shouldRender = true) {
 }
 
 let vaultDraft = '';
+let vaultComposerOpen = false;
 
 function saveThoughtToVault(rawText) {
   const clean = String(rawText || vaultDraft || '').trim();
@@ -5283,6 +5284,7 @@ function saveThoughtToVault(rawText) {
   if (!Array.isArray(state.thoughts)) state.thoughts = [];
   state.thoughts.unshift({ id: uid(), text: clean, created: Date.now() });
   vaultDraft = '';
+  vaultComposerOpen = false;
   save();
   const cur = navStack[navStack.length - 1];
   if (!cur || cur.name !== 'vault') {
@@ -5328,6 +5330,7 @@ function scheduleThoughtWithAI(id) {
 function deleteThought(id) {
   if (!Array.isArray(state.thoughts)) return;
   state.thoughts = state.thoughts.filter(x => String(x.id) !== String(id));
+  if (!state.thoughts.length) vaultComposerOpen = false;
   save();
   render();
   toast('Thought removed.');
@@ -5893,16 +5896,21 @@ function screenVault() {
       </div>
     </div>`).join('');
   const empty = !thoughts.length;
-  const composer = empty ? '' : `
+  const showComposer = !empty || vaultComposerOpen;
+  const composer = showComposer ? `
       <div class="vault-composer">
         <input class="text-input" id="vaultInput" data-action-input="vault-thought" placeholder="${esc(T('vaultPlaceholder'))}" value="${esc(vaultDraft)}" enterkeyhint="done" autocapitalize="sentences" autocomplete="off">
         <button class="btn primary" data-action="save-vault-thought">${esc(T('saveThought'))}</button>
-      </div>`;
+      </div>` : '';
+  const emptyAction = empty && !vaultComposerOpen
+    ? `<button class="btn primary empty-btn" data-action="open-vault-composer">${IL.plus(16)}<span>${esc(T('saveThoughtOption') || 'Save a thought')}</span></button>`
+    : '';
   const body = empty
     ? `<div class="empty-state vault-empty">
             <span class="empty-ic">${IL.vault}</span>
         <div class="big">${esc(T('vaultEmpty') || 'Nothing saved here yet.')}</div>
         <div class="small">${esc(T('vaultHint') || 'Keep a thought here until you are ready for it.')}</div>
+        ${emptyAction}
       </div>`
     : `<div class="thought-vault-section">${items}</div>`;
   return { label: 'vault', html: `
@@ -8312,6 +8320,11 @@ screensEl.addEventListener('click', e => {
     creating = blankCreating();
     nlpSuggestion = null;
     go('create');
+  }
+  else if (a === 'open-vault-composer') {
+    vaultComposerOpen = true;
+    render();
+    setTimeout(() => document.getElementById('vaultInput')?.focus(), 40);
   }
   else if (a === 'open-focus') openFocusSheet();
   else if (a === 'go-settings') go('settings');

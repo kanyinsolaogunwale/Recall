@@ -225,15 +225,15 @@ const indexHtml = fs.readFileSync('app/index.html', 'utf8');
 if (indexHtml.includes('splash-name') || indexHtml.includes('splash-line') || !indexHtml.includes('width="120"')) {
   throw new Error('Splash should show only a larger logo');
 }
-if (!fs.existsSync('app/icons/empty-search.png') || !fs.existsSync('app/icons/empty-search-dark.png') || !appJs.includes('empty-search-dark.png') || !appJs.includes('art-light') || !appJs.includes('art-dark')) {
-  throw new Error('Light and dark empty illustrations are missing');
+if (!fs.existsSync('app/icons/empty-search.gif') || !appJs.includes('empty-search.gif') || appJs.includes('empty-search.png') || appJs.includes('empty-search-dark.png')) {
+  throw new Error('Empty screens should use the searching GIF');
 }
 if (!currentAppCssCheckThemeArt()) {
-  throw new Error('Empty illustration does not switch between the light and dark artwork');
+  throw new Error('Empty illustration should show the searching GIF on light and dark screens');
 }
 function currentAppCssCheckThemeArt() {
   const css = fs.readFileSync('app/app.css', 'utf8').replace(/\r\n/g, '\n');
-  return css.includes('.empty-search .art-dark{display:none;}') && css.includes('html[data-theme="dark"] .empty-search .art-light{display:none;}') && css.includes('html[data-theme="dark"] .empty-search .art-dark{display:block;}');
+  return css.includes('.empty-search img{width:100%;height:auto;display:block;') && !css.includes('.empty-search .art-dark{display:none;}') && !css.includes('html[data-theme="dark"] .empty-search .art-light{display:none;}');
 }
 if (!currentAppCssCheck()) {
   throw new Error('Illustration plate or reduced-motion fallback missing');
@@ -877,8 +877,11 @@ if (!vaultFn.includes('IL.vault') || vaultFn.includes('I.bookmark(28)') || !vaul
 if (!vaultFn.includes('data-action="save-vault-thought"') || !vaultFn.includes('id="vaultInput"')) {
   throw new Error('Thought Vault should let the user save a thought on its own page');
 }
-if (!vaultFn.includes("empty ? ''") || vaultFn.includes('empty ? `<div class="vault-composer">')) {
-  throw new Error('Empty Thought Vault should hide the input and save button');
+if (!vaultFn.includes('vaultComposerOpen') || !vaultFn.includes('data-action="open-vault-composer"') || !vaultFn.includes("T('saveThoughtOption')") || vaultFn.includes('empty ? `<div class="vault-composer">')) {
+  throw new Error('Empty Thought Vault should hide the input until Save a thought is used');
+}
+if (!appJs.includes("a === 'open-vault-composer'")) {
+  throw new Error('Empty Thought Vault button should open the save-thought composer');
 }
 if (!appJs.includes('function confirmDeleteThought') || !appJs.includes("a === 'delete-thought'") || !appJs.includes('confirmDeleteThought(id)')) {
   throw new Error('Deleting a thought should ask first');
