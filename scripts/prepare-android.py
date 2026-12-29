@@ -29,6 +29,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         keepAliveOnBackgroundFailure();
         registerPlugin(RecallAlarmPlugin.class);
+        registerPlugin(RecallGoogleAuthPlugin.class);
         super.onCreate(savedInstanceState);
         fillScreen();
         try {
@@ -2423,6 +2424,91 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
 }
 """
 
+GOOGLE_AUTH_PLUGIN_JAVA = """package com.recall.app;
+
+import android.content.Intent;
+import androidx.activity.result.ActivityResult;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.ActivityCallback;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import com.google.android.gms.auth.api.signin.GoogleSignIn;
+import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
+import com.google.android.gms.auth.api.signin.GoogleSignInClient;
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
+import com.google.android.gms.common.api.ApiException;
+import com.google.android.gms.tasks.Task;
+
+@CapacitorPlugin(name = "RecallGoogleAuth")
+public class RecallGoogleAuthPlugin extends Plugin {
+
+    @PluginMethod
+    public void signIn(PluginCall call) {
+        String clientId = resolveWebClientId();
+        if (clientId == null || clientId.trim().isEmpty()) {
+            call.reject("Google sign-in is not configured. Missing Google Cloud web client ID, Android OAuth client for com.recall.app, and google-services.json.");
+            return;
+        }
+        GoogleSignInOptions.Builder builder = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+            .requestEmail()
+            .requestProfile()
+            .requestIdToken(clientId.trim());
+        GoogleSignInClient client = GoogleSignIn.getClient(getActivity(), builder.build());
+        Intent intent = client.getSignInIntent();
+        startActivityForResult(call, intent, "handleSignInResult");
+    }
+
+    @ActivityCallback
+    private void handleSignInResult(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        Intent data = result != null ? result.getData() : null;
+        if (data == null) {
+            call.reject("Google sign-in was canceled.");
+            return;
+        }
+        Task<GoogleSignInAccount> task = GoogleSignIn.getSignedInAccountFromIntent(data);
+        try {
+            GoogleSignInAccount account = task.getResult(ApiException.class);
+            if (account == null || account.getEmail() == null || account.getEmail().trim().isEmpty()) {
+                call.reject("Google sign-in did not return an email.");
+                return;
+            }
+            JSObject ret = new JSObject();
+            ret.put("email", account.getEmail());
+            ret.put("displayName", account.getDisplayName() != null ? account.getDisplayName() : "");
+            ret.put("id", account.getId() != null ? account.getId() : "");
+            call.resolve(ret);
+        } catch (ApiException error) {
+            if (error.getStatusCode() == 12501) {
+                call.reject("Google sign-in was canceled.");
+            } else {
+                call.reject("Google sign-in failed (" + error.getStatusCode() + ").");
+            }
+        }
+    }
+
+    private String resolveWebClientId() {
+        try {
+            int named = getContext().getResources().getIdentifier("google_web_client_id", "string", getContext().getPackageName());
+            if (named != 0) {
+                String value = getContext().getString(named);
+                if (value != null && !value.trim().isEmpty()) return value.trim();
+            }
+        } catch (Exception ignored) {}
+        try {
+            int generated = getContext().getResources().getIdentifier("default_web_client_id", "string", getContext().getPackageName());
+            if (generated != 0) {
+                String value = getContext().getString(generated);
+                if (value != null && !value.trim().isEmpty()) return value.trim();
+            }
+        } catch (Exception ignored) {}
+        return "";
+    }
+}
+"""
+
 SHORTCUTS_XML = """<?xml version="1.0" encoding="utf-8"?>
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut
@@ -2508,6 +2594,7 @@ def write_native_java_plugins():
         'RecallNeuralTts.java': NEURAL_TTS_JAVA,
         'RecallWakeService.java': WAKE_SERVICE_JAVA,
         'RecallAlarmPlugin.java': ALARM_PLUGIN_JAVA,
+        'RecallGoogleAuthPlugin.java': GOOGLE_AUTH_PLUGIN_JAVA,
     }
     for fname, code in files.items():
         target = os.path.join(PACKAGE_PATH, fname)
@@ -2674,6 +2761,8 @@ def patch_strings():
         content = f.read()
     content = re.sub(r'<string name="app_name">[^<]*</string>', f'<string name="app_name">{APP_NAME}</string>', content, count=1)
     content = re.sub(r'<string name="title_activity_main">[^<]*</string>', f'<string name="title_activity_main">{APP_NAME}</string>', content, count=1)
+    if 'google_web_client_id' not in content:
+        content = content.replace('</resources>', '    <string name="google_web_client_id"></string>\n</resources>', 1)
     with open(strings_path, 'w', encoding='utf-8') as f:
         f.write(content)
     print(f'Patched Android strings to {APP_NAME}.')
@@ -2823,6 +2912,14 @@ def patch_gradle():
             '    implementation "org.apache.commons:commons-compress:1.26.2"\n'
         )
         content = re.sub(r'(dependencies\s*\{)', r'\1' + extra_deps, content, count=1)
+
+    if 'play-services-auth' not in content:
+        content = re.sub(
+            r'(dependencies\s*\{)',
+            r'\1\n    implementation "com.google.android.gms:play-services-auth:21.2.0"\n',
+            content,
+            count=1,
+        )
 
     if "noCompress 'onnx'" not in content:
         content = content.replace(

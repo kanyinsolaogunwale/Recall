@@ -215,8 +215,20 @@ if (!appJs.includes('IL.onboard') || !appJs.includes('function screenOnboarding(
 if (appJs.includes("name: 'Kanyinsola'") || appJs.includes('greeting()}, ${esc(st.name)}')) {
   throw new Error('Home should not greet with a name the person never entered');
 }
-if (!appJs.includes('function screenProfile(') || !appJs.includes("a === 'onboard-guest'") || !appJs.includes("a === 'onboard-profile'")) {
-  throw new Error('Onboarding should collect a local name and offer an account choice');
+if (!appJs.includes('function screenProfile(') || !appJs.includes("a === 'onboard-guest'") || !appJs.includes("a === 'onboard-profile'") || !appJs.includes("a === 'onboard-google'")) {
+  throw new Error('Onboarding should offer Google sign-in or continue without Sign In');
+}
+if (appJs.includes("data-action=\"onboard-signin\"") || appJs.includes('Continue without an account') || appJs.includes('Create account')) {
+  throw new Error('Onboarding should not keep the old Sign in or Create account actions');
+}
+if (!appJs.includes('Continue without Sign In') || !appJs.includes('Continue with Google') || !appJs.includes("profileTitle: 'Profile'")) {
+  throw new Error('Account and Profile labels were not updated');
+}
+if (!appJs.includes('function openGuestWarningSheet(') || !appJs.includes('guestWarnBody') || !appJs.includes('data-guest="cancel"')) {
+  throw new Error('Continue without Sign In should open a local-only warning with a cancel icon');
+}
+if (!appJs.includes('profileLinkGoogle') || !appJs.includes('profileLocalOnly') || !appJs.includes('googleSignedIn')) {
+  throw new Error('Profile should explain local-only data and offer linking Google later');
 }
 if (!appJs.includes('function bindOnboardSwipe(') || !appJs.includes('startOnboardAuto') || !appJs.includes('onboard-accent')) {
   throw new Error('Onboarding slides should auto-advance and allow swiping');
@@ -233,8 +245,12 @@ const onboardScreen = appJs.match(/function screenOnboarding\(\) \{([\s\S]*?)\nf
 if (!onboardScreen) {
   throw new Error('Onboarding screen function is missing');
 }
-const nameStep = onboardScreen[1].match(/else if \(step === 3\) \{([\s\S]*?)\} else if \(step === 4\)/);
-const langStep = onboardScreen[1].match(/else if \(step === 4\) \{([\s\S]*?)\} else \{/);
+const accountStep = onboardScreen[1].match(/else if \(step === 3\) \{([\s\S]*?)\} else if \(step === 4\)/);
+const nameStep = onboardScreen[1].match(/else if \(step === 4\) \{([\s\S]*?)\} else \{/);
+const langStep = onboardScreen[1].match(/\} else \{\s*body = `([\s\S]*?)onboard-lang-next/);
+if (!accountStep || !accountStep[1].includes('onboard-google') || !accountStep[1].includes('onboard-guest') || accountStep[1].includes('profileNameInput') || accountStep[1].includes('langChips')) {
+  throw new Error('After the illustration slides, onboarding should show the account choice');
+}
 if (!nameStep || !nameStep[1].includes('profileNameInput') || nameStep[1].includes('onboard-lang') || nameStep[1].includes('langChips')) {
   throw new Error('Onboarding name step should ask only for the name');
 }
@@ -242,21 +258,27 @@ if (!langStep || !langStep[1].includes('langChips') || langStep[1].includes('pro
   throw new Error('Onboarding language step should ask only for the language');
 }
 if (!appJs.includes("a === 'onboard-lang-next'") || !appJs.includes('data: { step: 4 }') || !appJs.includes('data: { step: 5 }')) {
-  throw new Error('Continuing from the name step should open the language step, then the account step');
+  throw new Error('Continue without Sign In should open the name step, then the language step');
+}
+if (onboardScreen[1].includes('brand-lockup') || onboardScreen[1].includes('brandSeal') || onboardScreen[1].includes('wordmark')) {
+  throw new Error('Onboarding screens should not show the app logo or wordmark');
+}
+if (!onboardScreen[1].includes('data-action="onboard-back"') || accountStep[1].includes('onboardBack')) {
+  throw new Error('The account screen should use a header back icon and no bottom Back button');
 }
 const indexHtml = fs.readFileSync('app/index.html', 'utf8');
 if (indexHtml.includes('splash-name') || indexHtml.includes('splash-line') || !indexHtml.includes('width="120"')) {
   throw new Error('Splash should show only a larger logo');
 }
-if (!fs.existsSync('app/icons/empty-search.gif') || !appJs.includes('empty-search.gif') || appJs.includes('empty-search.png') || appJs.includes('empty-search-dark.png')) {
-  throw new Error('Empty screens should use the searching GIF');
+if (!fs.existsSync('app/icons/empty-search.png') || !fs.existsSync('app/icons/empty-search-dark.png') || !appJs.includes('empty-search.png') || !appJs.includes('empty-search-dark.png') || appJs.includes('empty-search.gif')) {
+  throw new Error('Empty screens should use the light and dark searching illustrations');
 }
 if (!currentAppCssCheckThemeArt()) {
-  throw new Error('Empty illustration should show the searching GIF on light and dark screens');
+  throw new Error('Empty illustration should switch between light and dark searching art');
 }
 function currentAppCssCheckThemeArt() {
   const css = fs.readFileSync('app/app.css', 'utf8').replace(/\r\n/g, '\n');
-  return css.includes('.empty-search img{width:100%;height:auto;display:block;') && !css.includes('.empty-search .art-dark{display:none;}') && !css.includes('html[data-theme="dark"] .empty-search .art-light{display:none;}');
+  return css.includes('.empty-search img{width:100%;height:auto;display:block;') && css.includes('.empty-search .art-dark{display:none;}') && css.includes('html[data-theme="dark"] .empty-search .art-light{display:none;}');
 }
 if (!currentAppCssCheck()) {
   throw new Error('Illustration plate or reduced-motion fallback missing');

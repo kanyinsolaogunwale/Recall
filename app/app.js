@@ -9,7 +9,7 @@ const WAKE_OPEN = 'Open ' + APP_NAME;
 
 /* ---------- icons ---------- */
 /* I.* comes from reicon-icons.js, real Reicon artwork (https://reicon.dev, MIT).
-   Empty states use the searching GIF. Onboarding value screens use illustrated scenes. */
+   Empty states use the light and dark searching illustrations. Onboarding value screens use illustrated scenes. */
 const ILL = {
   ink: '#241C19',
   clay: '#C4624E',
@@ -22,7 +22,7 @@ const ILL = {
   paper: '#F7F1EA'
 };
 const illStroke = `stroke="${ILL.ink}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"`;
-const emptySearchArt = kind => `<span class="empty-ill empty-search ${kind}" aria-hidden="true"><img src="icons/empty-search.gif?v=46" alt=""></span>`;
+const emptySearchArt = kind => `<span class="empty-ill empty-search ${kind}" aria-hidden="true"><img class="art-light" src="icons/empty-search.png?v=48" alt=""><img class="art-dark" src="icons/empty-search-dark.png?v=48" alt=""></span>`;
 const IL = {
   seeker: emptySearchArt('empty-seeker'),
   binoculars: '',
@@ -142,7 +142,7 @@ const RANGES = { 'In 30 minutes': 30 * 6e4, 'In 1 hour': 60 * 6e4 };
 
 /* ---------- state ---------- */
 const defaults = () => ({
-  settings: { name: '', nameChosen: false, accountEmail: '', voice: true, personality: 'warm', lang: 'en', pace: 'normal', theme: 'system', themeExplicit: false, fontStyle: 'default', fontStep: 1, defaultTiming: 'At the time', headsUpMinutes: 15, deleteAfterRing: false, notifications: false, seenBanner: false, seenPermissionPrompt: false, seenOnboarding: false },
+  settings: { name: '', nameChosen: false, accountEmail: '', googleSignedIn: false, voice: true, personality: 'warm', lang: 'en', pace: 'normal', theme: 'system', themeExplicit: false, fontStyle: 'default', fontStep: 1, defaultTiming: 'At the time', headsUpMinutes: 15, deleteAfterRing: false, notifications: false, seenBanner: false, seenPermissionPrompt: false, seenOnboarding: false },
   reminders: [],
   thoughts: [],
   log: [],
@@ -176,6 +176,7 @@ if (state.settings.nameChosen !== true && String(state.settings.name || '').trim
 }
 if (typeof state.settings.name !== 'string') state.settings.name = '';
 if (typeof state.settings.accountEmail !== 'string') state.settings.accountEmail = '';
+if (state.settings.googleSignedIn !== true) state.settings.googleSignedIn = false;
 if (![0, 10, 15, 20, 30].includes(Number(state.settings.headsUpMinutes))) state.settings.headsUpMinutes = 15;
 {
   const savedStep = Number(state.settings.fontStep);
@@ -495,16 +496,25 @@ const UI_STRINGS = {
     onboardLangTitle: 'Choose your language',
     onboardLangBody: 'Myngian will use this language on this phone.',
     onboardAccountTitle: 'Keep this on your phone',
-    onboardAccountBody: 'You can save an email on this phone, or continue without an account. Reminders stay here either way.',
-    onboardSignUp: 'Create account',
+    onboardAccountBody: 'Continue with Google, or keep everything on this phone. Reminders stay here either way.',
+    onboardSignUp: 'Continue with Google',
     onboardSignIn: 'Sign in',
-    onboardGuest: 'Continue without an account',
+    onboardGuest: 'Continue without Sign In',
     onboardEmailLabel: 'Email',
     onboardEmailPlaceholder: 'you@email.com',
     onboardEmailNeeded: 'Add an email to continue.',
     onboardAccountSave: 'Save and continue',
-    profileTitle: 'Your name',
-    profileSave: 'Save name',
+    guestWarnTitle: 'Keep this on your phone?',
+    guestWarnBody: 'Without signing in, your reminders and thoughts are stored only on this phone. If you lose the phone or uninstall the app, you can lose that data.',
+    guestWarnContinue: 'Continue without Sign In',
+    profileTitle: 'Profile',
+    profileSave: 'Save',
+    profileLocalOnly: 'You are not signed in. Your data stays on this phone only.',
+    profileLinkGoogle: 'Link Google account',
+    profileEmailLabel: 'Email',
+    googleSignInUnavailable: 'Google sign-in is not set up on this build yet.',
+    googleSignInFailed: 'Google sign-in did not finish.',
+    googleSignInCanceled: 'Google sign-in was canceled.',
     deleteAfterRing: 'Remove after it rings',
     deleteAfterRingSub: 'Take a one-time reminder off the list after you finish it.',
     speakReminder: 'Speak the reminder',
@@ -797,16 +807,25 @@ const UI_STRINGS = {
     onboardLangTitle: 'Elige tu idioma',
     onboardLangBody: 'Myngian usará este idioma en este teléfono.',
     onboardAccountTitle: 'Guárdalo en tu teléfono',
-    onboardAccountBody: 'Puedes guardar un correo en este teléfono o seguir sin una cuenta. Los recordatorios se quedan aquí de todos modos.',
-    onboardSignUp: 'Crear cuenta',
+    onboardAccountBody: 'Sigue con Google o guarda todo en este teléfono. Los recordatorios se quedan aquí de todos modos.',
+    onboardSignUp: 'Continuar con Google',
     onboardSignIn: 'Iniciar sesión',
-    onboardGuest: 'Seguir sin una cuenta',
+    onboardGuest: 'Continuar sin iniciar sesión',
     onboardEmailLabel: 'Correo',
     onboardEmailPlaceholder: 'tu@correo.com',
     onboardEmailNeeded: 'Añade un correo para continuar.',
     onboardAccountSave: 'Guardar y seguir',
-    profileTitle: 'Tu nombre',
-    profileSave: 'Guardar nombre',
+    guestWarnTitle: '¿Guardarlo en este teléfono?',
+    guestWarnBody: 'Sin iniciar sesión, tus recordatorios y pensamientos se guardan solo en este teléfono. Si pierdes el teléfono o desinstalas la app, puedes perder esos datos.',
+    guestWarnContinue: 'Continuar sin iniciar sesión',
+    profileTitle: 'Perfil',
+    profileSave: 'Guardar',
+    profileLocalOnly: 'No has iniciado sesión. Tus datos se quedan solo en este teléfono.',
+    profileLinkGoogle: 'Vincular cuenta de Google',
+    profileEmailLabel: 'Correo',
+    googleSignInUnavailable: 'El inicio de sesión con Google aún no está configurado en esta versión.',
+    googleSignInFailed: 'El inicio de sesión con Google no terminó.',
+    googleSignInCanceled: 'Se canceló el inicio de sesión con Google.',
     addReminder: 'Añadir recordatorio',
     addReminderDesc: 'Aviso hablado en el momento exacto que lo necesitas',
     startFocus: 'Iniciar Enfoque',
@@ -1068,16 +1087,25 @@ const UI_STRINGS = {
     onboardLangTitle: 'Choisissez votre langue',
     onboardLangBody: 'Myngian utilisera cette langue sur ce téléphone.',
     onboardAccountTitle: 'Gardez ceci sur votre téléphone',
-    onboardAccountBody: 'Vous pouvez enregistrer un e-mail sur ce téléphone, ou continuer sans compte. Les rappels restent ici dans les deux cas.',
-    onboardSignUp: 'Créer un compte',
+    onboardAccountBody: 'Continuez avec Google, ou gardez tout sur ce téléphone. Les rappels restent ici dans les deux cas.',
+    onboardSignUp: 'Continuer avec Google',
     onboardSignIn: 'Se connecter',
-    onboardGuest: 'Continuer sans compte',
+    onboardGuest: 'Continuer sans se connecter',
     onboardEmailLabel: 'E-mail',
     onboardEmailPlaceholder: 'vous@email.com',
     onboardEmailNeeded: 'Ajoutez un e-mail pour continuer.',
     onboardAccountSave: 'Enregistrer et continuer',
-    profileTitle: 'Votre nom',
-    profileSave: 'Enregistrer le nom',
+    guestWarnTitle: 'Garder ceci sur ce téléphone ?',
+    guestWarnBody: 'Sans connexion, vos rappels et pensées sont enregistrés uniquement sur ce téléphone. Si vous perdez le téléphone ou désinstallez l\'app, vous pouvez perdre ces données.',
+    guestWarnContinue: 'Continuer sans se connecter',
+    profileTitle: 'Profil',
+    profileSave: 'Enregistrer',
+    profileLocalOnly: 'Vous n\'êtes pas connecté. Vos données restent uniquement sur ce téléphone.',
+    profileLinkGoogle: 'Lier un compte Google',
+    profileEmailLabel: 'E-mail',
+    googleSignInUnavailable: 'La connexion Google n\'est pas encore configurée sur cette version.',
+    googleSignInFailed: 'La connexion Google n\'a pas abouti.',
+    googleSignInCanceled: 'La connexion Google a été annulée.',
     addReminder: 'Ajouter un rappel',
     addReminderDesc: 'Rappel vocal au moment précis où vous en avez besoin',
     startFocus: 'Démarrer Concentration',
@@ -1339,16 +1367,25 @@ const UI_STRINGS = {
     onboardLangTitle: 'Wähle deine Sprache',
     onboardLangBody: 'Myngian verwendet diese Sprache auf diesem Telefon.',
     onboardAccountTitle: 'Behalte das auf deinem Telefon',
-    onboardAccountBody: 'Du kannst eine E-Mail auf diesem Telefon speichern oder ohne Konto weitergehen. Erinnerungen bleiben so oder so hier.',
-    onboardSignUp: 'Konto erstellen',
+    onboardAccountBody: 'Fahre mit Google fort oder behalte alles auf diesem Telefon. Erinnerungen bleiben so oder so hier.',
+    onboardSignUp: 'Mit Google fortfahren',
     onboardSignIn: 'Anmelden',
-    onboardGuest: 'Ohne Konto weiter',
+    onboardGuest: 'Ohne Anmeldung weiter',
     onboardEmailLabel: 'E-Mail',
     onboardEmailPlaceholder: 'du@email.com',
     onboardEmailNeeded: 'Füge eine E-Mail hinzu, um weiterzugehen.',
     onboardAccountSave: 'Speichern und weiter',
-    profileTitle: 'Dein Name',
-    profileSave: 'Namen speichern',
+    guestWarnTitle: 'Das auf diesem Telefon behalten?',
+    guestWarnBody: 'Ohne Anmeldung werden deine Erinnerungen und Gedanken nur auf diesem Telefon gespeichert. Wenn du das Telefon verlierst oder die App deinstallierst, kannst du diese Daten verlieren.',
+    guestWarnContinue: 'Ohne Anmeldung weiter',
+    profileTitle: 'Profil',
+    profileSave: 'Speichern',
+    profileLocalOnly: 'Du bist nicht angemeldet. Deine Daten bleiben nur auf diesem Telefon.',
+    profileLinkGoogle: 'Google-Konto verknüpfen',
+    profileEmailLabel: 'E-Mail',
+    googleSignInUnavailable: 'Die Google-Anmeldung ist in diesem Build noch nicht eingerichtet.',
+    googleSignInFailed: 'Die Google-Anmeldung wurde nicht abgeschlossen.',
+    googleSignInCanceled: 'Die Google-Anmeldung wurde abgebrochen.',
     addReminder: 'Erinnerung hinzufügen',
     addReminderDesc: 'Gesprochener Hinweis genau dann, wenn du ihn brauchst',
     startFocus: 'Fokus starten',
@@ -1610,16 +1647,25 @@ const UI_STRINGS = {
     onboardLangTitle: 'Escolha seu idioma',
     onboardLangBody: 'O Myngian usará este idioma neste telefone.',
     onboardAccountTitle: 'Guarde isto no seu telefone',
-    onboardAccountBody: 'Você pode salvar um e-mail neste telefone ou continuar sem uma conta. Os lembretes ficam aqui de qualquer forma.',
-    onboardSignUp: 'Criar conta',
+    onboardAccountBody: 'Continue com o Google ou guarde tudo neste telefone. Os lembretes ficam aqui de qualquer forma.',
+    onboardSignUp: 'Continuar com o Google',
     onboardSignIn: 'Entrar',
-    onboardGuest: 'Continuar sem uma conta',
+    onboardGuest: 'Continuar sem entrar',
     onboardEmailLabel: 'E-mail',
     onboardEmailPlaceholder: 'voce@email.com',
     onboardEmailNeeded: 'Adicione um e-mail para continuar.',
     onboardAccountSave: 'Salvar e continuar',
-    profileTitle: 'Seu nome',
-    profileSave: 'Salvar nome',
+    guestWarnTitle: 'Guardar isto neste telefone?',
+    guestWarnBody: 'Sem entrar, seus lembretes e pensamentos ficam só neste telefone. Se você perder o telefone ou desinstalar o app, pode perder esses dados.',
+    guestWarnContinue: 'Continuar sem entrar',
+    profileTitle: 'Perfil',
+    profileSave: 'Salvar',
+    profileLocalOnly: 'Você não entrou. Seus dados ficam só neste telefone.',
+    profileLinkGoogle: 'Vincular conta do Google',
+    profileEmailLabel: 'E-mail',
+    googleSignInUnavailable: 'O login do Google ainda não está configurado nesta versão.',
+    googleSignInFailed: 'O login do Google não foi concluído.',
+    googleSignInCanceled: 'O login do Google foi cancelado.',
     addReminder: 'Adicionar lembrete',
     addReminderDesc: 'Aviso falado no momento exato em que você precisa',
     startFocus: 'Iniciar Foco',
@@ -1896,16 +1942,25 @@ const UI_STRINGS = {
     onboardLangTitle: "Yan èdè rẹ",
     onboardLangBody: "Myngian yóò lo èdè yìí lórí fóònù yìí.",
     onboardAccountTitle: "Pa èyí mọ́ lórí fóònù rẹ",
-    onboardAccountBody: "O lè fi ímeèlì pamọ́ lórí fóònù yìí, tàbí tẹ̀síwájú láìsí àkáǹtì. Ìrántí yóò wà níbí lọ́nà méjèèjì.",
-    onboardSignUp: "Ṣẹ̀dá àkáǹtì",
+    onboardAccountBody: "Tẹ̀síwájú pẹ̀lú Google, tàbí kí o pa gbogbo rẹ̀ mọ́ lórí fóònù yìí. Ìrántí yóò wà níbí lọ́nà méjèèjì.",
+    onboardSignUp: "Tẹ̀síwájú pẹ̀lú Google",
     onboardSignIn: "Wọlé",
-    onboardGuest: "Tẹ̀síwájú láìsí àkáǹtì",
+    onboardGuest: "Tẹ̀síwájú láìsí Wíwọlé",
     onboardEmailLabel: "Ímeèlì",
     onboardEmailPlaceholder: "you@email.com",
     onboardEmailNeeded: "Fi ímeèlì kun un kí o tó tẹ̀síwájú.",
     onboardAccountSave: "Fi pamọ́ kí o sì tẹ̀síwájú",
-    profileTitle: "Orúkọ rẹ",
-    profileSave: "Fi orúkọ pamọ́",
+    guestWarnTitle: "Pa èyí mọ́ lórí fóònù yìí?",
+    guestWarnBody: "Láìsí wíwọlé, a ó pa ìrántí àti èrò rẹ mọ́ lórí fóònù yìí nìkan. Bí o bá sọ fóònù nù tàbí yọ app náà, o lè pàdánù àwọn data náà.",
+    guestWarnContinue: "Tẹ̀síwájú láìsí Wíwọlé",
+    profileTitle: "Profaili",
+    profileSave: "Fi pamọ́",
+    profileLocalOnly: "O kò tíì wọlé. Data rẹ wà lórí fóònù yìí nìkan.",
+    profileLinkGoogle: "So àkáǹtì Google pọ̀",
+    profileEmailLabel: "Ímeèlì",
+    googleSignInUnavailable: "Wíwọlé Google kò tíì ṣètò lórí ẹ̀dà yìí.",
+    googleSignInFailed: "Wíwọlé Google kò parí.",
+    googleSignInCanceled: "A fagilee wíwọlé Google.",
     deleteAfterRing: "Yọ ọ́ kúrò lẹ́yìn tí ó bá dún",
     deleteAfterRingSub: "Yọ ìrántí ẹ̀ẹ̀kan kúrò nínú àtòjọ lẹ́yìn tí o bá parí rẹ̀.",
     speakReminder: "Sọ ìrántí náà",
@@ -2198,16 +2253,25 @@ const UI_STRINGS = {
     onboardLangTitle: "Họrọ asụsụ gị",
     onboardLangBody: "Myngian ga-eji asụsụ a n'ekwentị a.",
     onboardAccountTitle: "Debe nke a n'ekwentị gị",
-    onboardAccountBody: "Ị nwere ike ichekwa email n'ekwentị a, ma ọ bụ gaa n'ihu n'enweghị akaụntụ. Ncheta ga-anọ ebe a n'ụzọ abụọ ahụ.",
-    onboardSignUp: "Mepụta akaụntụ",
+    onboardAccountBody: "Gaa n'ihu na Google, ma ọ bụ debe ihe niile n'ekwentị a. Ncheta ga-anọ ebe a n'ụzọ abụọ ahụ.",
+    onboardSignUp: "Gaa n'ihu na Google",
     onboardSignIn: "Banye",
-    onboardGuest: "Gaa n'ihu n'enweghị akaụntụ",
+    onboardGuest: "Gaa n'ihu na-enweghị nbanye",
     onboardEmailLabel: "Email",
     onboardEmailPlaceholder: "you@email.com",
     onboardEmailNeeded: "Tinye email ka ị gaa n'ihu.",
     onboardAccountSave: "Chekwaa ma gaa n'ihu",
-    profileTitle: "Aha gị",
-    profileSave: "Chekwaa aha",
+    guestWarnTitle: "Debe nke a n'ekwentị a?",
+    guestWarnBody: "Na-enweghị ịbanye, a na-echekwa ncheta na echiche gị naanị n'ekwentị a. Ọ bụrụ na ekwentị furu efu ma ọ bụ ị wepụ ngwa ahụ, ị nwere ike ịtụfu data ahụ.",
+    guestWarnContinue: "Gaa n'ihu na-enweghị nbanye",
+    profileTitle: "Profaịlụ",
+    profileSave: "Chekwaa",
+    profileLocalOnly: "Ị banyeghị. Data gị na-anọ naanị n'ekwentị a.",
+    profileLinkGoogle: "Jikọọ akaụntụ Google",
+    profileEmailLabel: "Email",
+    googleSignInUnavailable: "Ịbanye Google adịbeghị na mbipụta a.",
+    googleSignInFailed: "Ịbanye Google emechaghị.",
+    googleSignInCanceled: "A kagburu ịbanye Google.",
     deleteAfterRing: "Wepụ mgbe ọ dachara",
     deleteAfterRingSub: "Wepụ ncheta otu ugboro na ndepụta mgbe ị mechara ya.",
     speakReminder: "Kwuo ncheta ahụ",
@@ -2500,16 +2564,25 @@ const UI_STRINGS = {
     onboardLangTitle: "Zaɓi harshenka",
     onboardLangBody: "Myngian zai yi amfani da wannan harshen a wannan wayar.",
     onboardAccountTitle: "Ajiye wannan a wayarka",
-    onboardAccountBody: "Za ka iya ajiye imel a wannan wayar, ko ka ci gaba ba tare da asusu ba. Tunatarwa za su kasance a nan a kowane hali.",
-    onboardSignUp: "Ƙirƙiri asusu",
+    onboardAccountBody: "Ci gaba da Google, ko ka ajiye komai a wannan wayar. Tunatarwa za su kasance a nan a kowane hali.",
+    onboardSignUp: "Ci gaba da Google",
     onboardSignIn: "Shiga",
-    onboardGuest: "Ci gaba ba tare da asusu ba",
+    onboardGuest: "Ci gaba ba tare da shiga ba",
     onboardEmailLabel: "Imel",
     onboardEmailPlaceholder: "you@email.com",
     onboardEmailNeeded: "Ƙara imel don ci gaba.",
     onboardAccountSave: "Ajiye ka ci gaba",
-    profileTitle: "Sunanka",
-    profileSave: "Ajiye suna",
+    guestWarnTitle: "A ajiye wannan a wannan wayar?",
+    guestWarnBody: "Ba tare da shiga ba, ana ajiye tunatarwarka da tunaninka a wannan wayar kawai. Idan ka rasa wayar ko ka cire manhajar, za ka iya rasa wannan bayanan.",
+    guestWarnContinue: "Ci gaba ba tare da shiga ba",
+    profileTitle: "Bayanan martaba",
+    profileSave: "Ajiye",
+    profileLocalOnly: "Ba ka shiga ba. Bayananka suna nan a wannan wayar kawai.",
+    profileLinkGoogle: "Haɗa asusun Google",
+    profileEmailLabel: "Imel",
+    googleSignInUnavailable: "Shigar Google ba a saita shi a wannan sigar ba tukuna.",
+    googleSignInFailed: "Shigar Google bai kammala ba.",
+    googleSignInCanceled: "An soke shigar Google.",
     deleteAfterRing: "Cire bayan ya yi ƙara",
     deleteAfterRingSub: "Cire tunatarwa ta sau ɗaya daga jerin bayan ka gama ta.",
     speakReminder: "Faɗi tunatarwar",
@@ -5674,6 +5747,16 @@ function screenOnboarding() {
       </div>`;
   } else if (step === 3) {
     body = `
+      <div class="ill-plate">${IL.onboard[4]}</div>
+      <h1 class="onboard-title">${esc(T('onboardAccountTitle'))}</h1>
+      <p class="onboard-copy">${esc(T('onboardAccountBody'))}</p>`;
+    foot = `
+      <div class="onboard-choice onboard-choice-foot">
+        <button class="btn primary" data-action="onboard-google">${esc(T('onboardSignUp'))}</button>
+        <button class="btn ghost" data-action="onboard-guest">${esc(T('onboardGuest'))}</button>
+      </div>`;
+  } else if (step === 4) {
+    body = `
       <div class="ill-plate">${IL.onboard[3]}</div>
       <h1 class="onboard-title">${esc(T('onboardProfileTitle'))}</h1>
       <p class="onboard-copy">${esc(T('onboardProfileBody'))}</p>
@@ -5686,7 +5769,7 @@ function screenOnboarding() {
         <button class="btn ghost" data-action="onboard-back">${esc(T('onboardBack'))}</button>
         <button class="btn primary" data-action="onboard-profile">${esc(T('onboardNext'))}</button>
       </div>`;
-  } else if (step === 4) {
+  } else {
     body = `
       <div class="ill-plate">${IL.onboard[3]}</div>
       <h1 class="onboard-title">${esc(T('onboardLangTitle'))}</h1>
@@ -5700,33 +5783,11 @@ function screenOnboarding() {
         <button class="btn ghost" data-action="onboard-back">${esc(T('onboardBack'))}</button>
         <button class="btn primary" data-action="onboard-lang-next">${esc(T('onboardNext'))}</button>
       </div>`;
-  } else {
-    const mode = data.mode || accountMode;
-    body = `
-      <div class="ill-plate">${IL.onboard[4]}</div>
-      <h1 class="onboard-title">${esc(T('onboardAccountTitle'))}</h1>
-      <p class="onboard-copy">${esc(T('onboardAccountBody'))}</p>
-      ${mode ? `<label class="onboard-field">
-        <span>${esc(T('onboardEmailLabel'))}</span>
-        <input class="text-input" id="accountEmailInput" data-action-input="account-email" inputmode="email" autocomplete="email" placeholder="${esc(T('onboardEmailPlaceholder'))}" value="${esc(accountDraft)}">
-      </label>` : `<div class="onboard-choice">
-        <button class="btn primary" data-action="onboard-signup">${esc(T('onboardSignUp'))}</button>
-        <button class="btn outline" data-action="onboard-signin">${esc(T('onboardSignIn'))}</button>
-        <button class="btn ghost" data-action="onboard-guest">${esc(T('onboardGuest'))}</button>
-      </div>`}`;
-    foot = mode ? `
-      <div class="onboard-actions">
-        <button class="btn ghost" data-action="onboard-account-back">${esc(T('onboardBack'))}</button>
-        <button class="btn primary" data-action="onboard-account-save">${esc(T('onboardAccountSave'))}</button>
-      </div>` : `
-      <div class="onboard-actions">
-        <button class="btn ghost" data-action="onboard-back">${esc(T('onboardBack'))}</button>
-      </div>`;
   }
   return { label: 'onboarding', html: `
     <div class="screen onboard-screen" data-screen="onboarding">
       <div class="onboard-top">
-        <span class="brand-lockup">${brandSeal(26)}<span class="wordmark">Myngian</span></span>
+        ${step >= 3 ? `<button class="round-btn" data-action="onboard-back" aria-label="${esc(T('onboardBack'))}">${I.back(18)}</button>` : '<span></span>'}
         ${step <= 2 ? `<button class="onboard-skip" data-action="onboard-skip">${esc(T('onboardSkip'))}</button>` : '<span></span>'}
       </div>
       <div class="onboard-body${step >= 3 ? ' onboard-form' : ' onboard-swipe'}"${step <= 2 ? ' data-onboard-swipe="1"' : ''}>
@@ -5737,6 +5798,8 @@ function screenOnboarding() {
 }
 
 function screenProfile() {
+  const signedIn = state.settings.googleSignedIn === true;
+  const emailValue = accountDraft || state.settings.accountEmail || '';
   return { label: 'profile', html: `
     <div class="screen" data-screen="profile">
       <div class="app-header">
@@ -5749,6 +5812,11 @@ function screenProfile() {
           <span>${esc(T('onboardNameLabel'))}</span>
           <input class="text-input" id="profileNameInput" data-action-input="profile-name" maxlength="40" autocomplete="name" placeholder="${esc(T('onboardNamePlaceholder'))}" value="${esc(profileDraft || state.settings.name || '')}">
         </label>
+        ${signedIn ? `<label class="onboard-field profile-field">
+          <span>${esc(T('profileEmailLabel'))}</span>
+          <input class="text-input" id="accountEmailInput" data-action-input="account-email" inputmode="email" autocomplete="email" placeholder="${esc(T('onboardEmailPlaceholder'))}" value="${esc(emailValue)}">
+        </label>` : `<p class="profile-note">${esc(T('profileLocalOnly'))}</p>
+        <button class="btn outline" data-action="link-google" style="margin-top:18px;width:100%;">${esc(T('profileLinkGoogle'))}</button>`}
         <button class="btn primary" data-action="save-profile" style="margin-top:18px;width:100%;">${esc(T('profileSave'))}</button>
       </div>
     </div>` };
@@ -5829,6 +5897,63 @@ function finishOnboarding() {
   render('back');
   historyRoot();
   maybeAskPermissions();
+}
+
+function applyGoogleAccount(result, finishAfter) {
+  const email = String(result?.email || '').trim();
+  const displayName = String(result?.displayName || result?.name || '').trim();
+  if (!email) {
+    toast(T('googleSignInFailed'));
+    return false;
+  }
+  state.settings.googleSignedIn = true;
+  state.settings.accountEmail = email;
+  accountDraft = email;
+  if (displayName) {
+    state.settings.name = displayName;
+    state.settings.nameChosen = true;
+    profileDraft = displayName;
+  }
+  save();
+  if (finishAfter) finishOnboarding();
+  else render();
+  return true;
+}
+
+async function startGoogleSignIn(finishAfter) {
+  const plugin = window.Capacitor?.Plugins?.RecallGoogleAuth;
+  if (!plugin || typeof plugin.signIn !== 'function') {
+    toast(T('googleSignInUnavailable'));
+    return;
+  }
+  try {
+    const result = await plugin.signIn();
+    applyGoogleAccount(result, finishAfter);
+  } catch (err) {
+    const message = String(err?.message || err || '');
+    if (/cancel/i.test(message)) toast(T('googleSignInCanceled'));
+    else if (/not configured|missing|client id|google-services/i.test(message)) toast(T('googleSignInUnavailable'));
+    else toast(T('googleSignInFailed'));
+  }
+}
+
+function openGuestWarningSheet() {
+  const el = sheet(`
+    <div class="dlg-head">
+      <span class="sheet-title">${esc(T('guestWarnTitle'))}</span>
+      <button class="dlg-toggle" data-guest="cancel" type="button" aria-label="${esc(T('cancel'))}">${I.x(16)}</button>
+    </div>
+    <p class="guest-warn-copy">${esc(T('guestWarnBody'))}</p>
+    <button class="btn primary" data-guest="continue" type="button" style="width:100%;margin-top:8px;">${esc(T('guestWarnContinue'))}</button>`);
+  el.addEventListener('click', e => {
+    const t = e.target.closest('[data-guest]');
+    if (!t) return;
+    el.remove();
+    if (t.dataset.guest === 'continue') {
+      navStack[navStack.length - 1] = { name: 'onboarding', data: { step: 4 } };
+      render('push');
+    }
+  });
 }
 
 function maybeAskPermissions() {
@@ -8236,42 +8361,32 @@ screensEl.addEventListener('click', e => {
     state.settings.name = name;
     state.settings.nameChosen = true;
     save();
-    navStack[navStack.length - 1] = { name: 'onboarding', data: { step: 4 } };
+    navStack[navStack.length - 1] = { name: 'onboarding', data: { step: 5 } };
     render('push');
   }
   else if (a === 'onboard-lang-next') {
-    navStack[navStack.length - 1] = { name: 'onboarding', data: { step: 5 } };
-    render('push');
-  }
-  else if (a === 'onboard-signup' || a === 'onboard-signin') {
-    accountMode = a === 'onboard-signup' ? 'signup' : 'signin';
-    navStack[navStack.length - 1] = { name: 'onboarding', data: { step: 5, mode: accountMode } };
-    render('push');
-  }
-  else if (a === 'onboard-account-back') {
-    accountMode = '';
-    navStack[navStack.length - 1] = { name: 'onboarding', data: { step: 5 } };
-    render('back');
-  }
-  else if (a === 'onboard-account-save') {
-    const email = String(accountDraft || document.getElementById('accountEmailInput')?.value || '').trim();
-    if (!email || !email.includes('@')) { toast(T('onboardEmailNeeded')); return; }
-    state.settings.accountEmail = email;
-    save();
     finishOnboarding();
+  }
+  else if (a === 'onboard-google' || a === 'link-google') {
+    startGoogleSignIn(a === 'onboard-google');
   }
   else if (a === 'onboard-guest') {
-    finishOnboarding();
+    openGuestWarningSheet();
   }
   else if (a === 'go-profile') {
     profileDraft = state.settings.name || '';
+    accountDraft = state.settings.accountEmail || '';
     go('profile');
   }
   else if (a === 'save-profile') {
     const name = String(profileDraft || document.getElementById('profileNameInput')?.value || '').trim();
-    if (!name) { toast(T('onboardNameNeeded')); return; }
     state.settings.name = name;
-    state.settings.nameChosen = true;
+    state.settings.nameChosen = !!name;
+    if (state.settings.googleSignedIn) {
+      const email = String(accountDraft || document.getElementById('accountEmailInput')?.value || '').trim();
+      if (email && !email.includes('@')) { toast(T('onboardEmailNeeded')); return; }
+      state.settings.accountEmail = email;
+    }
     save();
     back();
   }

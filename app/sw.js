@@ -1,5 +1,5 @@
 // Myngian service worker. Keeps the app offline and opens notification taps.
-const CACHE_NAME = 'recall-v46';
+const CACHE_NAME = 'recall-v47';
 const ASSETS = [
   './',
   './index.html',
@@ -10,7 +10,8 @@ const ASSETS = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
-  './icons/empty-search.gif',
+  './icons/empty-search.png',
+  './icons/empty-search-dark.png',
   './icons/onboard-1-light.png',
   './icons/onboard-1-dark.png',
   './icons/onboard-2-light.png',

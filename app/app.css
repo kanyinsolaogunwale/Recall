@@ -261,6 +261,9 @@ html[data-font="system"] .detail-head h1{
 .empty-state .empty-ic .empty-ill,
 .onboard-ill{width:min(280px, 78vw);height:auto;display:block;}
 .empty-search img{width:100%;height:auto;display:block;border:0;background:transparent;}
+.empty-search .art-dark{display:none;}
+html[data-theme="dark"] .empty-search .art-light{display:none;}
+html[data-theme="dark"] .empty-search .art-dark{display:block;}
 .empty-search{
   transform-origin:50% 96%;
   animation:emptyBalance 4.6s ease-in-out infinite;
@@ -324,6 +327,10 @@ html[data-theme="dark"] .onboard-art .art-dark{display:block;}
 .onboard-lang{width:100%;margin-top:16px;text-align:left;}
 .onboard-lang .chip-row{margin-top:8px;}
 .onboard-choice{display:flex;flex-direction:column;gap:10px;width:100%;margin-top:18px;}
+.onboard-choice-foot{margin-top:0;}
+.onboard-choice-foot .btn{width:100%;}
+.profile-note{margin:18px 0 0;font-size:14.5px;line-height:1.5;color:var(--ink-60);text-align:left;}
+.guest-warn-copy{margin:12px 0 16px;font-size:14.5px;line-height:1.5;color:var(--ink-60);}
 .empty-vault .vault-body,
 .empty-vault .vault-head,
 .empty-vault .vault-eyes,
