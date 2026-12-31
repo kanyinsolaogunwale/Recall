@@ -4,11 +4,13 @@ import shutil
 import subprocess
 from PIL import Image, ImageDraw
 
-PACKAGE_NAME = "com.recall.app"
+PACKAGE_NAME = "com.myngian.app"
 APP_NAME = "Myngian"
-PACKAGE_PATH = os.path.join("android", "app", "src", "main", "java", "com", "recall", "app")
+PACKAGE_PATH = os.path.join("android", "app", "src", "main", "java", "com", "myngian", "app")
+# Google Cloud web client for Myngian sign-in. Packaged with the Android app.
+GOOGLE_WEB_CLIENT_ID = "879375325380-bg872qn0o4lpi7rfg8fjh1gkl0hc84b7.apps.googleusercontent.com"
 
-MAIN_ACTIVITY_JAVA = """package com.recall.app;
+MAIN_ACTIVITY_JAVA = """package com.myngian.app;
 
 import android.app.KeyguardManager;
 import android.app.NotificationManager;
@@ -172,7 +174,7 @@ public class MainActivity extends BridgeActivity {
 }
 """
 
-ALARM_RECEIVER_JAVA = """package com.recall.app;
+ALARM_RECEIVER_JAVA = """package com.myngian.app;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -240,7 +242,7 @@ public class RecallAlarmReceiver extends BroadcastReceiver {
 }
 """
 
-ALARM_SERVICE_JAVA = """package com.recall.app;
+ALARM_SERVICE_JAVA = """package com.myngian.app;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -283,8 +285,8 @@ import java.util.UUID;
 
 public class RecallAlarmService extends Service {
 
-    public static final String ACTION_TRIGGER_ALARM = "com.recall.app.ACTION_TRIGGER_ALARM";
-    public static final String ACTION_STOP_ALARM = "com.recall.app.ACTION_STOP_ALARM";
+    public static final String ACTION_TRIGGER_ALARM = "com.myngian.app.ACTION_TRIGGER_ALARM";
+    public static final String ACTION_STOP_ALARM = "com.myngian.app.ACTION_STOP_ALARM";
 
     public static volatile boolean isSpeakingNativeAlarm = false;
     public static volatile String currentAlarmReminderId = null;
@@ -470,7 +472,7 @@ public class RecallAlarmService extends Service {
 
     private Intent buildLaunchIntent(String reminderId, String task, String body, String quickAction) {
         Intent i = new Intent(this, MainActivity.class);
-        i.setAction("com.recall.app.ALARM_OPEN_" + currentNotifId + (quickAction != null ? "_" + quickAction : ""));
+        i.setAction("com.myngian.app.ALARM_OPEN_" + currentNotifId + (quickAction != null ? "_" + quickAction : ""));
         i.putExtra(RecallAlarmReceiver.EXTRA_REMINDER_ID, reminderId);
         i.putExtra(RecallAlarmReceiver.EXTRA_REMINDER_TASK, task);
         i.putExtra(RecallAlarmReceiver.EXTRA_REMINDER_BODY, body);
@@ -778,7 +780,7 @@ public class RecallAlarmService extends Service {
 }
 """
 
-NEURAL_TTS_JAVA = """package com.recall.app;
+NEURAL_TTS_JAVA = """package com.myngian.app;
 
 import android.content.Context;
 import android.content.res.AssetManager;
@@ -1147,7 +1149,7 @@ public class RecallNeuralTts {
 }
 """
 
-WAKE_SERVICE_JAVA = """package com.recall.app;
+WAKE_SERVICE_JAVA = """package com.myngian.app;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -1586,7 +1588,7 @@ public class RecallWakeService extends Service {
 }
 """
 
-ALARM_PLUGIN_JAVA = """package com.recall.app;
+ALARM_PLUGIN_JAVA = """package com.myngian.app;
 
 import android.app.Activity;
 import android.app.AlarmManager;
@@ -1839,7 +1841,7 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
         int reqCode = id.hashCode() & 0x7fffffff;
         if (reqCode == 0) reqCode = 7001;
         Intent intent = new Intent(ctx, RecallAlarmReceiver.class);
-        intent.setAction("com.recall.app.ALARM_" + reqCode);
+        intent.setAction("com.myngian.app.ALARM_" + reqCode);
         intent.putExtra(RecallAlarmReceiver.EXTRA_REMINDER_ID, id);
         intent.putExtra(RecallAlarmReceiver.EXTRA_REMINDER_TASK, task);
         intent.putExtra(RecallAlarmReceiver.EXTRA_REMINDER_BODY, body);
@@ -1881,7 +1883,7 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
         AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
         if (am != null) {
             Intent intent = new Intent(ctx, RecallAlarmReceiver.class);
-            intent.setAction("com.recall.app.HEADS_" + reqCode);
+            intent.setAction("com.myngian.app.HEADS_" + reqCode);
             int piFlags = PendingIntent.FLAG_NO_CREATE;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) piFlags |= PendingIntent.FLAG_IMMUTABLE;
             PendingIntent pi = PendingIntent.getBroadcast(ctx, reqCode, intent, piFlags);
@@ -1901,7 +1903,7 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
         if (am == null) return;
         int reqCode = headsUpReqCode(id);
         Intent intent = new Intent(ctx, RecallAlarmReceiver.class);
-        intent.setAction("com.recall.app.HEADS_" + reqCode);
+        intent.setAction("com.myngian.app.HEADS_" + reqCode);
         intent.putExtra(RecallAlarmReceiver.EXTRA_REMINDER_ID, id);
         intent.putExtra(RecallAlarmReceiver.EXTRA_REMINDER_TASK, task);
         intent.putExtra(RecallAlarmReceiver.EXTRA_REMINDER_BODY, body == null || body.isEmpty() ? task : body);
@@ -1970,7 +1972,7 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
         AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
         if (am != null) {
             Intent intent = new Intent(ctx, RecallAlarmReceiver.class);
-            intent.setAction("com.recall.app.ALARM_" + reqCode);
+            intent.setAction("com.myngian.app.ALARM_" + reqCode);
             int piFlags = PendingIntent.FLAG_NO_CREATE;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) piFlags |= PendingIntent.FLAG_IMMUTABLE;
             PendingIntent pi = PendingIntent.getBroadcast(ctx, reqCode, intent, piFlags);
@@ -2424,7 +2426,7 @@ public class RecallAlarmPlugin extends Plugin implements TextToSpeech.OnInitList
 }
 """
 
-GOOGLE_AUTH_PLUGIN_JAVA = """package com.recall.app;
+GOOGLE_AUTH_PLUGIN_JAVA = """package com.myngian.app;
 
 import android.content.Intent;
 import androidx.activity.result.ActivityResult;
@@ -2448,7 +2450,7 @@ public class RecallGoogleAuthPlugin extends Plugin {
     public void signIn(PluginCall call) {
         String clientId = resolveWebClientId();
         if (clientId == null || clientId.trim().isEmpty()) {
-            call.reject("Google sign-in is not configured. Missing Google Cloud web client ID, Android OAuth client for com.recall.app, and google-services.json.");
+            call.reject("Google sign-in is not configured. Missing Google Cloud web client ID, Android OAuth client for com.myngian.app, and google-services.json.");
             return;
         }
         GoogleSignInOptions.Builder builder = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
@@ -2519,8 +2521,8 @@ SHORTCUTS_XML = """<?xml version="1.0" encoding="utf-8"?>
         android:shortcutLongLabel="@string/app_name">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="com.recall.app"
-            android:targetClass="com.recall.app.MainActivity" />
+            android:targetPackage="com.myngian.app"
+            android:targetClass="com.myngian.app.MainActivity" />
         <categories android:name="android.shortcut.conversation" />
     </shortcut>
 </shortcuts>
@@ -2586,6 +2588,10 @@ def write_native_java_plugins():
         print("Android project not generated yet; skipping Java plugins.")
         return
     os.makedirs(PACKAGE_PATH, exist_ok=True)
+    old_package_path = os.path.join("android", "app", "src", "main", "java", "com", "recall", "app")
+    if os.path.isdir(old_package_path) and os.path.abspath(old_package_path) != os.path.abspath(PACKAGE_PATH):
+        shutil.rmtree(old_package_path)
+        print("Removed leftover Java sources from the previous Android package")
 
     files = {
         'MainActivity.java': MAIN_ACTIVITY_JAVA,
@@ -2761,11 +2767,17 @@ def patch_strings():
         content = f.read()
     content = re.sub(r'<string name="app_name">[^<]*</string>', f'<string name="app_name">{APP_NAME}</string>', content, count=1)
     content = re.sub(r'<string name="title_activity_main">[^<]*</string>', f'<string name="title_activity_main">{APP_NAME}</string>', content, count=1)
-    if 'google_web_client_id' not in content:
-        content = content.replace('</resources>', '    <string name="google_web_client_id"></string>\n</resources>', 1)
+    content = re.sub(r'<string name="package_name">[^<]*</string>', f'<string name="package_name">{PACKAGE_NAME}</string>', content, count=1)
+    content = re.sub(r'<string name="custom_url_scheme">[^<]*</string>', f'<string name="custom_url_scheme">{PACKAGE_NAME}</string>', content, count=1)
+    client_id = GOOGLE_WEB_CLIENT_ID.strip()
+    client_line = f'    <string name="google_web_client_id">{client_id}</string>'
+    if 'google_web_client_id' in content:
+        content = re.sub(r'\s*<string name="google_web_client_id">[^<]*</string>', '\n' + client_line, content, count=1)
+    else:
+        content = content.replace('</resources>', client_line + '\n</resources>', 1)
     with open(strings_path, 'w', encoding='utf-8') as f:
         f.write(content)
-    print(f'Patched Android strings to {APP_NAME}.')
+    print(f'Patched Android strings to {APP_NAME} ({PACKAGE_NAME}).')
 
 
 def patch_theme():
@@ -2885,6 +2897,14 @@ def patch_gradle():
     vcode = get_version_code()
     content = re.sub(r'versionCode\s+\d+', f'versionCode {vcode}', content, count=1)
     content = re.sub(r'versionName\s+"[^"]+"', f'versionName "1.{vcode}"', content, count=1)
+    content = re.sub(r'namespace\s+"[^"]+"', f'namespace "{PACKAGE_NAME}"', content, count=1)
+    content = re.sub(r'applicationId\s+"[^"]+"', f'applicationId "{PACKAGE_NAME}"', content, count=1)
+
+    google_services_src = os.path.join('scripts', 'google-services.json')
+    google_services_dst = os.path.join('android', 'app', 'google-services.json')
+    if os.path.exists(google_services_src):
+        shutil.copy2(google_services_src, google_services_dst)
+        print("Copied scripts/google-services.json into android/app/")
 
     if 'archivesBaseName' in content:
         content = re.sub(r'setProperty\("archivesBaseName",\s*"[^"]+"\)', 'setProperty("archivesBaseName", "Myngian")', content, count=1)

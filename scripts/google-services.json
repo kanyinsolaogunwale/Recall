@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "879375325380",
+    "project_id": "myngian",
+    "storage_bucket": "myngian.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:879375325380:android:f987ec36da836c1c495191",
+        "android_client_info": {
+          "package_name": "com.myngian.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "879375325380-is16o7jbbgerca2k1umb8uivie7nsvqa.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.myngian.app",
+            "certificate_hash": "8469a106cf7f210e2bb9d97c3cb7d47c5f62d3ea"
+          }
+        },
+        {
+          "client_id": "879375325380-bg872qn0o4lpi7rfg8fjh1gkl0hc84b7.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAKnWJa-f53d5VHMDD8i3xr8LcNxrYW25A"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "879375325380-bg872qn0o4lpi7rfg8fjh1gkl0hc84b7.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

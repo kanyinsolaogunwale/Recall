@@ -325,6 +325,10 @@ if (!fs.existsSync('.github/workflows/build-apk.yml')) {
 if (!fs.existsSync('capacitor.config.json')) {
   throw new Error('capacitor.config.json not found');
 }
+const capacitorConfig = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
+if (capacitorConfig.appId !== 'com.myngian.app' || capacitorConfig.appName !== 'Myngian') {
+  throw new Error('Capacitor app id should be com.myngian.app and the visible name should stay Myngian');
+}
 const workflowContent = fs.readFileSync('.github/workflows/build-apk.yml', 'utf8');
 if (!workflowContent.includes('assembleDebug') || !workflowContent.includes('upload-artifact')) {
   throw new Error('GitHub Actions workflow missing assembleDebug or upload-artifact');
@@ -1011,6 +1015,23 @@ if (!preparePy.includes('RecallAlarmService.java') || !preparePy.includes('Recal
 }
 if (!preparePy.includes('def patch_strings') || !preparePy.includes('app_name')) {
   throw new Error('prepare-android.py should write the Myngian launcher name');
+}
+if (!preparePy.includes('PACKAGE_NAME = "com.myngian.app"') || preparePy.includes('com.recall.app')) {
+  throw new Error('Android package name should be com.myngian.app');
+}
+if (!preparePy.includes('GOOGLE_WEB_CLIENT_ID') || !preparePy.includes('.apps.googleusercontent.com')) {
+  throw new Error('prepare-android.py should package the Google web client ID for sign-in');
+}
+const googleServicesPath = path.join(__dirname, 'scripts/google-services.json');
+if (!fs.existsSync(googleServicesPath)) {
+  throw new Error('scripts/google-services.json is required for Myngian Google sign-in');
+}
+const googleServices = JSON.parse(fs.readFileSync(googleServicesPath, 'utf8'));
+const googleClient = (googleServices.client || [])[0] || {};
+const googlePackage = googleClient.client_info && googleClient.client_info.android_client_info && googleClient.client_info.android_client_info.package_name;
+const googleOauth = googleClient.oauth_client || [];
+if (googlePackage !== 'com.myngian.app' || !googleOauth.some(item => item.client_type === 3 && String(item.client_id || '').includes('.apps.googleusercontent.com'))) {
+  throw new Error('google-services.json should register com.myngian.app and include the web client ID');
 }
 if (!preparePy.includes('recall-debug.keystore') || !fs.existsSync(path.join(__dirname, 'scripts/recall-debug.keystore'))) {
   throw new Error('Persistent recall-debug.keystore missing for in-place APK upgrades without data loss');
